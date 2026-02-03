@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --primary: #059669;
+    --accent: #10B981;
+    --success: #059669;
+    --warning: #F59E0B;
+    --destructive: #E11D48;
+    --background: #F8FAFC;
+    --foreground: #0f172a;
+  }
+  .dark {
+    --background: #0f172a;
+    --foreground: #f8fafc;
+  }
+  body {
+    @apply font-body bg-background text-slate-800 dark:text-slate-100 antialiased;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-heading font-semibold;
+  }
+}

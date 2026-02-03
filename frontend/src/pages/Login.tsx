@@ -1,0 +1,106 @@
+import { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { motion } from 'framer-motion';
+import api from '../lib/api';
+import { useAuth } from '../contexts/AuthContext';
+import { useToast } from '../components/Toast';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
+import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
+
+const schema = z.object({
+  email: z.string().email('Invalid email'),
+  password: z.string().min(1, 'Password required'),
+});
+
+type FormData = z.infer<typeof schema>;
+
+export default function Login() {
+  const navigate = useNavigate();
+  const { user, setUser, loading: authLoading } = useAuth();
+  const { addToast } = useToast();
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!authLoading && user) {
+      navigate(user.role === 'student' ? '/student' : '/admin', { replace: true });
+    }
+  }, [user, authLoading, navigate]);
+
+  const { register, handleSubmit, formState: { errors } } = useForm<FormData>({
+    resolver: zodResolver(schema),
+  });
+
+  const onSubmit = async (data: FormData) => {
+    setLoading(true);
+    try {
+      const { data: res } = await api.post('/auth/login/', data);
+      localStorage.setItem('access', res.access);
+      localStorage.setItem('refresh', res.refresh);
+      setUser(res.user);
+      addToast('Login successful', 'success');
+      if (res.role === 'student') navigate('/student');
+      else navigate('/admin');
+    } catch (err: unknown) {
+      const msg = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail || 'Login failed';
+      addToast(String(msg), 'error');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-100 dark:bg-slate-900">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-slate-100 dark:bg-slate-900 px-4">
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="w-full max-w-md"
+      >
+        <Card>
+          <CardHeader>
+            <CardTitle className="font-heading text-2xl">Student / Admin Login</CardTitle>
+            <p className="text-sm text-slate-600 dark:text-slate-400">Use your email and password</p>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+              <div>
+                <Label htmlFor="email">Email</Label>
+                <Input id="email" type="email" {...register('email')} className="mt-1" />
+                {errors.email && <p className="text-sm text-destructive mt-1">{errors.email.message}</p>}
+              </div>
+              <div>
+                <Label htmlFor="password">Password</Label>
+                <Input id="password" type="password" {...register('password')} className="mt-1" />
+                {errors.password && <p className="text-sm text-destructive mt-1">{errors.password.message}</p>}
+              </div>
+              <div className="flex justify-end">
+                <Link to="/forgot-password" className="text-sm text-accent hover:underline">Forgot password?</Link>
+              </div>
+              <Button type="submit" className="w-full" disabled={loading}>
+                {loading ? 'Logging in...' : 'Login'}
+              </Button>
+            </form>
+            <p className="mt-4 text-center text-sm text-slate-600 dark:text-slate-400">
+              New student? <Link to="/signup" className="text-accent font-medium hover:underline">Sign up</Link>
+            </p>
+            <p className="mt-2 text-center text-xs text-slate-500 dark:text-slate-500">
+              Admins: Use your institutional email and password.
+            </p>
+          </CardContent>
+        </Card>
+      </motion.div>
+    </div>
+  );
+}

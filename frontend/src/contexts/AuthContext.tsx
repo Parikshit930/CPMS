@@ -1,0 +1,72 @@
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import { authApi } from '../lib/api';
+
+type User = {
+  id: number;
+  email: string;
+  full_name: string;
+  role: 'student' | 'dept_admin' | 'super_admin';
+  student_id?: string;
+  course?: string;
+  year?: string;
+  department?: number;
+  department_name?: string;
+};
+
+type AuthState = {
+  user: User | null;
+  loading: boolean;
+  setUser: (u: User | null) => void;
+  logout: () => void;
+  refreshUser: () => Promise<void>;
+};
+
+const AuthContext = createContext<AuthState | null>(null);
+
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const refreshUser = async () => {
+    const token = localStorage.getItem('access');
+    if (!token) {
+      setUser(null);
+      setLoading(false);
+      return;
+    }
+    try {
+      const { data } = await authApi.me();
+      setUser(data);
+    } catch {
+      setUser(null);
+      localStorage.removeItem('access');
+      localStorage.removeItem('refresh');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    refreshUser();
+  }, []);
+
+  const logout = () => {
+    setUser(null);
+    localStorage.removeItem('access');
+    localStorage.removeItem('refresh');
+  };
+
+  return (
+    <AuthContext.Provider
+      value={{ user, loading, setUser, logout, refreshUser }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth() {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error('useAuth must be used within AuthProvider');
+  return ctx;
+}
