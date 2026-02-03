@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # KRMU Smart College Problem Management System
 
 **Tagline:** Report. Track. Resolve. Making Campus Life Better.
@@ -93,3 +94,6 @@ frontend/                # React (Vite + TypeScript)
 - `GET /api/dashboard/stats/`, `GET /api/analytics/` — Dashboard and analytics (admin).
 
 All authenticated endpoints use header: `Authorization: Bearer <access_token>`.
+=======
+# Cursor-website
+>>>>>>> 5b3d61d7ac3c5266b2e286cbc7cb8c5421fdfd2b
