@@ -63,6 +63,8 @@ def send_otp_email_free(recipient_email: str, full_name: str, otp: str, purpose:
         f"</div>"
     )
 
+    errors = []
+
     # 1. Brevo HTTP API (Free 300/day over HTTPS, never blocked by cloud SMTP firewalls)
     brevo_key = getattr(settings, 'BREVO_API_KEY', '')
     if brevo_key:
@@ -81,9 +83,13 @@ def send_otp_email_free(recipient_email: str, full_name: str, otp: str, purpose:
             )
             if resp.status_code in (200, 201, 202):
                 return True, 'brevo'
-            logger.warning('Brevo API returned %s: %s', resp.status_code, resp.text)
+            err = f'Brevo HTTP {resp.status_code}: {resp.text[:160]}'
+            logger.warning(err)
+            errors.append(err)
         except Exception as exc:
-            logger.warning('Brevo API send failed: %s', exc)
+            err = f'Brevo request failed: {exc}'
+            logger.warning(err)
+            errors.append(err)
 
     # 2. Resend HTTP API (Free 3,000/month over HTTPS)
     resend_key = getattr(settings, 'RESEND_API_KEY', '')
@@ -103,9 +109,13 @@ def send_otp_email_free(recipient_email: str, full_name: str, otp: str, purpose:
             )
             if resp.status_code in (200, 201):
                 return True, 'resend'
-            logger.warning('Resend API returned %s: %s', resp.status_code, resp.text)
+            err = f'Resend HTTP {resp.status_code}: {resp.text[:160]}'
+            logger.warning(err)
+            errors.append(err)
         except Exception as exc:
-            logger.warning('Resend API send failed: %s', exc)
+            err = f'Resend request failed: {exc}'
+            logger.warning(err)
+            errors.append(err)
 
     # 3. Free Google Apps Script Gmail Webhook (sends directly from your Gmail over HTTPS)
     webhook_url = getattr(settings, 'GMAIL_WEBHOOK_URL', '')
@@ -124,9 +134,13 @@ def send_otp_email_free(recipient_email: str, full_name: str, otp: str, purpose:
             )
             if resp.status_code == 200:
                 return True, 'gmail_webhook'
-            logger.warning('Gmail webhook returned %s: %s', resp.status_code, resp.text)
+            err = f'Gmail webhook HTTP {resp.status_code}: {resp.text[:160]}'
+            logger.warning(err)
+            errors.append(err)
         except Exception as exc:
-            logger.warning('Gmail webhook send failed: %s', exc)
+            err = f'Gmail webhook failed: {exc}'
+            logger.warning(err)
+            errors.append(err)
 
     # 4. Django EmailBackend (Gmail SMTP if configured, or Console Backend in local DEBUG)
     try:
@@ -142,7 +156,12 @@ def send_otp_email_free(recipient_email: str, full_name: str, otp: str, purpose:
             )
             return True, ('smtp' if has_smtp else 'console')
     except Exception as exc:
-        logger.warning('Django send_mail failed: %s', exc)
+        err = f'SMTP failed: {exc}'
+        logger.warning(err)
+        errors.append(err)
+
+    if errors:
+        return False, errors[0]
 
     logger.error('No working email delivery provider configured for OTP to %s', recipient_email)
     return False, 'none'

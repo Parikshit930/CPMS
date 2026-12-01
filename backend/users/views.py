@@ -104,11 +104,13 @@ class CustomTokenObtainPairView(TokenObtainPairView):
         sent_ok, provider, _ = issue_email_otp(
             user, user.email, purpose, enforce_cooldown=False
         )
-        if not sent_ok and provider == 'none':
-            return Response(
-                {'detail': 'Verification OTP email could not be sent (no email provider configured).'},
-                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+        if not sent_ok:
+            msg = (
+                'No email provider is configured on the server (set BREVO_API_KEY + DEFAULT_FROM_EMAIL, or GMAIL_WEBHOOK_URL).'
+                if provider == 'none'
+                else f'Verification OTP email failed ({provider}).'
             )
+            return Response({'detail': msg}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
         if not user.is_email_verified:
             return Response(
                 {
@@ -434,11 +436,13 @@ def google_login(request):
     # Every Google login also requires a 6-digit email OTP
     purpose = EmailOTP.Purpose.SIGNUP if not user.is_email_verified else EmailOTP.Purpose.LOGIN_2FA
     sent_ok, provider, _ = issue_email_otp(user, user.email, purpose)
-    if not sent_ok and provider == 'none':
-        return Response(
-            {'detail': 'Verification OTP email could not be sent (no email provider configured).'},
-            status=status.HTTP_503_SERVICE_UNAVAILABLE,
+    if not sent_ok:
+        msg = (
+            'No email provider is configured on the server (set BREVO_API_KEY + DEFAULT_FROM_EMAIL, or GMAIL_WEBHOOK_URL).'
+            if provider == 'none'
+            else f'Verification OTP email failed ({provider}).'
         )
+        return Response({'detail': msg}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
     return Response(
         {
             'detail': 'Enter the 6-digit verification OTP sent to your email to finish signing in.',
