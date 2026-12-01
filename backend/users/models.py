@@ -67,6 +67,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     )
     avatar_url = models.URLField(max_length=500, blank=True, default='')
     is_email_verified = models.BooleanField(default=False)
+    two_factor_enabled = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)
     date_joined = models.DateTimeField(auto_now_add=True)
@@ -93,3 +94,29 @@ class User(AbstractBaseUser, PermissionsMixin):
     @property
     def is_super_admin(self):
         return self.role == self.Role.SUPER_ADMIN
+
+
+class EmailOTP(models.Model):
+    """Hashed 6-digit email verification / 2FA / password-reset OTP."""
+
+    class Purpose(models.TextChoices):
+        SIGNUP = 'signup', 'Email Verification'
+        LOGIN_2FA = 'login_2fa', 'Login 2FA'
+        PASSWORD_RESET = 'password_reset', 'Password Reset'
+
+    user = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='email_otps', null=True, blank=True
+    )
+    email = models.EmailField(db_index=True)
+    purpose = models.CharField(max_length=30, choices=Purpose.choices)
+    code_hash = models.CharField(max_length=128)
+    expires_at = models.DateTimeField()
+    attempts = models.PositiveSmallIntegerField(default=0)
+    is_used = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"OTP({self.email}, {self.purpose}, used={self.is_used})"

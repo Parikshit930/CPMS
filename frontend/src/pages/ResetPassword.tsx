@@ -36,7 +36,7 @@ export default function ResetPassword() {
     }
     setLoading(true);
     try {
-      await authApi.resetPassword(uid, token, data.new_password);
+      await authApi.resetPassword({ uid, token, new_password: data.new_password });
       addToast('Password has been reset. You can login now.', 'success');
       setDone(true);
     } catch {

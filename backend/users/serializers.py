@@ -22,11 +22,11 @@ class UserSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'email', 'full_name', 'role', 'student_id', 'course', 'year',
             'department', 'department_name', 'auth_provider', 'avatar_url',
-            'is_email_verified', 'has_password', 'is_active', 'date_joined',
+            'is_email_verified', 'two_factor_enabled', 'has_password', 'is_active', 'date_joined',
         ]
         read_only_fields = [
             'id', 'email', 'role', 'department', 'auth_provider', 'avatar_url',
-            'is_email_verified', 'has_password', 'is_active', 'date_joined',
+            'is_email_verified', 'two_factor_enabled', 'has_password', 'is_active', 'date_joined',
         ]
 
     def get_has_password(self, obj):
@@ -225,4 +225,5 @@ class AdminCreateSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         password = validated_data.pop('password')
+        validated_data['is_email_verified'] = True
         return User.objects.create_user(password=password, **validated_data)

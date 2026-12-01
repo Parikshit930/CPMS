@@ -14,6 +14,7 @@ type User = {
   auth_provider?: 'email' | 'google';
   avatar_url?: string;
   is_email_verified?: boolean;
+  two_factor_enabled?: boolean;
   has_password?: boolean;
 };
 

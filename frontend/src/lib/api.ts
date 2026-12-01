@@ -53,8 +53,18 @@ export const authApi = {
   login: (email: string, password: string) =>
     api.post('/auth/login/', { email, password }),
   googleConfig: () => api.get('/auth/google/config/'),
-  googleLogin: (data: { credential?: string; access_token?: string; portal?: 'student' | 'admin' }) =>
-    api.post('/auth/google/', data),
+  googleLogin: (data: {
+    credential?: string;
+    access_token?: string;
+    portal?: 'student' | 'admin';
+    password?: string;
+  }) => api.post('/auth/google/', data),
+  verifyOtp: (data: { email: string; otp: string; purpose: 'signup' | 'login_2fa' }) =>
+    api.post('/auth/verify-otp/', data),
+  resendOtp: (data: { email: string; purpose: 'signup' | 'login_2fa' | 'password_reset' }) =>
+    api.post('/auth/resend-otp/', data),
+  toggle2fa: (data: { enabled: boolean; password?: string }) =>
+    api.post('/auth/2fa/toggle/', data),
   logout: (refresh?: string | null) =>
     api.post('/auth/logout/', { refresh }),
   register: (data: Record<string, unknown>) =>
@@ -70,8 +80,13 @@ export const authApi = {
     api.post('/auth/change-password/', data),
   forgotPassword: (email: string) =>
     api.post('/auth/forgot-password/', { email }),
-  resetPassword: (uid: string, token: string, new_password: string) =>
-    api.post('/auth/reset-password/', { uid, token, new_password }),
+  resetPassword: (payload: {
+    email?: string;
+    otp?: string;
+    uid?: string;
+    token?: string;
+    new_password: string;
+  }) => api.post('/auth/reset-password/', payload),
 };
 
 // Departments & Users (auth routes)

@@ -16,8 +16,11 @@ from .views import (
     me,
     me_delete,
     me_update,
+    resend_otp_view,
     reset_password,
     student_register,
+    toggle_two_factor,
+    verify_otp_view,
 )
 
 urlpatterns = [
@@ -28,6 +31,9 @@ urlpatterns = [
     path('logout/', logout_view, name='logout'),
     path('register/student/', student_register, name='student_register'),
     path('register/admin/', admin_register, name='admin_register'),
+    path('verify-otp/', verify_otp_view, name='verify_otp'),
+    path('resend-otp/', resend_otp_view, name='resend_otp'),
+    path('2fa/toggle/', toggle_two_factor, name='toggle_two_factor'),
     path('forgot-password/', forgot_password, name='forgot_password'),
     path('reset-password/', reset_password, name='reset_password'),
     path('me/', me, name='me'),

@@ -54,8 +54,26 @@ npm run dev
   - **Student**: Raise/view own complaints, attach validated files (`.jpg/.png/.webp/.pdf/.txt/.doc/.docx`, max 5MB), receive notifications, submit feedback.
   - **Department Admin**: View & manage complaints scoped strictly to their assigned department; access ML Studio insights.
   - **Super Admin**: Full system governance (departments, categories, user activation, admin creation, ML model retraining).
-- **Hardened Profile & Password Reset**: Role/department fields cannot be escalated via `/api/auth/me/update/`, and password reset links are dispatched via email without leaking tokens in HTTP responses.
-- **Google Gmail OAuth2 Sign-In**: Verifies Google Identity Services ID tokens cryptographically, stores `google_id`, `auth_provider`, `avatar_url`, and `is_email_verified` in the database, auto-creates student accounts, and restricts admin Google login strictly to pre-authorized staff accounts.
+- **Email OTP Verification & Optional 2FA**: New email registrations require a 6-digit email OTP verification code before signing in; users can also enable Two-Factor Email OTP (`two_factor_enabled`) from their profile and reset forgotten passwords via 6-digit OTP.
+- **Hardened Profile & Password Reset**: Role/department fields cannot be escalated via `/api/auth/me/update/`, and password reset OTPs/links are dispatched via email without leaking tokens in HTTP responses.
+- **Google Gmail OAuth2 Sign-In with Password Link Protection**: Verifies Google Identity Services tokens cryptographically, stores `google_id`, `auth_provider`, `avatar_url`, and `is_email_verified`, and requires account password verification before linking Google Sign-In to an existing password-protected account.
+
+---
+
+## Free Email OTP Delivery Setup (Render / Production)
+
+Render free web services may restrict outbound SMTP ports (`587`/`465`). CPMS supports free HTTPS email APIs out of the box (no credit card or custom domain required):
+
+1. **Brevo Free Tier (Recommended — 300 emails/day over HTTPS)**:
+   - Create a free account at [Brevo](https://www.brevo.com/) and verify your Gmail sender address under **Senders & Domains**.
+   - Create an API key under **SMTP & API -> API Keys**.
+   - Add two environment variables in Render (`krmu-cpms-api`):
+     - `BREVO_API_KEY=<your-brevo-api-key>`
+     - `DEFAULT_FROM_EMAIL=<your-verified-gmail>`
+2. **Or Google Apps Script Free Gmail Webhook**:
+   - Deploy a Google Apps Script web app bound to your Gmail account (`GmailApp.sendEmail`) and set `GMAIL_WEBHOOK_URL` (and optional `GMAIL_WEBHOOK_SECRET`) in Render.
+3. **Or Gmail SMTP (Local / Unblocked Hosts)**:
+   - Set `EMAIL_HOST_USER=<your-gmail>`, `EMAIL_HOST_PASSWORD=<16-char-app-password>`, and `DEFAULT_FROM_EMAIL=<your-gmail>`.
 
 ---
 

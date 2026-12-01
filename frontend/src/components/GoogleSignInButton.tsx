@@ -1,8 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Lock } from 'lucide-react';
 import { authApi } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from './Toast';
+import { Button } from './ui/button';
+import { Input } from './ui/input';
+import { Label } from './ui/label';
+import OtpVerificationStep from './OtpVerificationStep';
 
 declare global {
   interface Window {
@@ -69,6 +74,59 @@ export default function GoogleSignInButton({
   );
   const [checkingConfig, setCheckingConfig] = useState(!clientId);
   const [busy, setBusy] = useState(false);
+  const [pendingCredential, setPendingCredential] = useState<string | null>(null);
+  const [linkEmail, setLinkEmail] = useState('');
+  const [linkPassword, setLinkPassword] = useState('');
+  const [otpChallenge, setOtpChallenge] = useState<{ email: string; purpose: 'signup' | 'login_2fa' } | null>(null);
+
+  const submitGoogleCredential = async (credential: string, password?: string) => {
+    setBusy(true);
+    try {
+      const { data: res } = await authApi.googleLogin({
+        credential,
+        portal,
+        ...(password ? { password } : {}),
+      });
+      if (res.requires_otp) {
+        setPendingCredential(null);
+        setOtpChallenge({ email: res.email, purpose: res.purpose || 'login_2fa' });
+        addToast(res.detail || 'Enter the 6-digit OTP sent to your email.', 'info');
+        return;
+      }
+      localStorage.setItem('access', res.access);
+      localStorage.setItem('refresh', res.refresh);
+      setUser(res.user);
+      addToast(
+        res.is_new_user
+          ? 'Google account linked & student profile saved!'
+          : 'Signed in with Google!',
+        'success'
+      );
+      navigate(res.role === 'student' ? '/student' : '/admin', { replace: true });
+    } catch (err: unknown) {
+      const e = err as {
+        response?: {
+          status?: number;
+          data?: { detail?: string; requires_password?: boolean; email?: string };
+        };
+        message?: string;
+      };
+      const data = e?.response?.data;
+      if (data?.requires_password) {
+        setPendingCredential(credential);
+        setLinkEmail(data.email || '');
+        addToast(String(data.detail || 'Enter your account password to link Google.'), 'info');
+        return;
+      }
+      const detail = data?.detail;
+      const fallback = e?.response?.status
+        ? `Google sign-in failed (HTTP ${e.response.status}).`
+        : `Cannot reach backend (${e?.message || 'CORS or VITE_API_BASE_URL misconfigured'}).`;
+      addToast(String(detail || fallback), 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
 
   useEffect(() => {
     if (clientId) {
@@ -93,7 +151,7 @@ export default function GoogleSignInButton({
   }, [clientId]);
 
   useEffect(() => {
-    if (!clientId || !btnRef.current) return;
+    if (!clientId || !btnRef.current || pendingCredential || otpChallenge) return;
     let cancelled = false;
 
     loadGsiScript()
@@ -107,35 +165,7 @@ export default function GoogleSignInButton({
               addToast('Google sign-in did not return a credential.', 'error');
               return;
             }
-            setBusy(true);
-            try {
-              const { data: res } = await authApi.googleLogin({
-                credential: response.credential,
-                portal,
-              });
-              localStorage.setItem('access', res.access);
-              localStorage.setItem('refresh', res.refresh);
-              setUser(res.user);
-              addToast(
-                res.is_new_user
-                  ? 'Google account linked & student profile saved!'
-                  : 'Signed in with Google!',
-                'success'
-              );
-              navigate(res.role === 'student' ? '/student' : '/admin', { replace: true });
-            } catch (err: unknown) {
-              const e = err as {
-                response?: { status?: number; data?: { detail?: string } };
-                message?: string;
-              };
-              const detail = e?.response?.data?.detail;
-              const fallback = e?.response?.status
-                ? `Google sign-in failed (HTTP ${e.response.status}).`
-                : `Cannot reach backend (${e?.message || 'CORS or VITE_API_BASE_URL misconfigured'}).`;
-              addToast(String(detail || fallback), 'error');
-            } finally {
-              setBusy(false);
-            }
+            await submitGoogleCredential(response.credential);
           },
         });
         const width = Math.min(360, btnRef.current.parentElement?.clientWidth || 320);
@@ -152,9 +182,67 @@ export default function GoogleSignInButton({
     return () => {
       cancelled = true;
     };
-  }, [clientId, portal, navigate, setUser, addToast]);
+  }, [clientId, portal, pendingCredential, otpChallenge]);
 
   if (checkingConfig) return null;
+
+  if (otpChallenge) {
+    return (
+      <div className="pt-2">
+        <OtpVerificationStep
+          email={otpChallenge.email}
+          purpose={otpChallenge.purpose}
+          onBack={() => setOtpChallenge(null)}
+        />
+      </div>
+    );
+  }
+
+  if (pendingCredential) {
+    return (
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          submitGoogleCredential(pendingCredential, linkPassword);
+        }}
+        className="space-y-3 rounded-lg border border-amber-200 dark:border-amber-800 bg-amber-50/70 dark:bg-amber-950/30 p-3 text-sm"
+      >
+        <p className="font-semibold text-amber-800 dark:text-amber-200 flex items-center gap-1.5">
+          <Lock className="h-4 w-4" /> Password Verification Required
+        </p>
+        <p className="text-xs text-slate-600 dark:text-slate-400">
+          An email/password account exists for <strong>{linkEmail}</strong>. Enter its password once to securely link Google Sign-In.
+        </p>
+        <div>
+          <Label htmlFor="link-pw">Account Password</Label>
+          <Input
+            id="link-pw"
+            type="password"
+            value={linkPassword}
+            onChange={(e) => setLinkPassword(e.target.value)}
+            className="mt-1"
+            required
+          />
+        </div>
+        <div className="flex gap-2">
+          <Button type="submit" size="sm" disabled={busy}>
+            {busy ? 'Linking...' : 'Verify & Link Google'}
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              setPendingCredential(null);
+              setLinkPassword('');
+            }}
+          >
+            Cancel
+          </Button>
+        </div>
+      </form>
+    );
+  }
 
   return (
     <div className="space-y-3">
