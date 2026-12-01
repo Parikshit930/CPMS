@@ -5,9 +5,13 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export const API_BASE = (
+const rawApiBase = (
   import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api'
 ).replace(/\/+$/, '');
+
+export const API_BASE = rawApiBase.endsWith('/api')
+  ? rawApiBase
+  : `${rawApiBase}/api`;
 
 export const API_ORIGIN = API_BASE.replace(/\/api$/, '');
 
