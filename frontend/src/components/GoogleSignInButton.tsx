@@ -124,10 +124,15 @@ export default function GoogleSignInButton({
               );
               navigate(res.role === 'student' ? '/student' : '/admin', { replace: true });
             } catch (err: unknown) {
-              const msg =
-                (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail ||
-                'Google sign-in failed.';
-              addToast(String(msg), 'error');
+              const e = err as {
+                response?: { status?: number; data?: { detail?: string } };
+                message?: string;
+              };
+              const detail = e?.response?.data?.detail;
+              const fallback = e?.response?.status
+                ? `Google sign-in failed (HTTP ${e.response.status}).`
+                : `Cannot reach backend (${e?.message || 'CORS or VITE_API_BASE_URL misconfigured'}).`;
+              addToast(String(detail || fallback), 'error');
             } finally {
               setBusy(false);
             }

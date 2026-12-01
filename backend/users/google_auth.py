@@ -37,6 +37,7 @@ def verify_google_id_token(credential: str) -> dict:
             credential,
             google_requests.Request(),
             client_id,
+            clock_skew_in_seconds=10,
         )
     except ImportError:
         try:
@@ -46,6 +47,7 @@ def verify_google_id_token(credential: str) -> dict:
                 signing_key.key,
                 algorithms=['RS256'],
                 audience=client_id,
+                leeway=10,
                 options={'verify_exp': True},
             )
         except Exception as exc:
