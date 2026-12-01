@@ -309,14 +309,58 @@ class CpmsSecurityAndMlTests(APITestCase):
         self.assertEqual(self.dept_admin.google_id, 'google-admin-999')
         self.assertTrue(self.dept_admin.is_email_verified)
 
-        # 7. Existing dept_admin signing in on student portal still works and retains admin role
-        admin_on_student_portal = self.client.post(
+        # 7. Strict portal separation: dept_admin cannot sign into student portal,
+        # and student cannot sign into admin portal (Google or password login)
+        admin_on_student_google = self.client.post(
             '/api/auth/google/',
             {'credential': 'fake-admin-jwt', 'portal': 'student'},
             format='json',
         )
-        self.assertEqual(admin_on_student_portal.status_code, status.HTTP_200_OK)
-        self.assertEqual(admin_on_student_portal.data['role'], User.Role.DEPT_ADMIN)
+        self.assertEqual(admin_on_student_google.status_code, status.HTTP_403_FORBIDDEN)
+
+        mock_verify.return_value = {
+            'google_id': 'google-sub-12345',
+            'email': 'newstudent@gmail.com',
+            'full_name': 'Rahul Gmail',
+            'avatar_url': '',
+            'email_verified': True,
+        }
+        student_on_admin_google = self.client.post(
+            '/api/auth/google/',
+            {'credential': 'fake-jwt-token', 'portal': 'admin'},
+            format='json',
+        )
+        self.assertEqual(student_on_admin_google.status_code, status.HTTP_403_FORBIDDEN)
+
+        # Password login also enforces portal separation
+        self.student.is_email_verified = True
+        self.student.save(update_fields=['is_email_verified'])
+        admin_on_student_pw = self.client.post(
+            '/api/auth/login/',
+            {'email': self.dept_admin.email, 'password': 'StrongPassword!234', 'portal': 'student'},
+            format='json',
+        )
+        self.assertEqual(admin_on_student_pw.status_code, status.HTTP_403_FORBIDDEN)
+
+        student_on_admin_pw = self.client.post(
+            '/api/auth/login/',
+            {'email': self.student.email, 'password': 'StrongPassword!234', 'portal': 'admin'},
+            format='json',
+        )
+        self.assertEqual(student_on_admin_pw.status_code, status.HTTP_403_FORBIDDEN)
+
+        student_ok_pw = self.client.post(
+            '/api/auth/login/',
+            {'email': self.student.email, 'password': 'StrongPassword!234', 'portal': 'student'},
+            format='json',
+        )
+        self.assertEqual(student_ok_pw.status_code, status.HTTP_200_OK)
+        admin_ok_pw = self.client.post(
+            '/api/auth/login/',
+            {'email': self.dept_admin.email, 'password': 'StrongPassword!234', 'portal': 'admin'},
+            format='json',
+        )
+        self.assertEqual(admin_ok_pw.status_code, status.HTTP_200_OK)
 
     def test_account_deletion_self_and_super_admin(self):
         # Student with complaint cannot delete with wrong password

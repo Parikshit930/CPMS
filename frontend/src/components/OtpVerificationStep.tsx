@@ -11,10 +11,12 @@ import { Label } from './ui/label';
 export default function OtpVerificationStep({
   email,
   purpose,
+  portal,
   onBack,
 }: {
   email: string;
   purpose: 'signup' | 'login_2fa';
+  portal?: 'student' | 'admin';
   onBack?: () => void;
 }) {
   const navigate = useNavigate();
@@ -40,7 +42,12 @@ export default function OtpVerificationStep({
     }
     setVerifying(true);
     try {
-      const { data: res } = await authApi.verifyOtp({ email, otp: cleaned, purpose });
+      const { data: res } = await authApi.verifyOtp({
+        email,
+        otp: cleaned,
+        purpose,
+        ...(portal ? { portal } : {}),
+      });
       localStorage.setItem('access', res.access);
       localStorage.setItem('refresh', res.refresh);
       setUser(res.user);

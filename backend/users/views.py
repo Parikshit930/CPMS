@@ -40,6 +40,38 @@ class AuthRateThrottle(ScopedRateThrottle):
     scope = 'auth'
 
 
+def _validate_portal_role(user, portal: str):
+    """Ensure an account can only sign in through its designated portal."""
+    if not portal:
+        return None
+    if portal not in ('student', 'admin'):
+        return Response(
+            {'detail': 'Invalid portal specified.'},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+    if portal == 'student' and user.role != User.Role.STUDENT:
+        return Response(
+            {
+                'detail': (
+                    'This is the Student Portal. Department and Admin accounts must sign in '
+                    'through the Department Portal.'
+                )
+            },
+            status=status.HTTP_403_FORBIDDEN,
+        )
+    if portal == 'admin' and user.role == User.Role.STUDENT:
+        return Response(
+            {
+                'detail': (
+                    'This is the Department Portal. Student accounts must sign in '
+                    'through the Student Portal.'
+                )
+            },
+            status=status.HTTP_403_FORBIDDEN,
+        )
+    return None
+
+
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
     def validate(self, attrs):
         if 'email' in attrs and isinstance(attrs['email'], str):
@@ -55,9 +87,17 @@ class CustomTokenObtainPairView(TokenObtainPairView):
     throttle_classes = [AuthRateThrottle]
 
     def post(self, request, *args, **kwargs):
+        portal = (request.data.get('portal') or '').strip().lower()
+        if portal and portal not in ('student', 'admin'):
+            return Response({'detail': 'Invalid portal specified.'}, status=status.HTTP_400_BAD_REQUEST)
+
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.user
+
+        portal_err = _validate_portal_role(user, portal)
+        if portal_err is not None:
+            return portal_err
 
         # Enforce Email OTP verification for unverified email-registered accounts
         if not user.is_email_verified and not user.is_superuser:
@@ -163,6 +203,7 @@ def verify_otp_view(request):
     email = (request.data.get('email') or '').strip().lower()
     otp = (request.data.get('otp') or '').strip()
     purpose = (request.data.get('purpose') or EmailOTP.Purpose.SIGNUP).strip()
+    portal = (request.data.get('portal') or '').strip().lower()
 
     if purpose not in (EmailOTP.Purpose.SIGNUP, EmailOTP.Purpose.LOGIN_2FA):
         return Response({'detail': 'Invalid OTP purpose.'}, status=status.HTTP_400_BAD_REQUEST)
@@ -173,6 +214,10 @@ def verify_otp_view(request):
 
     if not user.is_active:
         return Response({'detail': 'Your account has been deactivated.'}, status=status.HTTP_403_FORBIDDEN)
+
+    portal_err = _validate_portal_role(user, portal)
+    if portal_err is not None:
+        return portal_err
 
     ok, err_msg, _ = verify_email_otp(email, purpose, otp, consume=True)
     if not ok:
@@ -284,6 +329,9 @@ def google_login(request):
         or User.objects.filter(email__iexact=email).first()
     )
 
+    if portal not in ('student', 'admin'):
+        return Response({'detail': 'Invalid portal specified.'}, status=status.HTTP_400_BAD_REQUEST)
+
     if portal == 'admin':
         if not user:
             return Response(
@@ -295,6 +343,11 @@ def google_login(request):
                 },
                 status=status.HTTP_403_FORBIDDEN,
             )
+
+    if user:
+        portal_err = _validate_portal_role(user, portal)
+        if portal_err is not None:
+            return portal_err
 
     if user and not user.is_active:
         return Response(

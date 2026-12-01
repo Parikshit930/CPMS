@@ -192,6 +192,7 @@ export default function GoogleSignInButton({
         <OtpVerificationStep
           email={otpChallenge.email}
           purpose={otpChallenge.purpose}
+          portal={portal}
           onBack={() => setOtpChallenge(null)}
         />
       </div>

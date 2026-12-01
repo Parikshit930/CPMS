@@ -43,17 +43,21 @@ export default function AdminLogin() {
   const onSubmit = async (data: FormData) => {
     setLoading(true);
     try {
-      const { data: res } = await api.post('/auth/login/', data);
+      const { data: res } = await api.post('/auth/login/', { ...data, portal: 'admin' });
       if (res.requires_otp) {
         setOtpChallenge({ email: res.email, purpose: res.purpose || 'login_2fa' });
         addToast(res.detail || 'Enter the 6-digit OTP sent to your email.', 'info');
+        return;
+      }
+      if (res.role === 'student') {
+        addToast('This is the Department Portal. Please sign in through the Student Portal.', 'error');
         return;
       }
       localStorage.setItem('access', res.access);
       localStorage.setItem('refresh', res.refresh);
       setUser(res.user);
       addToast('Login successful', 'success');
-      navigate(res.role === 'student' ? '/student' : '/admin');
+      navigate('/admin');
     } catch (err: unknown) {
       const e = err as {
         response?: { data?: { detail?: string; requires_otp?: boolean; purpose?: 'signup' | 'login_2fa'; email?: string } };
@@ -101,6 +105,7 @@ export default function AdminLogin() {
               <OtpVerificationStep
                 email={otpChallenge.email}
                 purpose={otpChallenge.purpose}
+                portal="admin"
                 onBack={() => setOtpChallenge(null)}
               />
             ) : (
