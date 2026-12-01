@@ -1,0 +1,1903 @@
+{
+  "trained_at": "2026-12-01T06:59:19.328105+00:00",
+  "dataset": {
+    "total_samples": 439,
+    "curated_samples": 434,
+    "live_db_samples": 5,
+    "train_samples": 351,
+    "test_samples": 88,
+    "num_categories": 24,
+    "num_departments": 9
+  },
+  "category_classifier": {
+    "selected_model": "Logistic Regression",
+    "metrics": {
+      "model": "Logistic Regression",
+      "cv_macro_f1": 0.7378,
+      "test_accuracy": 0.8068,
+      "test_macro_f1": 0.7928,
+      "test_weighted_f1": 0.7938,
+      "test_precision": 0.8319,
+      "test_recall": 0.8021
+    },
+    "department_accuracy": 0.9091,
+    "department_macro_f1": 0.9105,
+    "benchmarks": [
+      {
+        "model": "LinearSVC (Calibrated)",
+        "cv_macro_f1": 0.7416,
+        "test_accuracy": 0.7955,
+        "test_macro_f1": 0.7754,
+        "test_weighted_f1": 0.7783,
+        "test_precision": 0.7905,
+        "test_recall": 0.7951
+      },
+      {
+        "model": "Logistic Regression",
+        "cv_macro_f1": 0.7378,
+        "test_accuracy": 0.8068,
+        "test_macro_f1": 0.7928,
+        "test_weighted_f1": 0.7938,
+        "test_precision": 0.8319,
+        "test_recall": 0.8021
+      },
+      {
+        "model": "Complement Naive Bayes",
+        "cv_macro_f1": 0.5924,
+        "test_accuracy": 0.7273,
+        "test_macro_f1": 0.6771,
+        "test_weighted_f1": 0.6817,
+        "test_precision": 0.7021,
+        "test_recall": 0.7222
+      },
+      {
+        "model": "Random Forest",
+        "cv_macro_f1": 0.5828,
+        "test_accuracy": 0.6818,
+        "test_macro_f1": 0.6634,
+        "test_weighted_f1": 0.6709,
+        "test_precision": 0.7274,
+        "test_recall": 0.6736
+      }
+    ],
+    "per_class_metrics": [
+      {
+        "label": "Academics :: Examinations",
+        "department": "Academics",
+        "category": "Examinations",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "support": 3
+      },
+      {
+        "label": "Academics :: Faculty",
+        "department": "Academics",
+        "category": "Faculty",
+        "precision": 0.75,
+        "recall": 1.0,
+        "f1_score": 0.857,
+        "support": 3
+      },
+      {
+        "label": "Academics :: Study Material",
+        "department": "Academics",
+        "category": "Study Material",
+        "precision": 0.75,
+        "recall": 0.75,
+        "f1_score": 0.75,
+        "support": 4
+      },
+      {
+        "label": "Finance :: Fees",
+        "department": "Finance",
+        "category": "Fees",
+        "precision": 0.667,
+        "recall": 1.0,
+        "f1_score": 0.8,
+        "support": 4
+      },
+      {
+        "label": "Finance :: Refunds",
+        "department": "Finance",
+        "category": "Refunds",
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1_score": 0.667,
+        "support": 4
+      },
+      {
+        "label": "Finance :: Scholarship",
+        "department": "Finance",
+        "category": "Scholarship",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "support": 3
+      },
+      {
+        "label": "General Administration :: Infrastructure",
+        "department": "General Administration",
+        "category": "Infrastructure",
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1_score": 0.5,
+        "support": 4
+      },
+      {
+        "label": "General Administration :: Miscellaneous",
+        "department": "General Administration",
+        "category": "Miscellaneous",
+        "precision": 0.667,
+        "recall": 0.5,
+        "f1_score": 0.571,
+        "support": 4
+      },
+      {
+        "label": "Hostel :: Cleanliness",
+        "department": "Hostel",
+        "category": "Cleanliness",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "support": 3
+      },
+      {
+        "label": "Hostel :: Maintenance",
+        "department": "Hostel",
+        "category": "Maintenance",
+        "precision": 0.6,
+        "recall": 0.75,
+        "f1_score": 0.667,
+        "support": 4
+      },
+      {
+        "label": "Hostel :: Mess",
+        "department": "Hostel",
+        "category": "Mess",
+        "precision": 0.8,
+        "recall": 1.0,
+        "f1_score": 0.889,
+        "support": 4
+      },
+      {
+        "label": "IT Support :: Email",
+        "department": "IT Support",
+        "category": "Email",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "support": 4
+      },
+      {
+        "label": "IT Support :: LMS",
+        "department": "IT Support",
+        "category": "LMS",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "support": 4
+      },
+      {
+        "label": "IT Support :: WiFi",
+        "department": "IT Support",
+        "category": "WiFi",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "support": 4
+      },
+      {
+        "label": "Infrastructure :: Electrical",
+        "department": "Infrastructure",
+        "category": "Electrical",
+        "precision": 1.0,
+        "recall": 0.333,
+        "f1_score": 0.5,
+        "support": 3
+      },
+      {
+        "label": "Infrastructure :: Furniture",
+        "department": "Infrastructure",
+        "category": "Furniture",
+        "precision": 0.667,
+        "recall": 0.5,
+        "f1_score": 0.571,
+        "support": 4
+      },
+      {
+        "label": "Infrastructure :: Water",
+        "department": "Infrastructure",
+        "category": "Water",
+        "precision": 0.8,
+        "recall": 1.0,
+        "f1_score": 0.889,
+        "support": 4
+      },
+      {
+        "label": "Library :: Books",
+        "department": "Library",
+        "category": "Books",
+        "precision": 0.667,
+        "recall": 1.0,
+        "f1_score": 0.8,
+        "support": 4
+      },
+      {
+        "label": "Library :: Facilities",
+        "department": "Library",
+        "category": "Facilities",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "support": 4
+      },
+      {
+        "label": "Library :: Timings",
+        "department": "Library",
+        "category": "Timings",
+        "precision": 1.0,
+        "recall": 0.333,
+        "f1_score": 0.5,
+        "support": 3
+      },
+      {
+        "label": "Sports :: Equipment",
+        "department": "Sports",
+        "category": "Equipment",
+        "precision": 0.5,
+        "recall": 0.333,
+        "f1_score": 0.4,
+        "support": 3
+      },
+      {
+        "label": "Sports :: Facilities",
+        "department": "Sports",
+        "category": "Facilities",
+        "precision": 0.6,
+        "recall": 0.75,
+        "f1_score": 0.667,
+        "support": 4
+      },
+      {
+        "label": "Transport :: Bus Condition",
+        "department": "Transport",
+        "category": "Bus Condition",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "support": 3
+      },
+      {
+        "label": "Transport :: Bus Schedule",
+        "department": "Transport",
+        "category": "Bus Schedule",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "support": 4
+      }
+    ],
+    "department_labels": [
+      "Academics",
+      "Finance",
+      "General Administration",
+      "Hostel",
+      "IT Support",
+      "Infrastructure",
+      "Library",
+      "Sports",
+      "Transport"
+    ],
+    "department_confusion_matrix": [
+      [
+        10,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        10,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        6,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        10,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        12,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        1,
+        2,
+        0,
+        7,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        11,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        7,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        7
+      ]
+    ],
+    "category_labels": [
+      "Academics :: Examinations",
+      "Academics :: Faculty",
+      "Academics :: Study Material",
+      "Finance :: Fees",
+      "Finance :: Refunds",
+      "Finance :: Scholarship",
+      "General Administration :: Infrastructure",
+      "General Administration :: Miscellaneous",
+      "Hostel :: Cleanliness",
+      "Hostel :: Maintenance",
+      "Hostel :: Mess",
+      "IT Support :: Email",
+      "IT Support :: LMS",
+      "IT Support :: WiFi",
+      "Infrastructure :: Electrical",
+      "Infrastructure :: Furniture",
+      "Infrastructure :: Water",
+      "Library :: Books",
+      "Library :: Facilities",
+      "Library :: Timings",
+      "Sports :: Equipment",
+      "Sports :: Facilities",
+      "Transport :: Bus Condition",
+      "Transport :: Bus Schedule"
+    ],
+    "category_confusion_matrix": [
+      [
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        3,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4
+      ]
+    ],
+    "top_keywords_per_class": {
+      "Academics :: Examinations": [
+        {
+          "term": "exam",
+          "weight": 4.148
+        },
+        {
+          "term": "card",
+          "weight": 1.216
+        },
+        {
+          "term": "sheet",
+          "weight": 1.129
+        },
+        {
+          "term": "practical",
+          "weight": 1.054
+        },
+        {
+          "term": "answer",
+          "weight": 1.015
+        },
+        {
+          "term": "grade card",
+          "weight": 1.0
+        }
+      ],
+      "Academics :: Faculty": [
+        {
+          "term": "faculty",
+          "weight": 4.302
+        },
+        {
+          "term": "class",
+          "weight": 2.137
+        },
+        {
+          "term": "lecture",
+          "weight": 1.199
+        },
+        {
+          "term": "medical",
+          "weight": 1.073
+        },
+        {
+          "term": "notice",
+          "weight": 1.001
+        },
+        {
+          "term": "morning lecture",
+          "weight": 0.952
+        }
+      ],
+      "Academics :: Study Material": [
+        {
+          "term": "study",
+          "weight": 1.886
+        },
+        {
+          "term": "lab",
+          "weight": 1.844
+        },
+        {
+          "term": "pdf",
+          "weight": 1.471
+        },
+        {
+          "term": "notes",
+          "weight": 1.449
+        },
+        {
+          "term": "material",
+          "weight": 1.329
+        },
+        {
+          "term": "study material",
+          "weight": 1.329
+        }
+      ],
+      "Finance :: Fees": [
+        {
+          "term": "fee",
+          "weight": 5.413
+        },
+        {
+          "term": "erp",
+          "weight": 1.391
+        },
+        {
+          "term": "receipt",
+          "weight": 1.286
+        },
+        {
+          "term": "billed",
+          "weight": 1.085
+        },
+        {
+          "term": "fee receipt",
+          "weight": 1.038
+        },
+        {
+          "term": "semester",
+          "weight": 1.025
+        }
+      ],
+      "Finance :: Refunds": [
+        {
+          "term": "refund",
+          "weight": 6.256
+        },
+        {
+          "term": "refund pending",
+          "weight": 1.484
+        },
+        {
+          "term": "deposit",
+          "weight": 1.273
+        },
+        {
+          "term": "fee refund",
+          "weight": 1.25
+        },
+        {
+          "term": "pending",
+          "weight": 1.104
+        },
+        {
+          "term": "bank",
+          "weight": 1.093
+        }
+      ],
+      "Finance :: Scholarship": [
+        {
+          "term": "scholarship",
+          "weight": 5.431
+        },
+        {
+          "term": "concession",
+          "weight": 1.214
+        },
+        {
+          "term": "credited",
+          "weight": 1.139
+        },
+        {
+          "term": "renewal",
+          "weight": 1.088
+        },
+        {
+          "term": "waiver",
+          "weight": 0.977
+        },
+        {
+          "term": "portal",
+          "weight": 0.934
+        }
+      ],
+      "General Administration :: Infrastructure": [
+        {
+          "term": "block",
+          "weight": 1.766
+        },
+        {
+          "term": "near",
+          "weight": 1.614
+        },
+        {
+          "term": "main",
+          "weight": 1.445
+        },
+        {
+          "term": "admin",
+          "weight": 1.435
+        },
+        {
+          "term": "admin block",
+          "weight": 1.297
+        },
+        {
+          "term": "gate",
+          "weight": 1.253
+        }
+      ],
+      "General Administration :: Miscellaneous": [
+        {
+          "term": "campus",
+          "weight": 1.49
+        },
+        {
+          "term": "verification",
+          "weight": 1.315
+        },
+        {
+          "term": "gate",
+          "weight": 1.199
+        },
+        {
+          "term": "letter",
+          "weight": 1.16
+        },
+        {
+          "term": "placement",
+          "weight": 1.153
+        },
+        {
+          "term": "admin",
+          "weight": 1.141
+        }
+      ],
+      "Hostel :: Cleanliness": [
+        {
+          "term": "hostel",
+          "weight": 4.67
+        },
+        {
+          "term": "common",
+          "weight": 1.448
+        },
+        {
+          "term": "hostel common",
+          "weight": 1.223
+        },
+        {
+          "term": "cleaning",
+          "weight": 1.18
+        },
+        {
+          "term": "dirty",
+          "weight": 1.075
+        },
+        {
+          "term": "hostel washroom",
+          "weight": 1.052
+        }
+      ],
+      "Hostel :: Maintenance": [
+        {
+          "term": "hostel",
+          "weight": 4.402
+        },
+        {
+          "term": "hostel room",
+          "weight": 2.226
+        },
+        {
+          "term": "door",
+          "weight": 1.819
+        },
+        {
+          "term": "room",
+          "weight": 1.617
+        },
+        {
+          "term": "wall",
+          "weight": 1.13
+        },
+        {
+          "term": "window",
+          "weight": 1.011
+        }
+      ],
+      "Hostel :: Mess": [
+        {
+          "term": "mess",
+          "weight": 4.907
+        },
+        {
+          "term": "hostel mess",
+          "weight": 2.963
+        },
+        {
+          "term": "hostel",
+          "weight": 1.941
+        },
+        {
+          "term": "dining",
+          "weight": 1.692
+        },
+        {
+          "term": "foodsss fjkjkrejvl",
+          "weight": 1.65
+        },
+        {
+          "term": "fjkjkrejvl",
+          "weight": 1.65
+        }
+      ],
+      "IT Support :: Email": [
+        {
+          "term": "email",
+          "weight": 3.638
+        },
+        {
+          "term": "webmail",
+          "weight": 1.846
+        },
+        {
+          "term": "college email",
+          "weight": 1.652
+        },
+        {
+          "term": "college",
+          "weight": 1.595
+        },
+        {
+          "term": "krmu",
+          "weight": 1.577
+        },
+        {
+          "term": "krmu edu",
+          "weight": 1.577
+        }
+      ],
+      "IT Support :: LMS": [
+        {
+          "term": "lms",
+          "weight": 6.372
+        },
+        {
+          "term": "lms portal",
+          "weight": 1.292
+        },
+        {
+          "term": "error",
+          "weight": 1.155
+        },
+        {
+          "term": "course",
+          "weight": 1.091
+        },
+        {
+          "term": "assignment",
+          "weight": 1.088
+        },
+        {
+          "term": "lms dashboard",
+          "weight": 1.037
+        }
+      ],
+      "IT Support :: WiFi": [
+        {
+          "term": "wifi",
+          "weight": 5.786
+        },
+        {
+          "term": "campus",
+          "weight": 1.495
+        },
+        {
+          "term": "campus wifi",
+          "weight": 1.37
+        },
+        {
+          "term": "wireless",
+          "weight": 1.267
+        },
+        {
+          "term": "hostel wifi",
+          "weight": 1.234
+        },
+        {
+          "term": "network",
+          "weight": 1.233
+        }
+      ],
+      "Infrastructure :: Electrical": [
+        {
+          "term": "power",
+          "weight": 1.921
+        },
+        {
+          "term": "electrical",
+          "weight": 1.843
+        },
+        {
+          "term": "dead",
+          "weight": 1.073
+        },
+        {
+          "term": "pathway",
+          "weight": 1.06
+        },
+        {
+          "term": "voltage",
+          "weight": 1.004
+        },
+        {
+          "term": "tripping",
+          "weight": 0.992
+        }
+      ],
+      "Infrastructure :: Furniture": [
+        {
+          "term": "benches",
+          "weight": 1.789
+        },
+        {
+          "term": "broken",
+          "weight": 1.762
+        },
+        {
+          "term": "sharp",
+          "weight": 1.341
+        },
+        {
+          "term": "glass",
+          "weight": 1.307
+        },
+        {
+          "term": "door",
+          "weight": 1.294
+        },
+        {
+          "term": "tables",
+          "weight": 1.147
+        }
+      ],
+      "Infrastructure :: Water": [
+        {
+          "term": "water",
+          "weight": 4.137
+        },
+        {
+          "term": "block",
+          "weight": 2.37
+        },
+        {
+          "term": "drinking",
+          "weight": 1.4
+        },
+        {
+          "term": "tap",
+          "weight": 1.36
+        },
+        {
+          "term": "flush",
+          "weight": 1.251
+        },
+        {
+          "term": "taps",
+          "weight": 1.247
+        }
+      ],
+      "Library :: Books": [
+        {
+          "term": "book",
+          "weight": 4.499
+        },
+        {
+          "term": "library",
+          "weight": 2.14
+        },
+        {
+          "term": "asdfafjdjfhsukhgf",
+          "weight": 1.508
+        },
+        {
+          "term": "sadfasafdas asdfafjdjfhsukhgf",
+          "weight": 1.508
+        },
+        {
+          "term": "sadfasafdas",
+          "weight": 1.508
+        },
+        {
+          "term": "books",
+          "weight": 1.349
+        }
+      ],
+      "Library :: Facilities": [
+        {
+          "term": "library",
+          "weight": 5.287
+        },
+        {
+          "term": "near library",
+          "weight": 1.316
+        },
+        {
+          "term": "scanner",
+          "weight": 1.207
+        },
+        {
+          "term": "reading",
+          "weight": 0.812
+        },
+        {
+          "term": "bag",
+          "weight": 0.78
+        },
+        {
+          "term": "near",
+          "weight": 0.755
+        }
+      ],
+      "Library :: Timings": [
+        {
+          "term": "library",
+          "weight": 3.803
+        },
+        {
+          "term": "hours",
+          "weight": 2.194
+        },
+        {
+          "term": "pm",
+          "weight": 2.063
+        },
+        {
+          "term": "weekend",
+          "weight": 1.497
+        },
+        {
+          "term": "reading",
+          "weight": 1.419
+        },
+        {
+          "term": "library hours",
+          "weight": 1.32
+        }
+      ],
+      "Sports :: Equipment": [
+        {
+          "term": "gym",
+          "weight": 2.001
+        },
+        {
+          "term": "sports",
+          "weight": 1.568
+        },
+        {
+          "term": "missing",
+          "weight": 1.51
+        },
+        {
+          "term": "kit",
+          "weight": 1.214
+        },
+        {
+          "term": "net",
+          "weight": 1.081
+        },
+        {
+          "term": "mats",
+          "weight": 1.048
+        }
+      ],
+      "Sports :: Facilities": [
+        {
+          "term": "sports",
+          "weight": 2.149
+        },
+        {
+          "term": "court",
+          "weight": 1.693
+        },
+        {
+          "term": "ground",
+          "weight": 1.469
+        },
+        {
+          "term": "near",
+          "weight": 1.411
+        },
+        {
+          "term": "players",
+          "weight": 1.366
+        },
+        {
+          "term": "sports ground",
+          "weight": 1.082
+        }
+      ],
+      "Transport :: Bus Condition": [
+        {
+          "term": "bus",
+          "weight": 4.883
+        },
+        {
+          "term": "inside",
+          "weight": 1.505
+        },
+        {
+          "term": "bus bus",
+          "weight": 1.246
+        },
+        {
+          "term": "highway",
+          "weight": 1.097
+        },
+        {
+          "term": "driver",
+          "weight": 1.095
+        },
+        {
+          "term": "route",
+          "weight": 1.091
+        }
+      ],
+      "Transport :: Bus Schedule": [
+        {
+          "term": "bus",
+          "weight": 3.722
+        },
+        {
+          "term": "late",
+          "weight": 2.389
+        },
+        {
+          "term": "route",
+          "weight": 2.383
+        },
+        {
+          "term": "pm",
+          "weight": 1.747
+        },
+        {
+          "term": "pickup",
+          "weight": 1.557
+        },
+        {
+          "term": "stop",
+          "weight": 1.453
+        }
+      ]
+    }
+  },
+  "priority_classifier": {
+    "selected_model": "Logistic Regression + Signals",
+    "metrics": {
+      "model": "Logistic Regression + Signals",
+      "test_accuracy": 0.5341,
+      "test_macro_f1": 0.558
+    },
+    "benchmarks": [
+      {
+        "model": "Logistic Regression + Signals",
+        "test_accuracy": 0.5341,
+        "test_macro_f1": 0.558
+      },
+      {
+        "model": "LinearSVC (Calibrated) + Signals",
+        "test_accuracy": 0.5,
+        "test_macro_f1": 0.5343
+      },
+      {
+        "model": "Gradient Boosting + Signals",
+        "test_accuracy": 0.4659,
+        "test_macro_f1": 0.5043
+      },
+      {
+        "model": "Random Forest + Signals",
+        "test_accuracy": 0.5114,
+        "test_macro_f1": 0.5357
+      }
+    ],
+    "labels": [
+      "low",
+      "medium",
+      "high",
+      "critical"
+    ],
+    "confusion_matrix": [
+      [
+        14,
+        6,
+        4,
+        0
+      ],
+      [
+        7,
+        11,
+        11,
+        0
+      ],
+      [
+        2,
+        4,
+        14,
+        3
+      ],
+      [
+        0,
+        1,
+        3,
+        8
+      ]
+    ]
+  },
+  "resolution_regressor": {
+    "selected_model": "Ridge Regressor",
+    "metrics": {
+      "model": "Ridge Regressor",
+      "mae_hours": 5.45,
+      "rmse_hours": 7.21,
+      "r2_score": 0.8994
+    },
+    "benchmarks": [
+      {
+        "model": "Gradient Boosting Regressor",
+        "mae_hours": 5.65,
+        "rmse_hours": 7.38,
+        "r2_score": 0.8944
+      },
+      {
+        "model": "Random Forest Regressor",
+        "mae_hours": 5.71,
+        "rmse_hours": 7.56,
+        "r2_score": 0.8893
+      },
+      {
+        "model": "Ridge Regressor",
+        "mae_hours": 5.45,
+        "rmse_hours": 7.21,
+        "r2_score": 0.8994
+      }
+    ]
+  },
+  "topic_clusters": [
+    {
+      "cluster_id": 1,
+      "size": 229,
+      "keywords": [
+        "lms",
+        "lab",
+        "missing",
+        "student",
+        "block",
+        "campus"
+      ],
+      "top_departments": [
+        {
+          "name": "IT Support",
+          "count": 51
+        },
+        {
+          "name": "Academics",
+          "count": 43
+        }
+      ],
+      "escalation_rate": 0.14
+    },
+    {
+      "cluster_id": 2,
+      "size": 46,
+      "keywords": [
+        "bus",
+        "route",
+        "exam",
+        "pickup",
+        "driver",
+        "morning"
+      ],
+      "top_departments": [
+        {
+          "name": "Transport",
+          "count": 35
+        },
+        {
+          "name": "Academics",
+          "count": 10
+        }
+      ],
+      "escalation_rate": 0.283
+    },
+    {
+      "cluster_id": 3,
+      "size": 64,
+      "keywords": [
+        "hostel",
+        "water",
+        "room",
+        "hostel room",
+        "floor",
+        "near"
+      ],
+      "top_departments": [
+        {
+          "name": "Hostel",
+          "count": 39
+        },
+        {
+          "name": "Infrastructure",
+          "count": 15
+        }
+      ],
+      "escalation_rate": 0.25
+    },
+    {
+      "cluster_id": 4,
+      "size": 33,
+      "keywords": [
+        "refund",
+        "fee",
+        "bank",
+        "ago",
+        "pending",
+        "credited"
+      ],
+      "top_departments": [
+        {
+          "name": "Finance",
+          "count": 28
+        },
+        {
+          "name": "General Administration",
+          "count": 3
+        }
+      ],
+      "escalation_rate": 0.212
+    },
+    {
+      "cluster_id": 5,
+      "size": 18,
+      "keywords": [
+        "mess",
+        "hostel mess",
+        "hostel",
+        "food",
+        "serving",
+        "dining"
+      ],
+      "top_departments": [
+        {
+          "name": "Hostel",
+          "count": 17
+        },
+        {
+          "name": "Finance",
+          "count": 1
+        }
+      ],
+      "escalation_rate": 0.167
+    },
+    {
+      "cluster_id": 6,
+      "size": 49,
+      "keywords": [
+        "library",
+        "book",
+        "reading",
+        "pm",
+        "hours",
+        "library reading"
+      ],
+      "top_departments": [
+        {
+          "name": "Library",
+          "count": 47
+        },
+        {
+          "name": "IT Support",
+          "count": 1
+        }
+      ],
+      "escalation_rate": 0.041
+    }
+  ]
+}

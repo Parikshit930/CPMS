@@ -30,6 +30,7 @@ import AdminUsers from './pages/admin/Users';
 import AdminReports from './pages/admin/Reports';
 import AdminSettings from './pages/admin/Settings';
 import AdminProfile from './pages/admin/Profile';
+import MLStudio from './pages/admin/MLStudio';
 
 function PrivateRoute({
   children,
@@ -99,12 +100,41 @@ function AppRoutes() {
         <Route index element={<AdminDashboard />} />
         <Route path="complaints" element={<AdminComplaints />} />
         <Route path="complaints/:id" element={<AdminComplaintDetail />} />
+        <Route path="ml-studio" element={<MLStudio />} />
         <Route path="analytics" element={<AdminAnalytics />} />
-        <Route path="departments" element={<AdminDepartments />} />
-        <Route path="categories" element={<AdminCategories />} />
-        <Route path="users" element={<AdminUsers />} />
+        <Route
+          path="departments"
+          element={
+            <PrivateRoute allowedRoles={['super_admin']}>
+              <AdminDepartments />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="categories"
+          element={
+            <PrivateRoute allowedRoles={['super_admin']}>
+              <AdminCategories />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="users"
+          element={
+            <PrivateRoute allowedRoles={['super_admin']}>
+              <AdminUsers />
+            </PrivateRoute>
+          }
+        />
         <Route path="reports" element={<AdminReports />} />
-        <Route path="settings" element={<AdminSettings />} />
+        <Route
+          path="settings"
+          element={
+            <PrivateRoute allowedRoles={['super_admin']}>
+              <AdminSettings />
+            </PrivateRoute>
+          }
+        />
         <Route path="profile" element={<AdminProfile />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

@@ -1,0 +1,289 @@
+from unittest.mock import patch
+from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import override_settings
+from rest_framework import status
+from rest_framework.test import APITestCase
+
+from complaints.models import Category, Complaint
+from users.models import Department
+
+User = get_user_model()
+
+
+class CpmsSecurityAndMlTests(APITestCase):
+    def setUp(self):
+        self.dept_it = Department.objects.create(name='IT Support', SLA_days=2, active=True)
+        self.dept_hostel = Department.objects.create(name='Hostel', SLA_days=5, active=True)
+        self.cat_wifi = Category.objects.create(
+            name='WiFi', department=self.dept_it, default_priority='high', active=True
+        )
+        self.cat_mess = Category.objects.create(
+            name='Mess', department=self.dept_hostel, default_priority='medium', active=True
+        )
+
+        self.student = User.objects.create_user(
+            email='student@krmu.edu',
+            full_name='Alice Student',
+            password='StrongPassword!234',
+            role=User.Role.STUDENT,
+        )
+        self.dept_admin = User.objects.create_user(
+            email='itadmin@krmu.edu',
+            full_name='IT Admin',
+            password='StrongPassword!234',
+            role=User.Role.DEPT_ADMIN,
+            department=self.dept_it,
+        )
+        self.super_admin = User.objects.create_user(
+            email='super@krmu.edu',
+            full_name='Super Admin',
+            password='StrongPassword!234',
+            role=User.Role.SUPER_ADMIN,
+            is_staff=True,
+            is_superuser=True,
+        )
+
+    def _auth(self, user):
+        self.client.force_authenticate(user=user)
+
+    def test_profile_update_cannot_escalate_role(self):
+        self._auth(self.student)
+        res = self.client.patch(
+            '/api/auth/me/update/',
+            {'full_name': 'Alice Updated', 'role': 'super_admin', 'is_active': False},
+            format='json',
+        )
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.student.refresh_from_db()
+        self.assertEqual(self.student.role, User.Role.STUDENT)
+        self.assertEqual(self.student.full_name, 'Alice Updated')
+        self.assertTrue(self.student.is_active)
+
+    def test_forgot_password_does_not_leak_reset_link(self):
+        res = self.client.post(
+            '/api/auth/forgot-password/',
+            {'email': self.super_admin.email},
+            format='json',
+        )
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertNotIn('reset_link', res.data)
+
+    @override_settings(ADMIN_REGISTRATION_CODE='SECRET-99', ALLOW_OPEN_ADMIN_SIGNUP=False)
+    def test_admin_register_requires_valid_code(self):
+        bad = self.client.post(
+            '/api/auth/register/admin/',
+            {
+                'email': 'rogue@krmu.edu',
+                'full_name': 'Rogue Admin',
+                'password': 'StrongPassword!234',
+                'password_confirm': 'StrongPassword!234',
+                'department': self.dept_it.id,
+                'registration_code': 'WRONG',
+            },
+            format='json',
+        )
+        self.assertEqual(bad.status_code, status.HTTP_400_BAD_REQUEST)
+
+        good = self.client.post(
+            '/api/auth/register/admin/',
+            {
+                'email': 'staff@krmu.edu',
+                'full_name': 'Valid Staff',
+                'password': 'StrongPassword!234',
+                'password_confirm': 'StrongPassword!234',
+                'department': self.dept_it.id,
+                'registration_code': 'SECRET-99',
+            },
+            format='json',
+        )
+        self.assertEqual(good.status_code, status.HTTP_201_CREATED)
+
+    def test_dept_admin_cannot_delete_department_or_view_other_dept_complaints(self):
+        other_complaint = Complaint.objects.create(
+            student=self.student,
+            category=self.cat_mess,
+            assigned_department=self.dept_hostel,
+            title='Mess food cold',
+            description='Dinner served cold in hostel mess hall.',
+            priority='high',
+        )
+        self._auth(self.dept_admin)
+        del_res = self.client.delete(f'/api/auth/departments/{self.dept_hostel.id}/')
+        self.assertEqual(del_res.status_code, status.HTTP_403_FORBIDDEN)
+
+        comp_res = self.client.get(f'/api/complaints/{other_complaint.id}/')
+        self.assertEqual(comp_res.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_student_complaint_creation_runs_ml_and_blocks_bad_attachments(self):
+        self._auth(self.student)
+        bad_file = SimpleUploadedFile('evil.html', b'<script>alert(1)</script>', content_type='text/html')
+        bad_res = self.client.post(
+            '/api/complaints/create/',
+            {
+                'category': self.cat_wifi.id,
+                'title': 'WiFi router down in Block A',
+                'description': 'Campus wireless network keeps dropping continuously in classroom.',
+                'priority': 'high',
+                'attachments': [bad_file],
+            },
+            format='multipart',
+        )
+        self.assertEqual(bad_res.status_code, status.HTTP_400_BAD_REQUEST)
+
+        good_res = self.client.post(
+            '/api/complaints/create/',
+            {
+                'category': self.cat_wifi.id,
+                'title': 'WiFi disconnecting repeatedly in Hostel Block A',
+                'description': 'Eduroam WiFi router blinking red and zero internet before online exam.',
+                'priority': 'high',
+                'is_anonymous': True,
+            },
+            format='json',
+        )
+        self.assertEqual(good_res.status_code, status.HTTP_201_CREATED)
+        self.assertIsNotNone(good_res.data.get('ml_category_confidence'))
+        self.assertIsNotNone(good_res.data.get('ml_estimated_hours'))
+        self.assertEqual(good_res.data.get('student_name'), 'Anonymous')
+
+        # Admin sees masked student ID on anonymous complaint
+        self._auth(self.dept_admin)
+        admin_view = self.client.get(f"/api/complaints/{good_res.data['id']}/")
+        self.assertEqual(admin_view.status_code, status.HTTP_200_OK)
+        self.assertIsNone(admin_view.data['student'])
+        self.assertEqual(admin_view.data['student_name'], 'Anonymous')
+
+    def test_admin_update_saves_note_and_resolved_at(self):
+        c = Complaint.objects.create(
+            student=self.student,
+            category=self.cat_wifi,
+            assigned_department=self.dept_it,
+            title='Slow WiFi in Lab',
+            description='Download speed below 1 Mbps in Lab 204.',
+            priority='medium',
+        )
+        self._auth(self.dept_admin)
+        res = self.client.patch(
+            f'/api/complaints/{c.id}/update/',
+            {'status': 'resolved', 'note': 'Replaced faulty access point.'},
+            format='json',
+        )
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        c.refresh_from_db()
+        self.assertEqual(c.status, 'resolved')
+        self.assertIsNotNone(c.resolved_at)
+        self.assertTrue(c.timeline.filter(note='Replaced faulty access point.').exists())
+
+    def test_ml_endpoints_and_authorization(self):
+        # Public summary & predict accessible
+        pub = self.client.get('/api/ml/public-summary/')
+        self.assertEqual(pub.status_code, status.HTTP_200_OK)
+        self.assertIn('department_accuracy', pub.data)
+
+        pred = self.client.post(
+            '/api/ml/predict/',
+            {
+                'title': 'Sparking electrical switchboard in Hostel Room 214',
+                'description': 'Wall switch sparks and smells of burning plastic urgently.',
+            },
+            format='json',
+        )
+        self.assertEqual(pred.status_code, status.HTTP_200_OK)
+        self.assertIn('predicted_category_name', pred.data)
+        self.assertEqual(pred.data['similar_complaints'], [])
+
+        # Student forbidden from ML insights & retrain
+        self._auth(self.student)
+        self.assertEqual(self.client.get('/api/ml/insights/').status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(self.client.post('/api/ml/retrain/').status_code, status.HTTP_403_FORBIDDEN)
+
+        # Dept admin can view insights but cannot retrain
+        self._auth(self.dept_admin)
+        self.assertEqual(self.client.get('/api/ml/insights/').status_code, status.HTTP_200_OK)
+        self.assertEqual(self.client.post('/api/ml/retrain/').status_code, status.HTTP_403_FORBIDDEN)
+
+    @override_settings(GOOGLE_CLIENT_ID='test-google-client-id.apps.googleusercontent.com')
+    @patch('users.views.verify_google_id_token')
+    def test_google_gmail_login_persists_user_and_enforces_portal_authz(self, mock_verify):
+        mock_verify.return_value = {
+            'google_id': 'google-sub-12345',
+            'email': 'newstudent@gmail.com',
+            'full_name': 'Rahul Gmail',
+            'avatar_url': 'https://lh3.googleusercontent.com/a/avatar1',
+            'email_verified': True,
+        }
+
+        # 1. Config endpoint reports enabled
+        cfg = self.client.get('/api/auth/google/config/')
+        self.assertEqual(cfg.status_code, status.HTTP_200_OK)
+        self.assertTrue(cfg.data['enabled'])
+
+        # 2. Random Gmail blocked from admin portal
+        admin_attempt = self.client.post(
+            '/api/auth/google/',
+            {'credential': 'fake-jwt-token', 'portal': 'admin'},
+            format='json',
+        )
+        self.assertEqual(admin_attempt.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertFalse(User.objects.filter(email='newstudent@gmail.com').exists())
+
+        # 3. Student portal creates & saves user in database
+        res = self.client.post(
+            '/api/auth/google/',
+            {'credential': 'fake-jwt-token', 'portal': 'student'},
+            format='json',
+        )
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertTrue(res.data['is_new_user'])
+        self.assertIn('access', res.data)
+        self.assertIn('refresh', res.data)
+
+        saved_user = User.objects.get(email='newstudent@gmail.com')
+        self.assertEqual(saved_user.google_id, 'google-sub-12345')
+        self.assertEqual(saved_user.auth_provider, User.AuthProvider.GOOGLE)
+        self.assertEqual(saved_user.avatar_url, 'https://lh3.googleusercontent.com/a/avatar1')
+        self.assertTrue(saved_user.is_email_verified)
+        self.assertEqual(saved_user.role, User.Role.STUDENT)
+        self.assertFalse(saved_user.has_usable_password())
+
+        # 4. Repeat login updates avatar without duplicating user
+        mock_verify.return_value['avatar_url'] = 'https://lh3.googleusercontent.com/a/avatar2'
+        res2 = self.client.post(
+            '/api/auth/google/',
+            {'credential': 'fake-jwt-token', 'portal': 'student'},
+            format='json',
+        )
+        self.assertEqual(res2.status_code, status.HTTP_200_OK)
+        self.assertFalse(res2.data['is_new_user'])
+        saved_user.refresh_from_db()
+        self.assertEqual(saved_user.avatar_url, 'https://lh3.googleusercontent.com/a/avatar2')
+        self.assertEqual(User.objects.filter(email='newstudent@gmail.com').count(), 1)
+
+        # 5. Google user without password can set local password cleanly
+        self._auth(saved_user)
+        pw_res = self.client.post(
+            '/api/auth/change-password/',
+            {'new_password': 'MyNewPassword!99', 'confirm_password': 'MyNewPassword!99'},
+            format='json',
+        )
+        self.assertEqual(pw_res.status_code, status.HTTP_200_OK)
+        saved_user.refresh_from_db()
+        self.assertTrue(saved_user.has_usable_password())
+
+        # 6. Pre-existing dept_admin can sign in via admin portal with Google
+        mock_verify.return_value = {
+            'google_id': 'google-admin-999',
+            'email': self.dept_admin.email,
+            'full_name': 'IT Admin',
+            'avatar_url': 'https://lh3.googleusercontent.com/a/admin',
+            'email_verified': True,
+        }
+        admin_ok = self.client.post(
+            '/api/auth/google/',
+            {'credential': 'fake-admin-jwt', 'portal': 'admin'},
+            format='json',
+        )
+        self.assertEqual(admin_ok.status_code, status.HTTP_200_OK)
+        self.dept_admin.refresh_from_db()
+        self.assertEqual(self.dept_admin.google_id, 'google-admin-999')

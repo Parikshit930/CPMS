@@ -1,8 +1,34 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Bell } from 'lucide-react';
+import { Bell, ArrowRight } from 'lucide-react';
+import { notificationsApi } from '../../lib/api';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 
+type NotificationItem = {
+  id: number;
+  complaint_pk: number;
+  complaint_id: string;
+  complaint_title: string;
+  complaint_status: string;
+  action: string;
+  note: string;
+  actor_name: string;
+  timestamp: string;
+};
+
 export default function Notifications() {
+  const [items, setItems] = useState<NotificationItem[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    notificationsApi
+      .list()
+      .then(({ data }) => setItems(data?.results || []))
+      .catch(() => setItems([]))
+      .finally(() => setLoading(false));
+  }, []);
+
   return (
     <div className="space-y-6">
       <h1 className="font-heading text-2xl font-bold">Notifications</h1>
@@ -10,11 +36,41 @@ export default function Notifications() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Bell className="h-5 w-5" /> Recent updates
+              <Bell className="h-5 w-5 text-emerald-600" /> Recent Complaint Updates
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-slate-600 dark:text-slate-400">No new notifications. Status updates on your complaints will appear here.</p>
+            {loading ? (
+              <div className="flex justify-center py-8">
+                <div className="h-7 w-7 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent" />
+              </div>
+            ) : items.length === 0 ? (
+              <p className="text-slate-600 dark:text-slate-400">
+                No updates yet. Status changes and department notes on your complaints will appear here.
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {items.map((n) => (
+                  <Link
+                    key={n.id}
+                    to={`/student/complaints/${n.complaint_pk}`}
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 dark:border-slate-700 p-4 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium text-sm text-slate-900 dark:text-white">
+                        {n.complaint_id} — {n.action}
+                      </p>
+                      <p className="text-xs text-slate-500 truncate mt-0.5">{n.complaint_title}</p>
+                      {n.note && <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">{n.note}</p>}
+                      <p className="text-xs text-slate-400 mt-1">
+                        By {n.actor_name} · {new Date(n.timestamp).toLocaleString()}
+                      </p>
+                    </div>
+                    <ArrowRight className="h-4 w-4 text-slate-400 shrink-0" />
+                  </Link>
+                ))}
+              </div>
+            )}
           </CardContent>
         </Card>
       </motion.div>

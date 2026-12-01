@@ -1,5 +1,5 @@
-from django.db import models
 from django.conf import settings
+from django.db import models
 from django.utils import timezone
 from users.models import Department, User
 
@@ -18,7 +18,7 @@ class Category(models.Model):
             ('medium', 'Medium'),
             ('low', 'Low'),
         ],
-        default='medium'
+        default='medium',
     )
     active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -33,7 +33,7 @@ class Category(models.Model):
 
 
 def complaint_upload_path(instance, filename):
-    return f"complaints/{instance.complaint_id}/{filename}"
+    return f"complaints/{instance.complaint.complaint_id}/{filename}"
 
 
 class Complaint(models.Model):
@@ -55,7 +55,7 @@ class Complaint(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name='complaints',
-        limit_choices_to={'role': User.Role.STUDENT}
+        limit_choices_to={'role': User.Role.STUDENT},
     )
     category = models.ForeignKey(
         Category, on_delete=models.PROTECT, related_name='complaints'
@@ -75,7 +75,7 @@ class Complaint(models.Model):
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
-        related_name='assigned_complaints'
+        related_name='assigned_complaints',
     )
     assigned_admin = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -83,8 +83,26 @@ class Complaint(models.Model):
         null=True,
         blank=True,
         related_name='assigned_complaints',
-        limit_choices_to={'role__in': [User.Role.DEPT_ADMIN, User.Role.SUPER_ADMIN]}
+        limit_choices_to={'role__in': [User.Role.DEPT_ADMIN, User.Role.SUPER_ADMIN]},
     )
+
+    # Machine Learning Triage & Intelligence Metadata
+    ml_predicted_category = models.ForeignKey(
+        Category,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='ml_predicted_complaints',
+    )
+    ml_predicted_priority = models.CharField(max_length=20, blank=True, default='')
+    ml_category_confidence = models.FloatField(null=True, blank=True)
+    ml_priority_confidence = models.FloatField(null=True, blank=True)
+    ml_estimated_hours = models.FloatField(null=True, blank=True)
+    ml_sentiment_score = models.FloatField(null=True, blank=True)
+    ml_escalation_risk = models.FloatField(null=True, blank=True)
+    ml_keywords = models.JSONField(default=list, blank=True)
+
+    resolved_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -96,17 +114,20 @@ class Complaint(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.complaint_id:
-            from django.db.models import Max
             year = timezone.now().year
             prefix = f"COMP-{year}-"
-            last = Complaint.objects.filter(complaint_id__startswith=prefix).aggregate(
-                Max('complaint_id')
-            )['complaint_id__max']
-            if last:
-                num = int(last.split('-')[-1]) + 1
-            else:
-                num = 1
-            self.complaint_id = f"{prefix}{num:04d}"
+            existing_ids = Complaint.objects.filter(
+                complaint_id__startswith=prefix
+            ).values_list('complaint_id', flat=True)
+            max_num = 0
+            for cid in existing_ids:
+                try:
+                    num_part = int(cid.split('-')[-1])
+                    if num_part > max_num:
+                        max_num = num_part
+                except (ValueError, IndexError):
+                    continue
+            self.complaint_id = f"{prefix}{max_num + 1:04d}"
         super().save(*args, **kwargs)
 
 
@@ -133,7 +154,7 @@ class ComplaintTimeline(models.Model):
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
-        related_name='timeline_actions'
+        related_name='timeline_actions',
     )
     timestamp = models.DateTimeField(auto_now_add=True)
     note = models.TextField(blank=True)
@@ -152,7 +173,7 @@ class Feedback(models.Model):
     )
     rating = models.PositiveSmallIntegerField(
         choices=[(i, str(i)) for i in range(1, 6)],
-        help_text='1-5 stars'
+        help_text='1-5 stars',
     )
     comment = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)

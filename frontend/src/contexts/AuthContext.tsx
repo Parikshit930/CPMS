@@ -11,6 +11,10 @@ type User = {
   year?: string;
   department?: number;
   department_name?: string;
+  auth_provider?: 'email' | 'google';
+  avatar_url?: string;
+  is_email_verified?: boolean;
+  has_password?: boolean;
 };
 
 type AuthState = {
@@ -51,6 +55,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const logout = () => {
+    const refresh = localStorage.getItem('refresh');
+    if (refresh) {
+      authApi.logout(refresh).catch(() => {});
+    }
     setUser(null);
     localStorage.removeItem('access');
     localStorage.removeItem('refresh');

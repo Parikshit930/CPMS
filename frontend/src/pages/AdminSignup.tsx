@@ -18,9 +18,12 @@ const schema = z.object({
   full_name: z.string().min(2, 'Name required'),
   password: z.string().min(8, 'At least 8 characters'),
   password_confirm: z.string(),
-  department: z.number().min(1, 'Select your department'),
+  department: z.coerce.number().min(1, 'Select your department'),
   registration_code: z.string().optional(),
-}).refine((d) => d.password === d.password_confirm, { message: 'Passwords do not match', path: ['password_confirm'] });
+}).refine((d) => d.password === d.password_confirm, {
+  message: 'Passwords do not match',
+  path: ['password_confirm'],
+});
 
 type FormData = z.infer<typeof schema>;
 
@@ -28,16 +31,20 @@ export default function AdminSignup() {
   const navigate = useNavigate();
   const { addToast } = useToast();
   const [loading, setLoading] = useState(false);
+  const [loadingDepts, setLoadingDepts] = useState(true);
   const [departments, setDepartments] = useState<{ id: number; name: string }[]>([]);
 
   useEffect(() => {
     departmentsApi.list()
       .then(({ data }) => setDepartments(Array.isArray(data) ? data : (data?.results ?? [])))
-      .catch(() => setDepartments([]));
+      .catch(() => setDepartments([]))
+      .finally(() => setLoadingDepts(false));
   }, []);
 
   const { register, handleSubmit, formState: { errors } } = useForm<FormData>({
-    resolver: zodResolver(schema),
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    resolver: zodResolver(schema) as any,
+    defaultValues: { department: 0, registration_code: '' },
   });
 
   const onSubmit = async (data: FormData) => {
@@ -61,6 +68,7 @@ export default function AdminSignup() {
         if (typeof d.detail === 'string') msg = d.detail;
         else if (d.registration_code) msg = (d.registration_code as string[])?.[0] || String(d.registration_code);
         else if (d.email) msg = (d.email as string[])?.[0] || String(d.email);
+        else if (d.password) msg = (d.password as string[])?.[0] || String(d.password);
         else if (d.department) msg = (d.department as string[])?.[0] || String(d.department);
         else msg = Object.entries(d)
           .map(([, v]) => (Array.isArray(v) ? v.join(', ') : String(v)))
@@ -71,6 +79,14 @@ export default function AdminSignup() {
       setLoading(false);
     }
   };
+
+  if (loadingDepts) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-amber-50 via-white to-orange-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-amber-600 border-t-transparent" />
+      </div>
+    );
+  }
 
   if (departments.length === 0) {
     return (
@@ -115,8 +131,8 @@ export default function AdminSignup() {
               </div>
               <div>
                 <Label htmlFor="department">Department</Label>
-                <Select {...register('department', { valueAsNumber: true })} className="mt-1">
-                  <option value="">Select your department</option>
+                <Select id="department" {...register('department')} className="mt-1">
+                  <option value="0">Select your department</option>
                   {departments.map((d) => (
                     <option key={d.id} value={d.id}>{d.name}</option>
                   ))}
@@ -134,10 +150,10 @@ export default function AdminSignup() {
                 {errors.password_confirm && <p className="text-sm text-rose-600 mt-1">{errors.password_confirm.message}</p>}
               </div>
               <div>
-                <Label htmlFor="registration_code">Registration Code (if provided by admin)</Label>
-                <Input id="registration_code" {...register('registration_code')} className="mt-1" placeholder="Leave blank if not required" />
+                <Label htmlFor="registration_code">Registration Code</Label>
+                <Input id="registration_code" {...register('registration_code')} className="mt-1" placeholder="Admin-issued registration code" />
               </div>
-              <Button type="submit" className="w-full bg-amber-600 hover:bg-amber-700" disabled={loading}>
+              <Button type="submit" className="w-full bg-amber-600 hover:bg-amber-700 text-white" disabled={loading}>
                 {loading ? 'Creating account...' : 'Register'}
               </Button>
             </form>

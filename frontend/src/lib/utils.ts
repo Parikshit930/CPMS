@@ -5,4 +5,14 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export const API_BASE = 'http://localhost:8000/api';
+export const API_BASE = (
+  import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api'
+).replace(/\/+$/, '');
+
+export const API_ORIGIN = API_BASE.replace(/\/api$/, '');
+
+export function getMediaUrl(path: string | undefined | null): string {
+  if (!path) return '';
+  if (/^https?:\/\//i.test(path)) return path;
+  return `${API_ORIGIN}${path.startsWith('/') ? '' : '/'}${path}`;
+}

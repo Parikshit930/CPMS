@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, MessageSquare } from 'lucide-react';
+import { ArrowLeft, MessageSquare, Brain, Paperclip, Clock } from 'lucide-react';
 import { complaintsApi } from '../../lib/api';
+import { getMediaUrl } from '../../lib/utils';
 import { useToast } from '../../components/Toast';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
 import { Textarea } from '../../components/ui/textarea';
 import { Label } from '../../components/ui/label';
+import { Select } from '../../components/ui/select';
 
 type ComplaintDetailType = {
   id: number;
@@ -17,7 +19,18 @@ type ComplaintDetailType = {
   status: string;
   priority: string;
   category_name: string;
+  department_name?: string;
+  assigned_department_name?: string;
   student_name: string;
+  sla_days?: number;
+  ml_predicted_category_name?: string;
+  ml_predicted_priority?: string;
+  ml_category_confidence?: number;
+  ml_estimated_hours?: number;
+  ml_sentiment_score?: number;
+  ml_escalation_risk?: number;
+  ml_keywords?: { term: string; impact: number; reason?: string }[];
+  attachments?: { id: number; file: string; filename: string; uploaded_at: string }[];
   created_at: string;
   updated_at: string;
   timeline: { action: string; actor_name: string; timestamp: string; note: string }[];
@@ -29,6 +42,7 @@ export default function ComplaintDetail() {
   const { addToast } = useToast();
   const [complaint, setComplaint] = useState<ComplaintDetailType | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState('');
@@ -36,9 +50,14 @@ export default function ComplaintDetail() {
 
   useEffect(() => {
     if (!id) return;
+    setLoading(true);
+    setError(false);
     complaintsApi.get(Number(id))
       .then(({ data }) => setComplaint(data))
-      .catch(() => addToast('Complaint not found', 'error'))
+      .catch(() => {
+        setError(true);
+        addToast('Complaint not found', 'error');
+      })
       .finally(() => setLoading(false));
   }, [id, addToast]);
 
@@ -58,7 +77,7 @@ export default function ComplaintDetail() {
     }
   };
 
-  if (loading || !complaint) {
+  if (loading) {
     return (
       <div className="flex justify-center py-12">
         <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
@@ -66,7 +85,18 @@ export default function ComplaintDetail() {
     );
   }
 
-  const canGiveFeedback = complaint.status === 'resolved' && !complaint.feedback;
+  if (error || !complaint) {
+    return (
+      <div className="space-y-4 py-12 text-center">
+        <p className="text-slate-600 dark:text-slate-400">Complaint not found or you do not have access.</p>
+        <Link to="/student/complaints">
+          <Button variant="outline">Back to My Complaints</Button>
+        </Link>
+      </div>
+    );
+  }
+
+  const canGiveFeedback = (complaint.status === 'resolved' || complaint.status === 'closed') && !complaint.feedback;
 
   return (
     <div className="space-y-6">
@@ -80,10 +110,16 @@ export default function ComplaintDetail() {
               <div>
                 <CardTitle className="font-heading text-xl">{complaint.complaint_id}</CardTitle>
                 <p className="text-slate-600 dark:text-slate-400 mt-1">{complaint.title}</p>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  <span className="rounded-full bg-primary/10 px-2 py-1 text-xs font-medium text-primary">{complaint.status.replace('_', ' ')}</span>
-                  <span className="rounded-full bg-slate-100 px-2 py-1 text-xs dark:bg-slate-700">{complaint.priority}</span>
-                  <span className="text-sm text-slate-500">{complaint.category_name}</span>
+                <div className="mt-2 flex flex-wrap gap-2 items-center">
+                  <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary uppercase">
+                    {complaint.status.replace('_', ' ')}
+                  </span>
+                  <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs dark:bg-slate-700 uppercase">
+                    {complaint.priority}
+                  </span>
+                  <span className="text-sm text-slate-500">
+                    {complaint.category_name} · {complaint.assigned_department_name || complaint.department_name}
+                  </span>
                 </div>
               </div>
             </div>
@@ -91,11 +127,54 @@ export default function ComplaintDetail() {
           <CardContent className="space-y-6">
             <div>
               <h4 className="font-medium text-slate-700 dark:text-slate-300">Description</h4>
-              <p className="mt-1 text-slate-600 dark:text-slate-400">{complaint.description}</p>
+              <p className="mt-1 text-slate-600 dark:text-slate-400 whitespace-pre-wrap">{complaint.description}</p>
             </div>
+
+            {complaint.ml_estimated_hours != null && (
+              <div className="rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/50 dark:bg-emerald-950/20 p-4">
+                <div className="flex items-center gap-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300 mb-2">
+                  <Brain className="h-4 w-4" /> AI Triage & Resolution Forecast
+                </div>
+                <div className="grid gap-3 sm:grid-cols-3 text-xs">
+                  <div className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+                    <Clock className="h-4 w-4 text-emerald-600" />
+                    <span>Est. Resolution: <strong>~{complaint.ml_estimated_hours} hrs</strong></span>
+                  </div>
+                  <div className="text-slate-600 dark:text-slate-300">
+                    Department SLA: <strong>{complaint.sla_days ?? 5} days</strong>
+                  </div>
+                  <div className="text-slate-600 dark:text-slate-300">
+                    AI Confidence: <strong>{complaint.ml_category_confidence != null ? `${Math.round(complaint.ml_category_confidence * 100)}%` : '—'}</strong>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {complaint.attachments && complaint.attachments.length > 0 && (
+              <div>
+                <h4 className="font-medium text-slate-700 dark:text-slate-300 mb-2 flex items-center gap-1.5">
+                  <Paperclip className="h-4 w-4" /> Attachments
+                </h4>
+                <div className="flex flex-wrap gap-2">
+                  {complaint.attachments.map((att) => (
+                    <a
+                      key={att.id}
+                      href={getMediaUrl(att.file)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs font-medium text-primary hover:bg-slate-50 dark:hover:bg-slate-800"
+                    >
+                      <Paperclip className="h-3.5 w-3.5" /> {att.filename || 'Attachment'}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div className="text-sm text-slate-500">
               Created {new Date(complaint.created_at).toLocaleString()} · Updated {new Date(complaint.updated_at).toLocaleString()}
             </div>
+
             <div>
               <h4 className="font-medium text-slate-700 dark:text-slate-300 mb-2">Timeline</h4>
               <div className="space-y-3">
@@ -110,6 +189,7 @@ export default function ComplaintDetail() {
                 )) : <p className="text-sm text-slate-500">No timeline entries yet.</p>}
               </div>
             </div>
+
             {complaint.feedback && (
               <div className="rounded-lg bg-slate-50 dark:bg-slate-800 p-4">
                 <h4 className="font-medium flex items-center gap-2"><MessageSquare className="h-4 w-4" /> Your feedback</h4>
@@ -124,10 +204,12 @@ export default function ComplaintDetail() {
             )}
             {canGiveFeedback && feedbackOpen && (
               <div className="rounded-lg border border-slate-200 dark:border-slate-700 p-4 space-y-4">
-                <Label>Rating (1-5)</Label>
-                <select value={rating} onChange={(e) => setRating(Number(e.target.value))} className="rounded border px-3 py-2">
-                  {[1, 2, 3, 4, 5].map((r) => <option key={r} value={r}>{r}</option>)}
-                </select>
+                <div>
+                  <Label>Rating (1-5)</Label>
+                  <Select value={String(rating)} onChange={(e) => setRating(Number(e.target.value))} className="mt-1 w-32">
+                    {[1, 2, 3, 4, 5].map((r) => <option key={r} value={r}>{r} Star{r > 1 ? 's' : ''}</option>)}
+                  </Select>
+                </div>
                 <div>
                   <Label>Comment (optional)</Label>
                   <Textarea value={comment} onChange={(e) => setComment(e.target.value)} rows={3} className="mt-1" />

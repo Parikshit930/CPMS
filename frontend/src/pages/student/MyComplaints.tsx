@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { FileText, Search } from 'lucide-react';
+import { FileText, Search, Clock } from 'lucide-react';
 import { complaintsApi } from '../../lib/api';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';
 import { Select } from '../../components/ui/select';
+import { Button } from '../../components/ui/button';
 
 type Complaint = {
   id: number;
@@ -14,51 +15,92 @@ type Complaint = {
   status: string;
   priority: string;
   category_name: string;
+  assigned_department_name?: string;
+  ml_estimated_hours?: number | null;
   created_at: string;
 };
 
 const statusColors: Record<string, string> = {
   pending: 'bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300',
-  in_progress: 'bg-accent/20 text-accent',
-  resolved: 'bg-success/20 text-success',
+  in_progress: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300',
+  resolved: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
   closed: 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-400',
-  escalated: 'bg-warning/20 text-warning',
+  escalated: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300',
 };
 
 export default function MyComplaints() {
   const [complaints, setComplaints] = useState<Complaint[]>([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('');
+  const [priorityFilter, setPriorityFilter] = useState('');
   const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+  const [hasNext, setHasNext] = useState(false);
 
   useEffect(() => {
-    const params: Record<string, string> = {};
-    if (statusFilter) params.status = statusFilter;
-    complaintsApi.list(params)
-      .then(({ data }) => setComplaints(Array.isArray(data) ? data : (data.results || [])))
-      .catch(() => setComplaints([]))
-      .finally(() => setLoading(false));
-  }, [statusFilter]);
-
-  const filtered = complaints.filter(
-    (c) => !search || c.title.toLowerCase().includes(search.toLowerCase()) || c.complaint_id.toLowerCase().includes(search.toLowerCase())
-  );
+    const timer = setTimeout(() => {
+      setLoading(true);
+      const params: Record<string, string | number> = { page };
+      if (statusFilter) params.status = statusFilter;
+      if (priorityFilter) params.priority = priorityFilter;
+      if (search.trim()) params.search = search.trim();
+      complaintsApi.list(params)
+        .then(({ data }) => {
+          if (Array.isArray(data)) {
+            setComplaints(data);
+            setTotalCount(data.length);
+            setHasNext(false);
+          } else {
+            setComplaints(data.results || []);
+            setTotalCount(data.count ?? (data.results?.length || 0));
+            setHasNext(Boolean(data.next));
+          }
+        })
+        .catch(() => {
+          setComplaints([]);
+          setTotalCount(0);
+          setHasNext(false);
+        })
+        .finally(() => setLoading(false));
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [statusFilter, priorityFilter, search, page]);
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-heading text-2xl font-bold">My Complaints</h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">All your complaints across Hostel, Academics, Library, Transport, and other departments</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="font-heading text-2xl font-bold">My Complaints</h1>
+          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+            All your complaints across Hostel, Academics, Library, Transport, and other departments
+          </p>
+        </div>
+        <Link to="/student/raise">
+          <Button size="sm">Raise Complaint</Button>
+        </Link>
       </div>
       <Card>
         <CardHeader>
-          <CardTitle>All complaints</CardTitle>
-          <div className="flex flex-wrap gap-4 mt-4">
+          <CardTitle className="flex items-center justify-between">
+            <span>All complaints</span>
+            <span className="text-xs font-normal text-slate-500">{totalCount} total</span>
+          </CardTitle>
+          <div className="flex flex-wrap gap-3 mt-4">
             <div className="relative flex-1 min-w-[200px]">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-              <Input placeholder="Search..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9" />
+              <Input
+                placeholder="Search by ID, title, or keyword..."
+                value={search}
+                onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+                className="pl-9"
+              />
             </div>
-            <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="w-40">
+            <Select
+              value={statusFilter}
+              onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
+              className="w-full sm:w-40"
+            >
               <option value="">All statuses</option>
               <option value="pending">Pending</option>
               <option value="in_progress">In Progress</option>
@@ -66,38 +108,76 @@ export default function MyComplaints() {
               <option value="closed">Closed</option>
               <option value="escalated">Escalated</option>
             </Select>
+            <Select
+              value={priorityFilter}
+              onChange={(e) => { setPriorityFilter(e.target.value); setPage(1); }}
+              className="w-full sm:w-36"
+            >
+              <option value="">All priorities</option>
+              <option value="critical">Critical</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </Select>
           </div>
         </CardHeader>
         <CardContent>
           {loading ? (
-            <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent" /></div>
-          ) : filtered.length === 0 ? (
+            <div className="flex justify-center py-12">
+              <div className="h-8 w-8 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent" />
+            </div>
+          ) : complaints.length === 0 ? (
             <div className="text-center py-12 px-4">
-              <p className="text-slate-600 dark:text-slate-400">No complaints yet.</p>
-              <p className="text-sm text-slate-500 dark:text-slate-500 mt-1">Raise your first complaint to get started.</p>
-              <Link to="/student/raise" className="inline-block mt-4 text-emerald-600 font-medium hover:underline">Raise a complaint →</Link>
+              <p className="text-slate-600 dark:text-slate-400">No complaints found.</p>
+              <p className="text-sm text-slate-500 mt-1">Raise your first complaint or clear filters.</p>
+              <Link to="/student/raise" className="inline-block mt-4 text-emerald-600 font-medium hover:underline">
+                Raise a complaint →
+              </Link>
             </div>
           ) : (
             <div className="space-y-3">
-              {filtered.map((c, i) => (
-                <motion.div key={c.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
+              {complaints.map((c, i) => (
+                <motion.div key={c.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}>
                   <Link to={`/student/complaints/${c.id}`}>
-                    <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-slate-200 p-4 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800/50">
-                      <div className="flex items-center gap-3">
-                        <FileText className="h-5 w-5 text-primary" />
-                        <div>
-                          <p className="font-medium">{c.complaint_id} — {c.title}</p>
-                          <p className="text-sm text-slate-600 dark:text-slate-400">{c.category_name}</p>
+                    <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-slate-200 p-4 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800/50 transition-colors">
+                      <div className="flex items-start gap-3 min-w-0 flex-1">
+                        <FileText className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                        <div className="min-w-0">
+                          <p className="font-medium truncate">{c.complaint_id} — {c.title}</p>
+                          <p className="text-sm text-slate-600 dark:text-slate-400">
+                            {c.category_name}{c.assigned_department_name ? ` · ${c.assigned_department_name}` : ''}
+                          </p>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <span className={`rounded-full px-2 py-1 text-xs font-medium ${statusColors[c.status] || 'bg-slate-100'}`}>{c.status.replace('_', ' ')}</span>
-                        <span className="text-sm text-slate-500">{new Date(c.created_at).toLocaleDateString()}</span>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {c.ml_estimated_hours != null && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 text-xs text-emerald-700 dark:text-emerald-300">
+                            <Clock className="h-3 w-3" /> ~{c.ml_estimated_hours}h ETA
+                          </span>
+                        )}
+                        <span className="rounded-full bg-slate-100 dark:bg-slate-700 px-2 py-0.5 text-xs uppercase">
+                          {c.priority}
+                        </span>
+                        <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${statusColors[c.status] || 'bg-slate-100'}`}>
+                          {c.status.replace('_', ' ')}
+                        </span>
+                        <span className="text-xs text-slate-500">{new Date(c.created_at).toLocaleDateString()}</span>
                       </div>
                     </div>
                   </Link>
                 </motion.div>
               ))}
+              {(page > 1 || hasNext) && (
+                <div className="flex items-center justify-between pt-4">
+                  <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+                    Previous
+                  </Button>
+                  <span className="text-xs text-slate-500">Page {page}</span>
+                  <Button variant="outline" size="sm" disabled={!hasNext} onClick={() => setPage((p) => p + 1)}>
+                    Next
+                  </Button>
+                </div>
+              )}
             </div>
           )}
         </CardContent>

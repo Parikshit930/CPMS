@@ -1,40 +1,59 @@
+import csv
+from datetime import timedelta
+from pathlib import Path
+
+from django.db.models import Avg, Count, Q
+from django.db.models.functions import TruncDate
+from django.http import HttpResponse
+from django.utils import timezone
 from rest_framework import generics, status
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.response import Response
+from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import IsAuthenticated
-from django.http import HttpResponse
-import csv
-from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
-from django.db.models import Count, Q
-from django.db.models.functions import TruncDate
-from django.utils import timezone
-from datetime import timedelta
-from users.permissions import IsSuperAdminOrDeptAdmin, IsStudent
+from rest_framework.response import Response
+
+from users.permissions import IsStudent, IsSuperAdmin, IsSuperAdminOrDeptAdmin
 from .models import Category, Complaint, ComplaintAttachment, ComplaintTimeline, Feedback
+from .permissions import ComplaintListPermission, ComplaintStudentPermission
 from .serializers import (
     CategorySerializer,
-    ComplaintListSerializer,
-    ComplaintDetailSerializer,
     ComplaintCreateSerializer,
-    ComplaintUpdateStatusSerializer,
-    ComplaintAttachmentSerializer,
+    ComplaintDetailSerializer,
+    ComplaintListSerializer,
     ComplaintTimelineSerializer,
+    ComplaintUpdateStatusSerializer,
     FeedbackSerializer,
+    _apply_ml_predictions,
 )
-from .permissions import ComplaintStudentPermission, ComplaintListPermission
+
+ALLOWED_UPLOAD_EXTENSIONS = {'.jpg', '.jpeg', '.png', '.webp', '.pdf', '.txt', '.doc', '.docx'}
+MAX_UPLOAD_FILE_BYTES = 5 * 1024 * 1024  # 5 MB
+MAX_UPLOAD_FILES = 5
+
+
+def _sanitize_csv_cell(value: str) -> str:
+    """Prevent CSV / Spreadsheet formula injection."""
+    s = str(value or '')
+    if s and s[0] in ('=', '+', '-', '@', '\t', '\r'):
+        return "'" + s
+    return s
 
 
 def get_complaint_queryset(user):
     qs = Complaint.objects.select_related(
         'student', 'category', 'category__department',
-        'assigned_department', 'assigned_admin'
+        'assigned_department', 'assigned_admin',
+        'ml_predicted_category', 'ml_predicted_category__department',
     ).prefetch_related('attachments', 'timeline')
     if user.role == 'student':
         return qs.filter(student=user)
-    if user.role == 'dept_admin' and user.department_id:
+    if user.role == 'dept_admin':
+        if not user.department_id:
+            return qs.none()
         return qs.filter(
-            Q(assigned_department=user.department) |
-            Q(category__department=user.department)
+            Q(assigned_department=user.department)
+            | Q(category__department=user.department)
         )
     return qs
 
@@ -52,13 +71,17 @@ class CategoryListCreate(generics.ListCreateAPIView):
     def get_permissions(self):
         if self.request.method == 'GET':
             return [IsAuthenticated()]
-        return [IsSuperAdminOrDeptAdmin()]
+        return [IsSuperAdmin()]
 
 
 class CategoryDetail(generics.RetrieveUpdateDestroyAPIView):
     queryset = Category.objects.all()
     serializer_class = CategorySerializer
-    permission_classes = [IsSuperAdminOrDeptAdmin]
+
+    def get_permissions(self):
+        if self.request.method == 'GET':
+            return [IsAuthenticated()]
+        return [IsSuperAdmin()]
 
 
 class ComplaintList(generics.ListAPIView):
@@ -67,7 +90,27 @@ class ComplaintList(generics.ListAPIView):
     filterset_fields = ['status', 'priority', 'category', 'assigned_department']
 
     def get_queryset(self):
-        return get_complaint_queryset(self.request.user)
+        user = self.request.user
+        qs = get_complaint_queryset(user)
+
+        search = (self.request.query_params.get('search') or '').strip()
+        if search:
+            query = (
+                Q(complaint_id__icontains=search)
+                | Q(title__icontains=search)
+                | Q(description__icontains=search)
+                | Q(category__name__icontains=search)
+            )
+            # Only search student names on non-anonymous complaints so identity is never leaked
+            if user.role in ('super_admin', 'dept_admin'):
+                query |= Q(is_anonymous=False, student__full_name__icontains=search)
+            qs = qs.filter(query)
+
+        high_risk = self.request.query_params.get('ml_high_risk')
+        if high_risk == 'true':
+            qs = qs.filter(ml_escalation_risk__gte=0.65)
+
+        return qs
 
 
 class ComplaintCreate(generics.CreateAPIView):
@@ -75,11 +118,27 @@ class ComplaintCreate(generics.CreateAPIView):
     permission_classes = [IsAuthenticated, IsStudent]
     parser_classes = [JSONParser, MultiPartParser, FormParser]
 
-    def perform_create(self, serializer):
+    def create(self, request, *args, **kwargs):
+        files = request.FILES.getlist('attachments') if request.FILES else []
+        if len(files) > MAX_UPLOAD_FILES:
+            raise ValidationError({'attachments': f'Maximum {MAX_UPLOAD_FILES} files allowed.'})
+        for f in files:
+            ext = Path(f.name).suffix.lower()
+            if ext not in ALLOWED_UPLOAD_EXTENSIONS:
+                raise ValidationError({
+                    'attachments': f'Unsupported file type "{ext}". Allowed: {", ".join(sorted(ALLOWED_UPLOAD_EXTENSIONS))}'
+                })
+            if f.size > MAX_UPLOAD_FILE_BYTES:
+                raise ValidationError({'attachments': f'File "{f.name}" exceeds 5MB limit.'})
+
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
         complaint = serializer.save()
-        files = self.request.FILES.getlist('attachments') if self.request.FILES else []
         for f in files:
             ComplaintAttachment.objects.create(complaint=complaint, file=f)
+
+        detail_data = ComplaintDetailSerializer(complaint, context={'request': request}).data
+        return Response(detail_data, status=status.HTTP_201_CREATED)
 
 
 class ComplaintDetail(generics.RetrieveAPIView):
@@ -106,17 +165,32 @@ class ComplaintUpdateStatus(generics.UpdateAPIView):
 def complaint_add_timeline(request, pk):
     from rest_framework.generics import get_object_or_404
     complaint = get_object_or_404(get_complaint_queryset(request.user), pk=pk)
-    action = request.data.get('action', 'Note added')
-    note = request.data.get('note', '')
+    action = (request.data.get('action') or 'Note added').strip()[:100]
+    note = (request.data.get('note') or '').strip()
+    if not note:
+        return Response({'note': ['Note cannot be empty.']}, status=status.HTTP_400_BAD_REQUEST)
     timeline = ComplaintTimeline.objects.create(
         complaint=complaint,
         action=action,
         actor=request.user,
-        note=note
+        note=note,
     )
     return Response(
-        ComplaintTimelineSerializer(timeline).data,
-        status=status.HTTP_201_CREATED
+        ComplaintTimelineSerializer(timeline, context={'request': request}).data,
+        status=status.HTTP_201_CREATED,
+    )
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated, IsSuperAdminOrDeptAdmin])
+def complaint_reanalyze_ml(request, pk):
+    from rest_framework.generics import get_object_or_404
+    complaint = get_object_or_404(get_complaint_queryset(request.user), pk=pk)
+    _apply_ml_predictions(complaint)
+    complaint.save()
+    return Response(
+        ComplaintDetailSerializer(complaint, context={'request': request}).data,
+        status=status.HTTP_200_OK,
     )
 
 
@@ -125,13 +199,12 @@ class FeedbackCreate(generics.CreateAPIView):
     permission_classes = [IsAuthenticated, IsStudent]
 
     def create(self, request, *args, **kwargs):
-        from rest_framework.exceptions import PermissionDenied, ValidationError
         complaint_id = kwargs.get('pk')
         complaint = Complaint.objects.filter(
-            student=request.user, pk=complaint_id, status='resolved'
+            student=request.user, pk=complaint_id, status__in=['resolved', 'closed']
         ).first()
         if not complaint:
-            raise PermissionDenied('Complaint not found or not resolved.')
+            raise PermissionDenied('Complaint not found or not resolved yet.')
         if hasattr(complaint, 'feedback'):
             raise ValidationError({'detail': 'Feedback already submitted.'})
         serializer = self.get_serializer(data=request.data)
@@ -142,13 +215,43 @@ class FeedbackCreate(generics.CreateAPIView):
 
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
+def notifications_list(request):
+    """Return recent timeline updates relevant to the current user."""
+    user = request.user
+    qs = get_complaint_queryset(user)
+    events = (
+        ComplaintTimeline.objects.filter(complaint__in=qs)
+        .select_related('complaint', 'actor')
+        .order_by('-timestamp')[:30]
+    )
+    items = []
+    for ev in events:
+        actor_label = 'System'
+        if ev.actor:
+            if ev.complaint.is_anonymous and ev.actor_id == ev.complaint.student_id and user.role != 'student':
+                actor_label = 'Anonymous Student'
+            else:
+                actor_label = ev.actor.full_name
+        items.append({
+            'id': ev.id,
+            'complaint_pk': ev.complaint_id,
+            'complaint_id': ev.complaint.complaint_id,
+            'complaint_title': ev.complaint.title,
+            'complaint_status': ev.complaint.status,
+            'action': ev.action,
+            'note': ev.note,
+            'actor_name': actor_label,
+            'timestamp': ev.timestamp,
+        })
+    return Response({'results': items})
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
 def dashboard_stats(request):
     user = request.user
     qs = get_complaint_queryset(user)
     total = qs.count()
-    by_status = dict(
-        qs.values('status').annotate(c=Count('id')).values_list('status', 'c')
-    )
     by_priority = dict(
         qs.values('priority').annotate(c=Count('id')).values_list('priority', 'c')
     )
@@ -157,6 +260,7 @@ def dashboard_stats(request):
     resolved = qs.filter(status='resolved').count()
     closed = qs.filter(status='closed').count()
     escalated = qs.filter(status='escalated').count()
+    high_risk = qs.filter(ml_escalation_risk__gte=0.65).exclude(status__in=['resolved', 'closed']).count()
     return Response({
         'total': total,
         'by_status': {
@@ -167,6 +271,7 @@ def dashboard_stats(request):
             'escalated': escalated,
         },
         'by_priority': by_priority,
+        'ml_high_risk_open': high_risk,
     })
 
 
@@ -194,17 +299,35 @@ def analytics(request):
         .annotate(count=Count('id'))
         .order_by('-count')[:10]
     )
+    by_priority = list(
+        qs.values('priority')
+        .annotate(count=Count('id'))
+        .order_by('-count')
+    )
+    avg_rating = Feedback.objects.filter(complaint__in=qs).aggregate(avg=Avg('rating'))['avg']
+
+    resolved_items = qs.filter(resolved_at__isnull=False)
+    durations = [
+        (c.resolved_at - c.created_at).total_seconds() / 3600.0
+        for c in resolved_items
+        if c.resolved_at and c.created_at
+    ]
+    avg_resolution_hours = round(sum(durations) / len(durations), 1) if durations else None
+
     return Response({
         'created_per_day': created_per_day,
         'by_department': by_department,
         'by_category': by_category,
+        'by_priority': by_priority,
+        'avg_rating': round(float(avg_rating), 2) if avg_rating is not None else None,
+        'avg_resolution_hours': avg_resolution_hours,
     })
 
 
 @api_view(['GET'])
 @permission_classes([IsAuthenticated, IsSuperAdminOrDeptAdmin])
 def export_complaints_csv(request):
-    """Export complaints as CSV for reports."""
+    """Export complaints as CSV for reports (with formula-injection protection)."""
     qs = get_complaint_queryset(request.user)
     status_filter = request.query_params.get('status')
     if status_filter:
@@ -215,20 +338,24 @@ def export_complaints_csv(request):
 
     writer = csv.writer(response)
     writer.writerow([
-        'Complaint ID', 'Title', 'Category', 'Status', 'Priority', 'Student', 'Assigned Dept',
-        'Assigned Admin', 'Created At', 'Updated At'
+        'Complaint ID', 'Title', 'Category', 'Status', 'Priority',
+        'ML Predicted Priority', 'ML Escalation Risk', 'ML Est Hours',
+        'Student', 'Assigned Dept', 'Assigned Admin', 'Created At', 'Updated At',
     ])
 
     for c in qs:
         writer.writerow([
-            c.complaint_id,
-            c.title,
-            c.category.name if c.category else '',
-            c.status,
-            c.priority,
-            'Anonymous' if c.is_anonymous else (c.student.full_name if c.student else ''),
-            c.assigned_department.name if c.assigned_department else '',
-            c.assigned_admin.full_name if c.assigned_admin else '',
+            _sanitize_csv_cell(c.complaint_id),
+            _sanitize_csv_cell(c.title),
+            _sanitize_csv_cell(c.category.name if c.category else ''),
+            _sanitize_csv_cell(c.status),
+            _sanitize_csv_cell(c.priority),
+            _sanitize_csv_cell(c.ml_predicted_priority),
+            f"{round(c.ml_escalation_risk * 100)}%" if c.ml_escalation_risk is not None else '',
+            f"{c.ml_estimated_hours:.1f}" if c.ml_estimated_hours is not None else '',
+            _sanitize_csv_cell('Anonymous' if c.is_anonymous else (c.student.full_name if c.student else '')),
+            _sanitize_csv_cell(c.assigned_department.name if c.assigned_department else ''),
+            _sanitize_csv_cell(c.assigned_admin.full_name if c.assigned_admin else ''),
             c.created_at.strftime('%Y-%m-%d %H:%M') if c.created_at else '',
             c.updated_at.strftime('%Y-%m-%d %H:%M') if c.updated_at else '',
         ])

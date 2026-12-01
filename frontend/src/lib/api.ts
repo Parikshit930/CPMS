@@ -17,19 +17,28 @@ api.interceptors.response.use(
   (r) => r,
   async (err) => {
     const original = err.config;
-    if (err.response?.status === 401 && !original._retry) {
+    const reqUrl = String(original?.url || '');
+    const isAuthEndpoint =
+      reqUrl.includes('/auth/login/') ||
+      reqUrl.includes('/auth/refresh/') ||
+      reqUrl.includes('/auth/register/') ||
+      reqUrl.includes('/auth/logout/');
+
+    if (err.response?.status === 401 && !original?._retry && !isAuthEndpoint) {
       original._retry = true;
       const refresh = localStorage.getItem('refresh');
       if (refresh) {
         try {
           const { data } = await axios.post(`${API_BASE}/auth/refresh/`, { refresh });
           localStorage.setItem('access', data.access);
+          if (data.refresh) localStorage.setItem('refresh', data.refresh);
           original.headers.Authorization = `Bearer ${data.access}`;
           return api(original);
         } catch {
           localStorage.removeItem('access');
           localStorage.removeItem('refresh');
-          window.location.href = '/login';
+          const isAdminPath = window.location.pathname.startsWith('/admin');
+          window.location.href = isAdminPath ? '/login/admin' : '/login/student';
         }
       }
     }
@@ -43,6 +52,11 @@ export default api;
 export const authApi = {
   login: (email: string, password: string) =>
     api.post('/auth/login/', { email, password }),
+  googleConfig: () => api.get('/auth/google/config/'),
+  googleLogin: (data: { credential?: string; access_token?: string; portal?: 'student' | 'admin' }) =>
+    api.post('/auth/google/', data),
+  logout: (refresh?: string | null) =>
+    api.post('/auth/logout/', { refresh }),
   register: (data: Record<string, unknown>) =>
     api.post('/auth/register/student/', data),
   registerAdmin: (data: Record<string, unknown>) =>
@@ -50,6 +64,8 @@ export const authApi = {
   me: () => api.get('/auth/me/'),
   updateMe: (data: Record<string, unknown>) =>
     api.put('/auth/me/update/', data),
+  changePassword: (data: { old_password?: string; new_password: string; confirm_password: string }) =>
+    api.post('/auth/change-password/', data),
   forgotPassword: (email: string) =>
     api.post('/auth/forgot-password/', { email }),
   resetPassword: (uid: string, token: string, new_password: string) =>
@@ -64,15 +80,24 @@ export const departmentsApi = {
   create: (data: Record<string, unknown>) =>
     api.post('/auth/departments/', data),
   update: (id: number, data: Record<string, unknown>) =>
-    api.put(`/auth/departments/${id}/`, data),
+    api.patch(`/auth/departments/${id}/`, data),
   delete: (id: number) => api.delete(`/auth/departments/${id}/`),
 };
 
 export const usersApi = {
   list: (params?: Record<string, string>) =>
     api.get('/auth/users/', { params }),
-  createAdmin: (data: { email: string; full_name: string; password: string; password_confirm: string; department?: number; role: string }) =>
-    api.post('/auth/users/create-admin/', data),
+  update: (id: number, data: Record<string, unknown>) =>
+    api.patch(`/auth/users/${id}/`, data),
+  deactivate: (id: number) => api.delete(`/auth/users/${id}/`),
+  createAdmin: (data: {
+    email: string;
+    full_name: string;
+    password: string;
+    password_confirm: string;
+    department?: number;
+    role: string;
+  }) => api.post('/auth/users/create-admin/', data),
 };
 
 // Categories & Complaints
@@ -83,27 +108,44 @@ export const categoriesApi = {
   create: (data: Record<string, unknown>) =>
     api.post('/categories/', data),
   update: (id: number, data: Record<string, unknown>) =>
-    api.put(`/categories/${id}/`, data),
+    api.patch(`/categories/${id}/`, data),
   delete: (id: number) => api.delete(`/categories/${id}/`),
 };
 
 export const complaintsApi = {
-  list: (params?: Record<string, string>) =>
+  list: (params?: Record<string, string | number>) =>
     api.get('/complaints/', { params }),
   exportCsv: (params?: Record<string, string>) =>
     api.get('/complaints/export/csv/', { params, responseType: 'blob' }),
   get: (id: number) => api.get(`/complaints/${id}/`),
-  create: (data: FormData | Record<string, unknown>) =>
-    api.post('/complaints/create/', data),
+  create: (data: FormData | Record<string, unknown>) => {
+    const isForm = typeof FormData !== 'undefined' && data instanceof FormData;
+    return api.post('/complaints/create/', data, isForm ? { headers: { 'Content-Type': 'multipart/form-data' } } : undefined);
+  },
   update: (id: number, data: Record<string, unknown>) =>
     api.patch(`/complaints/${id}/update/`, data),
   addTimeline: (id: number, data: { action?: string; note?: string }) =>
     api.post(`/complaints/${id}/timeline/`, data),
+  reanalyzeMl: (id: number) =>
+    api.post(`/complaints/${id}/ml-analyze/`),
   feedback: (id: number, data: { rating: number; comment?: string }) =>
     api.post(`/complaints/${id}/feedback/`, data),
+};
+
+export const notificationsApi = {
+  list: () => api.get('/notifications/'),
 };
 
 export const dashboardApi = {
   stats: () => api.get('/dashboard/stats/'),
   analytics: () => api.get('/analytics/'),
+};
+
+// Machine Learning Engine
+export const mlApi = {
+  predict: (data: { title: string; description: string; category?: number; priority?: string }) =>
+    api.post('/ml/predict/', data),
+  publicSummary: () => api.get('/ml/public-summary/'),
+  insights: () => api.get('/ml/insights/'),
+  retrain: () => api.post('/ml/retrain/'),
 };

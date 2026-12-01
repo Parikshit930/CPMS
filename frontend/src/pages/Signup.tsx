@@ -12,6 +12,7 @@ import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Select } from '../components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
+import GoogleSignInButton from '../components/GoogleSignInButton';
 
 const schema = z.object({
   email: z.string().email('Invalid email'),
@@ -131,6 +132,9 @@ export default function Signup() {
                 {loading ? 'Creating account...' : 'Sign Up'}
               </Button>
             </form>
+            <div className="mt-4">
+              <GoogleSignInButton portal="student" />
+            </div>
             <p className="mt-4 text-center text-sm text-slate-600 dark:text-slate-400">
               Already have an account? <Link to="/login/student" className="text-emerald-600 font-semibold hover:underline">Sign In</Link>
             </p>

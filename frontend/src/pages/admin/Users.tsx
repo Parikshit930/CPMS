@@ -9,12 +9,20 @@ import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { Select } from '../../components/ui/select';
 
-type User = { id: number; email: string; full_name: string; role: string };
+type UserRow = {
+  id: number;
+  email: string;
+  full_name: string;
+  role: string;
+  department?: number | null;
+  department_name?: string;
+  is_active: boolean;
+};
 
 export default function AdminUsers() {
   const { user: authUser } = useAuth();
   const { addToast } = useToast();
-  const [list, setList] = useState<User[]>([]);
+  const [list, setList] = useState<UserRow[]>([]);
   const [departments, setDepartments] = useState<{ id: number; name: string }[]>([]);
   const [loading, setLoading] = useState(true);
   const [roleFilter, setRoleFilter] = useState('');
@@ -33,7 +41,10 @@ export default function AdminUsers() {
     if (showLoading) setLoading(true);
     const params: Record<string, string> = {};
     if (roleFilter) params.role = roleFilter;
-    usersApi.list(params).then(({ data }) => setList(Array.isArray(data) ? data : (data.results || []))).catch(() => setList([])).finally(() => setLoading(false));
+    usersApi.list(params)
+      .then(({ data }) => setList(Array.isArray(data) ? data : (data.results || [])))
+      .catch(() => setList([]))
+      .finally(() => setLoading(false));
   };
 
   useEffect(() => {
@@ -43,6 +54,17 @@ export default function AdminUsers() {
   useEffect(() => {
     departmentsApi.list().then(({ data }) => setDepartments(Array.isArray(data) ? data : (data.results || []))).catch(() => {});
   }, []);
+
+  const handleToggleActive = async (u: UserRow) => {
+    try {
+      await usersApi.update(u.id, { is_active: !u.is_active });
+      addToast(`User ${u.is_active ? 'deactivated' : 'activated'}.`, 'success');
+      loadUsers();
+    } catch (err: unknown) {
+      const msg = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail || 'Update failed.';
+      addToast(String(msg), 'error');
+    }
+  };
 
   const handleCreateAdmin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -82,13 +104,12 @@ export default function AdminUsers() {
       setAdminRole('dept_admin');
       loadUsers(true);
     } catch (err: unknown) {
-      const e = err as { response?: { data?: Record<string, unknown> } };
-      const data = e?.response?.data;
-      let msg: string = 'Failed to create admin';
+      const e2 = err as { response?: { data?: Record<string, unknown> } };
+      const data = e2?.response?.data;
+      let msg = 'Failed to create admin';
       if (data) {
-        const emailErr = data.email;
-        if (Array.isArray(emailErr) && emailErr[0]) msg = String(emailErr[0]);
-        else if (data.detail) msg = String(data.detail);
+        const firstErr = Object.values(data).flat()[0];
+        if (firstErr) msg = String(firstErr);
       }
       addToast(msg, 'error');
     } finally {
@@ -167,9 +188,26 @@ export default function AdminUsers() {
           {loading ? <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" /></div> : list.length === 0 ? <p className="text-slate-600 dark:text-slate-400 py-8">No users found.</p> : (
             <div className="space-y-2">
               {list.map((u) => (
-                <motion.div key={u.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex items-center justify-between rounded-lg border border-slate-200 p-4 dark:border-slate-700">
-                  <div><p className="font-medium">{u.full_name}</p><p className="text-sm text-slate-500">{u.email}</p></div>
-                  <span className="rounded-full bg-primary/10 px-2 py-1 text-xs font-medium text-primary">{u.role.replace('_', ' ')}</span>
+                <motion.div key={u.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 p-4 dark:border-slate-700">
+                  <div className="min-w-0">
+                    <p className="font-medium flex items-center gap-2">
+                      {u.full_name}
+                      {!u.is_active && <span className="rounded-full bg-rose-100 dark:bg-rose-900/40 px-2 py-0.5 text-xs text-rose-600">Inactive</span>}
+                    </p>
+                    <p className="text-sm text-slate-500 truncate">
+                      {u.email}{u.department_name ? ` · ${u.department_name}` : ''}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary uppercase">
+                      {u.role.replace('_', ' ')}
+                    </span>
+                    {isSuperAdmin && u.id !== authUser?.id && (
+                      <Button variant="outline" size="sm" onClick={() => handleToggleActive(u)}>
+                        {u.is_active ? 'Deactivate' : 'Activate'}
+                      </Button>
+                    )}
+                  </div>
                 </motion.div>
               ))}
             </div>

@@ -1,5 +1,7 @@
-from rest_framework import serializers
+from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.contrib.auth.password_validation import validate_password
+from rest_framework import serializers
 from .models import Department
 
 User = get_user_model()
@@ -13,32 +15,61 @@ class DepartmentSerializer(serializers.ModelSerializer):
 
 class UserSerializer(serializers.ModelSerializer):
     department_name = serializers.CharField(source='department.name', read_only=True)
+    has_password = serializers.SerializerMethodField()
 
     class Meta:
         model = User
         fields = [
             'id', 'email', 'full_name', 'role', 'student_id', 'course', 'year',
-            'department', 'department_name', 'is_active', 'date_joined'
+            'department', 'department_name', 'auth_provider', 'avatar_url',
+            'is_email_verified', 'has_password', 'is_active', 'date_joined',
         ]
-        read_only_fields = ['id', 'date_joined']
-        extra_kwargs = {'password': {'write_only': True, 'required': False}}
+        read_only_fields = [
+            'id', 'email', 'role', 'department', 'auth_provider', 'avatar_url',
+            'is_email_verified', 'has_password', 'is_active', 'date_joined',
+        ]
 
-    def create(self, validated_data):
-        password = validated_data.pop('password', None)
-        user = User.objects.create(**validated_data)
-        if password:
-            user.set_password(password)
-            user.save()
-        return user
+    def get_has_password(self, obj):
+        return obj.has_usable_password()
+
+
+class ProfileUpdateSerializer(serializers.ModelSerializer):
+    """Safe serializer for /auth/me/update/ — prevents role/department/is_active escalation."""
+
+    class Meta:
+        model = User
+        fields = ['full_name', 'student_id', 'course', 'year']
+
+    def validate_full_name(self, value):
+        cleaned = value.strip()
+        if len(cleaned) < 2:
+            raise serializers.ValidationError('Full name must be at least 2 characters.')
+        return cleaned
 
     def update(self, instance, validated_data):
-        password = validated_data.pop('password', None)
-        for attr, value in validated_data.items():
-            setattr(instance, attr, value)
-        if password:
-            instance.set_password(password)
-        instance.save()
-        return instance
+        if instance.role != User.Role.STUDENT:
+            # Admins only update their display name here
+            for field in ('student_id', 'course', 'year'):
+                validated_data.pop(field, None)
+        return super().update(instance, validated_data)
+
+
+class ChangePasswordSerializer(serializers.Serializer):
+    old_password = serializers.CharField(write_only=True, required=False, allow_blank=True, default='')
+    new_password = serializers.CharField(write_only=True, min_length=8)
+    confirm_password = serializers.CharField(write_only=True)
+
+    def validate(self, data):
+        user = self.context['request'].user
+        if user.has_usable_password():
+            if not data.get('old_password'):
+                raise serializers.ValidationError({'old_password': 'Current password is required.'})
+            if not user.check_password(data['old_password']):
+                raise serializers.ValidationError({'old_password': 'Current password is incorrect.'})
+        if data['new_password'] != data['confirm_password']:
+            raise serializers.ValidationError({'confirm_password': 'Passwords do not match.'})
+        validate_password(data['new_password'], user=user)
+        return data
 
 
 class StudentRegisterSerializer(serializers.ModelSerializer):
@@ -50,68 +81,113 @@ class StudentRegisterSerializer(serializers.ModelSerializer):
     department = serializers.PrimaryKeyRelatedField(
         queryset=Department.objects.filter(active=True),
         required=False,
-        allow_null=True
+        allow_null=True,
     )
 
     class Meta:
         model = User
         fields = [
             'email', 'full_name', 'password', 'password_confirm',
-            'student_id', 'course', 'year', 'department'
+            'student_id', 'course', 'year', 'department',
         ]
+
+    def validate_email(self, value):
+        normalized = value.strip().lower()
+        if User.objects.filter(email__iexact=normalized).exists():
+            raise serializers.ValidationError('An account with this email already exists.')
+        return normalized
 
     def validate(self, data):
         if data['password'] != data['password_confirm']:
             raise serializers.ValidationError({'password_confirm': 'Passwords do not match.'})
+        validate_password(data['password'])
         data.pop('password_confirm')
         return data
 
     def create(self, validated_data):
         validated_data['role'] = User.Role.STUDENT
-        user = User.objects.create_user(**validated_data)
-        return user
+        return User.objects.create_user(**validated_data)
 
 
 class UserMinSerializer(serializers.ModelSerializer):
+    department_name = serializers.CharField(source='department.name', read_only=True)
+
     class Meta:
         model = User
-        fields = ['id', 'email', 'full_name', 'role']
+        fields = [
+            'id', 'email', 'full_name', 'role', 'department',
+            'department_name', 'is_active', 'date_joined',
+        ]
+
+
+class AdminUserManageSerializer(serializers.ModelSerializer):
+    """Super Admin serializer for managing user roles, departments, and activation."""
+    department_name = serializers.CharField(source='department.name', read_only=True)
+
+    class Meta:
+        model = User
+        fields = [
+            'id', 'email', 'full_name', 'role', 'department',
+            'department_name', 'is_active', 'date_joined',
+        ]
+        read_only_fields = ['id', 'email', 'date_joined']
+
+    def validate(self, data):
+        role = data.get('role', getattr(self.instance, 'role', None))
+        department = data.get('department', getattr(self.instance, 'department', None))
+        if role == User.Role.DEPT_ADMIN and not department:
+            raise serializers.ValidationError({'department': 'Department is required for Dept Admin.'})
+        return data
 
 
 class AdminRegisterSerializer(serializers.ModelSerializer):
-    """Public registration for department admins."""
+    """Registration for department admins (guarded by ADMIN_REGISTRATION_CODE)."""
     password = serializers.CharField(write_only=True, min_length=8)
     password_confirm = serializers.CharField(write_only=True)
     department = serializers.PrimaryKeyRelatedField(
         queryset=Department.objects.filter(active=True),
-        required=True
+        required=True,
     )
-    registration_code = serializers.CharField(required=False, allow_blank=True)
+    registration_code = serializers.CharField(required=False, allow_blank=True, default='')
 
     class Meta:
         model = User
         fields = ['email', 'full_name', 'password', 'password_confirm', 'department', 'registration_code']
 
+    def validate_email(self, value):
+        normalized = value.strip().lower()
+        if User.objects.filter(email__iexact=normalized).exists():
+            raise serializers.ValidationError('An account with this email already exists.')
+        return normalized
+
     def validate(self, data):
-        from django.conf import settings
         if data['password'] != data['password_confirm']:
             raise serializers.ValidationError({'password_confirm': 'Passwords do not match.'})
+        validate_password(data['password'])
         data.pop('password_confirm')
-        req_code = getattr(settings, 'ADMIN_REGISTRATION_CODE', '') or ''
-        if req_code and data.get('registration_code', '').strip() != req_code:
-            raise serializers.ValidationError({'registration_code': 'Invalid registration code. Contact your administrator.'})
-        data.pop('registration_code', None)
-        if User.objects.filter(email=data['email']).exists():
-            raise serializers.ValidationError({'email': 'An account with this email already exists.'})
+
+        req_code = (getattr(settings, 'ADMIN_REGISTRATION_CODE', '') or '').strip()
+        allow_open = getattr(settings, 'ALLOW_OPEN_ADMIN_SIGNUP', False)
+        provided_code = (data.pop('registration_code', '') or '').strip()
+
+        if req_code:
+            if provided_code != req_code:
+                raise serializers.ValidationError({
+                    'registration_code': 'Invalid registration code. Contact your Super Admin.'
+                })
+        elif not allow_open:
+            raise serializers.ValidationError({
+                'registration_code': (
+                    'Public staff self-registration is disabled without a registration code. '
+                    'Ask your Super Admin to create your account or configure ADMIN_REGISTRATION_CODE.'
+                )
+            })
         return data
 
     def create(self, validated_data):
         password = validated_data.pop('password')
         validated_data['role'] = User.Role.DEPT_ADMIN
-        user = User.objects.create_user(**validated_data)
-        user.set_password(password)
-        user.save()
-        return user
+        return User.objects.create_user(password=password, **validated_data)
 
 
 class AdminCreateSerializer(serializers.ModelSerializer):
@@ -120,23 +196,28 @@ class AdminCreateSerializer(serializers.ModelSerializer):
     department = serializers.PrimaryKeyRelatedField(
         queryset=Department.objects.filter(active=True),
         required=False,
-        allow_null=True
+        allow_null=True,
     )
     role = serializers.ChoiceField(
         choices=[User.Role.DEPT_ADMIN, User.Role.SUPER_ADMIN],
-        default=User.Role.DEPT_ADMIN
+        default=User.Role.DEPT_ADMIN,
     )
 
     class Meta:
         model = User
         fields = ['email', 'full_name', 'password', 'password_confirm', 'department', 'role']
 
+    def validate_email(self, value):
+        normalized = value.strip().lower()
+        if User.objects.filter(email__iexact=normalized).exists():
+            raise serializers.ValidationError('User with this email already exists.')
+        return normalized
+
     def validate(self, data):
         if data['password'] != data['password_confirm']:
             raise serializers.ValidationError({'password_confirm': 'Passwords do not match.'})
+        validate_password(data['password'])
         data.pop('password_confirm')
-        if User.objects.filter(email=data['email']).exists():
-            raise serializers.ValidationError({'email': 'User with this email already exists.'})
         role = data.get('role', User.Role.DEPT_ADMIN)
         if role == User.Role.DEPT_ADMIN and not data.get('department'):
             raise serializers.ValidationError({'department': 'Department is required for Dept Admin.'})
@@ -144,7 +225,4 @@ class AdminCreateSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         password = validated_data.pop('password')
-        user = User.objects.create_user(**validated_data)
-        user.set_password(password)
-        user.save()
-        return user
+        return User.objects.create_user(password=password, **validated_data)

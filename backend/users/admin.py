@@ -12,14 +12,18 @@ class DepartmentAdmin(admin.ModelAdmin):
 
 @admin.register(User)
 class UserAdmin(BaseUserAdmin):
-    list_display = ['email', 'full_name', 'role', 'department', 'is_active', 'date_joined']
-    list_filter = ['role', 'is_active', 'department']
-    search_fields = ['email', 'full_name', 'student_id']
+    list_display = [
+        'email', 'full_name', 'role', 'auth_provider',
+        'is_email_verified', 'department', 'is_active', 'date_joined',
+    ]
+    list_filter = ['role', 'auth_provider', 'is_email_verified', 'is_active', 'department']
+    search_fields = ['email', 'full_name', 'student_id', 'google_id']
     ordering = ['-date_joined']
     filter_horizontal = []
     fieldsets = (
         (None, {'fields': ('email', 'password')}),
-        ('Personal', {'fields': ('full_name', 'student_id', 'course', 'year', 'department')}),
+        ('Personal', {'fields': ('full_name', 'student_id', 'course', 'year', 'department', 'avatar_url')}),
+        ('Google OAuth', {'fields': ('auth_provider', 'google_id', 'is_email_verified')}),
         ('Role', {'fields': ('role',)}),
         ('Permissions', {'fields': ('is_active', 'is_staff', 'is_superuser')}),
         ('Important dates', {'fields': ('last_login', 'date_joined')}),
