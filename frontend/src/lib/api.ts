@@ -64,6 +64,8 @@ export const authApi = {
   me: () => api.get('/auth/me/'),
   updateMe: (data: Record<string, unknown>) =>
     api.put('/auth/me/update/', data),
+  deleteMe: (data: { password?: string; confirmation?: string; refresh?: string | null }) =>
+    api.post('/auth/me/delete/', data),
   changePassword: (data: { old_password?: string; new_password: string; confirm_password: string }) =>
     api.post('/auth/change-password/', data),
   forgotPassword: (email: string) =>
@@ -90,6 +92,7 @@ export const usersApi = {
   update: (id: number, data: Record<string, unknown>) =>
     api.patch(`/auth/users/${id}/`, data),
   deactivate: (id: number) => api.delete(`/auth/users/${id}/`),
+  remove: (id: number) => api.delete(`/auth/users/${id}/?hard=true`),
   createAdmin: (data: {
     email: string;
     full_name: string;

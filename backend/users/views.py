@@ -246,6 +246,49 @@ def change_password(request):
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
+@api_view(['POST', 'DELETE'])
+@permission_classes([IsAuthenticated])
+def me_delete(request):
+    """Permanently delete the currently authenticated user's account after verification."""
+    user = request.user
+    if user.role == User.Role.SUPER_ADMIN:
+        other_super = User.objects.filter(
+            role=User.Role.SUPER_ADMIN, is_active=True
+        ).exclude(pk=user.pk).exists()
+        if not other_super:
+            return Response(
+                {'detail': 'Cannot delete the last active Super Admin account.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+    if user.has_usable_password():
+        password = request.data.get('password') or ''
+        if not password or not user.check_password(password):
+            return Response(
+                {'detail': 'Please enter your current password to confirm account deletion.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+    else:
+        confirm = (request.data.get('confirmation') or '').strip().upper()
+        if confirm != 'DELETE':
+            return Response(
+                {'detail': 'Type DELETE to confirm permanent account deletion.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+    refresh_token = request.data.get('refresh')
+    if refresh_token:
+        try:
+            RefreshToken(refresh_token).blacklist()
+        except Exception:
+            pass
+
+    with transaction.atomic():
+        user.delete()
+
+    return Response({'detail': 'Your account has been permanently deleted.'}, status=status.HTTP_200_OK)
+
+
 class DepartmentListCreate(generics.ListCreateAPIView):
     serializer_class = DepartmentSerializer
 
@@ -330,10 +373,25 @@ class UserDetail(generics.RetrieveUpdateDestroyAPIView):
         instance = self.get_object()
         if instance.pk == request.user.pk:
             return Response(
-                {'detail': 'You cannot delete your own account.'},
+                {'detail': 'You cannot delete your own account from user management.'},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        # Soft-deactivate instead of hard-deleting historical complaint references
+        if instance.role == User.Role.SUPER_ADMIN:
+            other_super = User.objects.filter(
+                role=User.Role.SUPER_ADMIN, is_active=True
+            ).exclude(pk=instance.pk).exists()
+            if not other_super:
+                return Response(
+                    {'detail': 'Cannot remove the last active Super Admin.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+        if request.query_params.get('hard') == 'true':
+            with transaction.atomic():
+                instance.delete()
+            return Response({'detail': 'User account permanently deleted.'}, status=status.HTTP_200_OK)
+
+        # Default: soft-deactivate to preserve historical references
         instance.is_active = False
         instance.save(update_fields=['is_active'])
         return Response({'detail': 'User deactivated.'}, status=status.HTTP_200_OK)

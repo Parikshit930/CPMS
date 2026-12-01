@@ -296,3 +296,32 @@ class CpmsSecurityAndMlTests(APITestCase):
         )
         self.assertEqual(admin_on_student_portal.status_code, status.HTTP_200_OK)
         self.assertEqual(admin_on_student_portal.data['role'], User.Role.DEPT_ADMIN)
+
+    def test_account_deletion_self_and_super_admin(self):
+        # Student with complaint cannot delete with wrong password
+        Complaint.objects.create(
+            student=self.student,
+            category=self.cat_wifi,
+            assigned_department=self.dept_it,
+            title='WiFi slow',
+            description='WiFi drops every 10 minutes in lab.',
+            priority='medium',
+        )
+        self._auth(self.student)
+        bad = self.client.post('/api/auth/me/delete/', {'password': 'WrongPassword'}, format='json')
+        self.assertEqual(bad.status_code, status.HTTP_400_BAD_REQUEST)
+
+        # Student deletes own account with valid password (cascades complaints)
+        ok = self.client.post('/api/auth/me/delete/', {'password': 'StrongPassword!234'}, format='json')
+        self.assertEqual(ok.status_code, status.HTTP_200_OK)
+        self.assertFalse(User.objects.filter(pk=self.student.pk).exists())
+
+        # Last active super_admin cannot delete self
+        self._auth(self.super_admin)
+        last_super = self.client.post('/api/auth/me/delete/', {'password': 'StrongPassword!234'}, format='json')
+        self.assertEqual(last_super.status_code, status.HTTP_400_BAD_REQUEST)
+
+        # Super admin can permanently delete dept_admin via ?hard=true
+        del_dept = self.client.delete(f'/api/auth/users/{self.dept_admin.pk}/?hard=true')
+        self.assertEqual(del_dept.status_code, status.HTTP_200_OK)
+        self.assertFalse(User.objects.filter(pk=self.dept_admin.pk).exists())

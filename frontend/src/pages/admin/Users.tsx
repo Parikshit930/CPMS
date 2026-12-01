@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
+import { Trash2 } from 'lucide-react';
 import { usersApi, departmentsApi } from '../../lib/api';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../components/Toast';
@@ -62,6 +63,20 @@ export default function AdminUsers() {
       loadUsers();
     } catch (err: unknown) {
       const msg = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail || 'Update failed.';
+      addToast(String(msg), 'error');
+    }
+  };
+
+  const handleDeleteUser = async (u: UserRow) => {
+    if (!window.confirm(`Permanently delete ${u.full_name} (${u.email})? This cannot be undone.`)) {
+      return;
+    }
+    try {
+      await usersApi.remove(u.id);
+      addToast('User account permanently deleted.', 'success');
+      loadUsers();
+    } catch (err: unknown) {
+      const msg = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail || 'Delete failed.';
       addToast(String(msg), 'error');
     }
   };
@@ -203,9 +218,14 @@ export default function AdminUsers() {
                       {u.role.replace('_', ' ')}
                     </span>
                     {isSuperAdmin && u.id !== authUser?.id && (
-                      <Button variant="outline" size="sm" onClick={() => handleToggleActive(u)}>
-                        {u.is_active ? 'Deactivate' : 'Activate'}
-                      </Button>
+                      <>
+                        <Button variant="outline" size="sm" onClick={() => handleToggleActive(u)}>
+                          {u.is_active ? 'Deactivate' : 'Activate'}
+                        </Button>
+                        <Button variant="destructive" size="sm" onClick={() => handleDeleteUser(u)} className="gap-1">
+                          <Trash2 className="h-3.5 w-3.5" /> Delete
+                        </Button>
+                      </>
                     )}
                   </div>
                 </motion.div>

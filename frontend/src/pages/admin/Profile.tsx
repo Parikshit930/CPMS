@@ -1,9 +1,10 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { motion } from 'framer-motion';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, Trash2 } from 'lucide-react';
 import { authApi } from '../../lib/api';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../components/Toast';
@@ -19,10 +20,14 @@ const schema = z.object({
 type FormData = z.infer<typeof schema>;
 
 export default function AdminProfile() {
-  const { user, refreshUser } = useAuth();
+  const navigate = useNavigate();
+  const { user, refreshUser, setUser } = useAuth();
   const { addToast } = useToast();
   const [loading, setLoading] = useState(false);
   const [pwLoading, setPwLoading] = useState(false);
+  const [delConfirmOpen, setDelConfirmOpen] = useState(false);
+  const [delInput, setDelInput] = useState('');
+  const [deleting, setDeleting] = useState(false);
 
   const hasPassword = user?.has_password !== false;
 
@@ -82,6 +87,31 @@ export default function AdminProfile() {
       addToast(String(msg), 'error');
     } finally {
       setPwLoading(false);
+    }
+  };
+
+  const handleDeleteAccount = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setDeleting(true);
+    try {
+      const refresh = localStorage.getItem('refresh');
+      await authApi.deleteMe(
+        hasPassword
+          ? { password: delInput, refresh }
+          : { confirmation: delInput, refresh }
+      );
+      localStorage.removeItem('access');
+      localStorage.removeItem('refresh');
+      setUser(null);
+      addToast('Your account has been permanently deleted.', 'success');
+      navigate('/', { replace: true });
+    } catch (err: unknown) {
+      const msg =
+        (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail ||
+        'Failed to delete account.';
+      addToast(String(msg), 'error');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -159,6 +189,50 @@ export default function AdminProfile() {
           </CardContent>
         </Card>
       </motion.div>
+
+      <Card className="border-rose-200 dark:border-rose-900/60">
+        <CardHeader>
+          <CardTitle className="text-rose-600 flex items-center gap-2 text-lg">
+            <Trash2 className="h-5 w-5" /> Danger Zone — Delete Account
+          </CardTitle>
+          <p className="text-sm text-slate-600 dark:text-slate-400">
+            Permanently remove your staff account. (Blocked if you are the last active Super Admin.)
+          </p>
+        </CardHeader>
+        <CardContent>
+          {!delConfirmOpen ? (
+            <Button type="button" variant="destructive" onClick={() => setDelConfirmOpen(true)} className="gap-2">
+              <Trash2 className="h-4 w-4" /> Delete My Account
+            </Button>
+          ) : (
+            <form onSubmit={handleDeleteAccount} className="space-y-3 max-w-md">
+              <div>
+                <Label>
+                  {hasPassword
+                    ? 'Enter your current password to confirm'
+                    : 'Type DELETE to confirm permanent deletion'}
+                </Label>
+                <Input
+                  type={hasPassword ? 'password' : 'text'}
+                  value={delInput}
+                  onChange={(e) => setDelInput(e.target.value)}
+                  placeholder={hasPassword ? 'Current password' : 'DELETE'}
+                  className="mt-1"
+                  required
+                />
+              </div>
+              <div className="flex gap-2">
+                <Button type="submit" variant="destructive" disabled={deleting}>
+                  {deleting ? 'Deleting...' : 'Confirm Permanent Delete'}
+                </Button>
+                <Button type="button" variant="outline" onClick={() => { setDelConfirmOpen(false); setDelInput(''); }}>
+                  Cancel
+                </Button>
+              </div>
+            </form>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }
