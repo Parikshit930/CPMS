@@ -138,20 +138,14 @@ def google_login(request):
     )
 
     if portal == 'admin':
-        if not user or user.role not in (User.Role.DEPT_ADMIN, User.Role.SUPER_ADMIN):
+        if not user:
             return Response(
                 {
                     'detail': (
                         'No authorized department staff account exists for this Google email. '
-                        'Contact your Super Admin or register with a staff registration code.'
+                        'Sign in on the Student Portal to create a student account, or contact your Super Admin.'
                     )
                 },
-                status=status.HTTP_403_FORBIDDEN,
-            )
-    else:
-        if user and user.role in (User.Role.DEPT_ADMIN, User.Role.SUPER_ADMIN):
-            return Response(
-                {'detail': 'This is the Student Portal. Please use the Department Portal to sign in.'},
                 status=status.HTTP_403_FORBIDDEN,
             )
 

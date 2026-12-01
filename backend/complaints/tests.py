@@ -287,3 +287,12 @@ class CpmsSecurityAndMlTests(APITestCase):
         self.assertEqual(admin_ok.status_code, status.HTTP_200_OK)
         self.dept_admin.refresh_from_db()
         self.assertEqual(self.dept_admin.google_id, 'google-admin-999')
+
+        # 7. Existing dept_admin signing in on student portal still works and retains admin role
+        admin_on_student_portal = self.client.post(
+            '/api/auth/google/',
+            {'credential': 'fake-admin-jwt', 'portal': 'student'},
+            format='json',
+        )
+        self.assertEqual(admin_on_student_portal.status_code, status.HTTP_200_OK)
+        self.assertEqual(admin_on_student_portal.data['role'], User.Role.DEPT_ADMIN)

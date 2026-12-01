@@ -42,16 +42,11 @@ export default function AdminLogin() {
     setLoading(true);
     try {
       const { data: res } = await api.post('/auth/login/', data);
-      if (res.role === 'student') {
-        addToast('This is the Department Portal. Please use the Student Portal to login.', 'error');
-        setLoading(false);
-        return;
-      }
       localStorage.setItem('access', res.access);
       localStorage.setItem('refresh', res.refresh);
       setUser(res.user);
       addToast('Login successful', 'success');
-      navigate('/admin');
+      navigate(res.role === 'student' ? '/student' : '/admin');
     } catch (err: unknown) {
       const msg = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail || 'Login failed';
       addToast(String(msg), 'error');
