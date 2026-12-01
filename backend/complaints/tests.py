@@ -205,9 +205,18 @@ class CpmsSecurityAndMlTests(APITestCase):
         self.assertEqual(self.client.get('/api/ml/insights/').status_code, status.HTTP_200_OK)
         self.assertEqual(self.client.post('/api/ml/retrain/').status_code, status.HTTP_403_FORBIDDEN)
 
-    @override_settings(GOOGLE_CLIENT_ID='test-google-client-id.apps.googleusercontent.com')
+    @override_settings(
+        GOOGLE_CLIENT_ID='test-google-client-id.apps.googleusercontent.com',
+        EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend',
+    )
     @patch('users.views.verify_google_id_token')
     def test_google_gmail_login_persists_user_and_enforces_portal_authz(self, mock_verify):
+        def _latest_otp():
+            self.assertTrue(mail.outbox, 'Expected an OTP email in outbox')
+            match = re.search(r'\b(\d{6})\b', mail.outbox[-1].body)
+            self.assertIsNotNone(match)
+            return match.group(1)
+
         mock_verify.return_value = {
             'google_id': 'google-sub-12345',
             'email': 'newstudent@gmail.com',
@@ -221,57 +230,87 @@ class CpmsSecurityAndMlTests(APITestCase):
         self.assertEqual(cfg.status_code, status.HTTP_200_OK)
         self.assertTrue(cfg.data['enabled'])
 
-        # 2. Random Gmail blocked from admin portal
+        # 2. Unregistered Gmail is blocked on BOTH admin and student portals (no auto-creation without signup)
         admin_attempt = self.client.post(
             '/api/auth/google/',
             {'credential': 'fake-jwt-token', 'portal': 'admin'},
             format='json',
         )
         self.assertEqual(admin_attempt.status_code, status.HTTP_403_FORBIDDEN)
-        self.assertFalse(User.objects.filter(email='newstudent@gmail.com').exists())
+        self.assertTrue(admin_attempt.data.get('requires_signup'))
 
-        # 3. Student portal creates & saves user in database
-        res = self.client.post(
+        student_unreg = self.client.post(
             '/api/auth/google/',
             {'credential': 'fake-jwt-token', 'portal': 'student'},
             format='json',
         )
+        self.assertEqual(student_unreg.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertTrue(student_unreg.data.get('requires_signup'))
+        self.assertFalse(User.objects.filter(email='newstudent@gmail.com').exists())
+
+        # 3. Student must sign up first with a valid password + email OTP
+        mail.outbox.clear()
+        reg = self.client.post(
+            '/api/auth/register/student/',
+            {
+                'email': 'newstudent@gmail.com',
+                'full_name': 'Rahul Gmail',
+                'password': 'StrongPassword!234',
+                'password_confirm': 'StrongPassword!234',
+            },
+            format='json',
+        )
+        self.assertEqual(reg.status_code, status.HTTP_201_CREATED)
+        signup_verify = self.client.post(
+            '/api/auth/verify-otp/',
+            {'email': 'newstudent@gmail.com', 'purpose': 'signup', 'otp': _latest_otp(), 'portal': 'student'},
+            format='json',
+        )
+        self.assertEqual(signup_verify.status_code, status.HTTP_200_OK)
+
+        # 4. First Google login for existing password account requires password, then sends OTP
+        no_pw = self.client.post(
+            '/api/auth/google/',
+            {'credential': 'fake-jwt-token', 'portal': 'student'},
+            format='json',
+        )
+        self.assertEqual(no_pw.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertTrue(no_pw.data.get('requires_password'))
+
+        mail.outbox.clear()
+        res = self.client.post(
+            '/api/auth/google/',
+            {'credential': 'fake-jwt-token', 'portal': 'student', 'password': 'StrongPassword!234'},
+            format='json',
+        )
         self.assertEqual(res.status_code, status.HTTP_200_OK)
-        self.assertTrue(res.data['is_new_user'])
-        self.assertIn('access', res.data)
-        self.assertIn('refresh', res.data)
+        self.assertTrue(res.data.get('requires_otp'))
+        self.assertEqual(res.data.get('purpose'), EmailOTP.Purpose.LOGIN_2FA)
+        g_verify = self.client.post(
+            '/api/auth/verify-otp/',
+            {'email': 'newstudent@gmail.com', 'purpose': 'login_2fa', 'otp': _latest_otp(), 'portal': 'student'},
+            format='json',
+        )
+        self.assertEqual(g_verify.status_code, status.HTTP_200_OK)
+        self.assertIn('access', g_verify.data)
 
         saved_user = User.objects.get(email='newstudent@gmail.com')
         self.assertEqual(saved_user.google_id, 'google-sub-12345')
-        self.assertEqual(saved_user.auth_provider, User.AuthProvider.GOOGLE)
         self.assertEqual(saved_user.avatar_url, 'https://lh3.googleusercontent.com/a/avatar1')
         self.assertTrue(saved_user.is_email_verified)
-        self.assertEqual(saved_user.role, User.Role.STUDENT)
-        self.assertFalse(saved_user.has_usable_password())
 
-        # 4. Repeat login updates avatar without duplicating user
+        # 5. Repeat Google login updates avatar and still requires OTP on every login
         mock_verify.return_value['avatar_url'] = 'https://lh3.googleusercontent.com/a/avatar2'
+        mail.outbox.clear()
         res2 = self.client.post(
             '/api/auth/google/',
             {'credential': 'fake-jwt-token', 'portal': 'student'},
             format='json',
         )
         self.assertEqual(res2.status_code, status.HTTP_200_OK)
-        self.assertFalse(res2.data['is_new_user'])
+        self.assertTrue(res2.data.get('requires_otp'))
         saved_user.refresh_from_db()
         self.assertEqual(saved_user.avatar_url, 'https://lh3.googleusercontent.com/a/avatar2')
-        self.assertEqual(User.objects.filter(email='newstudent@gmail.com').count(), 1)
-
-        # 5. Google user without password can set local password cleanly
-        self._auth(saved_user)
-        pw_res = self.client.post(
-            '/api/auth/change-password/',
-            {'new_password': 'MyNewPassword!99', 'confirm_password': 'MyNewPassword!99'},
-            format='json',
-        )
-        self.assertEqual(pw_res.status_code, status.HTTP_200_OK)
-        saved_user.refresh_from_db()
-        self.assertTrue(saved_user.has_usable_password())
 
         # 6. Pre-existing password-protected dept_admin cannot link Google without password
         mock_verify.return_value = {
@@ -299,18 +338,20 @@ class CpmsSecurityAndMlTests(APITestCase):
         self.assertEqual(admin_bad_pw.status_code, status.HTTP_403_FORBIDDEN)
         self.assertTrue(admin_bad_pw.data.get('requires_password'))
 
+        self.dept_admin.is_email_verified = True
+        self.dept_admin.save(update_fields=['is_email_verified'])
+        mail.outbox.clear()
         admin_ok = self.client.post(
             '/api/auth/google/',
             {'credential': 'fake-admin-jwt', 'portal': 'admin', 'password': 'StrongPassword!234'},
             format='json',
         )
         self.assertEqual(admin_ok.status_code, status.HTTP_200_OK)
+        self.assertTrue(admin_ok.data.get('requires_otp'))
         self.dept_admin.refresh_from_db()
         self.assertEqual(self.dept_admin.google_id, 'google-admin-999')
-        self.assertTrue(self.dept_admin.is_email_verified)
 
-        # 7. Strict portal separation: dept_admin cannot sign into student portal,
-        # and student cannot sign into admin portal (Google or password login)
+        # 7. Strict portal separation & Passwordless Email OTP option
         admin_on_student_google = self.client.post(
             '/api/auth/google/',
             {'credential': 'fake-admin-jwt', 'portal': 'student'},
@@ -332,7 +373,6 @@ class CpmsSecurityAndMlTests(APITestCase):
         )
         self.assertEqual(student_on_admin_google.status_code, status.HTTP_403_FORBIDDEN)
 
-        # Password login also enforces portal separation
         self.student.is_email_verified = True
         self.student.save(update_fields=['is_email_verified'])
         admin_on_student_pw = self.client.post(
@@ -349,18 +389,48 @@ class CpmsSecurityAndMlTests(APITestCase):
         )
         self.assertEqual(student_on_admin_pw.status_code, status.HTTP_403_FORBIDDEN)
 
+        # Password login requires OTP on every login
+        mail.outbox.clear()
         student_ok_pw = self.client.post(
             '/api/auth/login/',
             {'email': self.student.email, 'password': 'StrongPassword!234', 'portal': 'student'},
             format='json',
         )
         self.assertEqual(student_ok_pw.status_code, status.HTTP_200_OK)
-        admin_ok_pw = self.client.post(
-            '/api/auth/login/',
-            {'email': self.dept_admin.email, 'password': 'StrongPassword!234', 'portal': 'admin'},
+        self.assertTrue(student_ok_pw.data.get('requires_otp'))
+
+        # Passwordless Email OTP login option blocks unknown accounts and wrong portal
+        unreg_otp = self.client.post(
+            '/api/auth/login-otp/request/',
+            {'email': 'nobody@krmu.edu', 'portal': 'student'},
             format='json',
         )
-        self.assertEqual(admin_ok_pw.status_code, status.HTTP_200_OK)
+        self.assertEqual(unreg_otp.status_code, status.HTTP_404_NOT_FOUND)
+
+        wrong_portal_otp = self.client.post(
+            '/api/auth/login-otp/request/',
+            {'email': self.dept_admin.email, 'portal': 'student'},
+            format='json',
+        )
+        self.assertEqual(wrong_portal_otp.status_code, status.HTTP_403_FORBIDDEN)
+
+        self.super_admin.is_email_verified = True
+        self.super_admin.save(update_fields=['is_email_verified'])
+        mail.outbox.clear()
+        admin_otp_req = self.client.post(
+            '/api/auth/login-otp/request/',
+            {'email': self.super_admin.email, 'portal': 'admin'},
+            format='json',
+        )
+        self.assertEqual(admin_otp_req.status_code, status.HTTP_200_OK)
+        self.assertTrue(admin_otp_req.data.get('requires_otp'))
+        admin_otp_done = self.client.post(
+            '/api/auth/verify-otp/',
+            {'email': self.super_admin.email, 'purpose': 'login_2fa', 'otp': _latest_otp(), 'portal': 'admin'},
+            format='json',
+        )
+        self.assertEqual(admin_otp_done.status_code, status.HTTP_200_OK)
+        self.assertIn('access', admin_otp_done.data)
 
     def test_account_deletion_self_and_super_admin(self):
         # Student with complaint cannot delete with wrong password

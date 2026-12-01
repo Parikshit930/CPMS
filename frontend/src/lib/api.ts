@@ -52,6 +52,8 @@ export default api;
 export const authApi = {
   login: (email: string, password: string, portal?: 'student' | 'admin') =>
     api.post('/auth/login/', { email, password, ...(portal ? { portal } : {}) }),
+  requestLoginOtp: (data: { email: string; portal?: 'student' | 'admin' }) =>
+    api.post('/auth/login-otp/request/', data),
   googleConfig: () => api.get('/auth/google/config/'),
   googleLogin: (data: {
     credential?: string;

@@ -16,6 +16,7 @@ from .views import (
     me,
     me_delete,
     me_update,
+    request_login_otp,
     resend_otp_view,
     reset_password,
     student_register,
@@ -25,6 +26,7 @@ from .views import (
 
 urlpatterns = [
     path('login/', CustomTokenObtainPairView.as_view(), name='token_obtain_pair'),
+    path('login-otp/request/', request_login_otp, name='request_login_otp'),
     path('google/', google_login, name='google_login'),
     path('google/config/', google_config, name='google_config'),
     path('refresh/', TokenRefreshView.as_view(), name='token_refresh'),

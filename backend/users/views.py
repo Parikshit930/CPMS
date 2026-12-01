@@ -99,16 +99,17 @@ class CustomTokenObtainPairView(TokenObtainPairView):
         if portal_err is not None:
             return portal_err
 
-        # Enforce Email OTP verification for unverified email-registered accounts
-        if not user.is_email_verified and not user.is_superuser:
-            sent_ok, provider, wait = issue_email_otp(
-                user, user.email, EmailOTP.Purpose.SIGNUP, enforce_cooldown=False
+        # Every login (new and old) requires a 6-digit email OTP
+        purpose = EmailOTP.Purpose.SIGNUP if not user.is_email_verified else EmailOTP.Purpose.LOGIN_2FA
+        sent_ok, provider, _ = issue_email_otp(
+            user, user.email, purpose, enforce_cooldown=False
+        )
+        if not sent_ok and provider == 'none':
+            return Response(
+                {'detail': 'Verification OTP email could not be sent (no email provider configured).'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
-            if not sent_ok and provider == 'none':
-                return Response(
-                    {'detail': 'Email verification is required, but no email provider is configured on the server.'},
-                    status=status.HTTP_503_SERVICE_UNAVAILABLE,
-                )
+        if not user.is_email_verified:
             return Response(
                 {
                     'detail': 'Your email is not verified yet. Enter the 6-digit OTP sent to your inbox.',
@@ -118,29 +119,71 @@ class CustomTokenObtainPairView(TokenObtainPairView):
                 },
                 status=status.HTTP_403_FORBIDDEN,
             )
+        return Response(
+            {
+                'detail': 'Enter the 6-digit verification OTP sent to your email.',
+                'requires_otp': True,
+                'purpose': EmailOTP.Purpose.LOGIN_2FA,
+                'email': user.email,
+            },
+            status=status.HTTP_200_OK,
+        )
 
-        # Enforce 2FA Email OTP if enabled on this account
-        if user.two_factor_enabled:
-            sent_ok, provider, _ = issue_email_otp(
-                user, user.email, EmailOTP.Purpose.LOGIN_2FA, enforce_cooldown=False
-            )
-            if not sent_ok and provider == 'none':
-                return Response(
-                    {'detail': 'Two-factor OTP email could not be sent (no email provider configured).'},
-                    status=status.HTTP_503_SERVICE_UNAVAILABLE,
-                )
-            return Response(
-                {
-                    'detail': 'Two-factor verification required. Enter the 6-digit OTP sent to your email.',
-                    'requires_otp': True,
-                    'purpose': EmailOTP.Purpose.LOGIN_2FA,
-                    'email': user.email,
-                },
-                status=status.HTTP_200_OK,
-            )
 
-        update_last_login(None, user)
-        return Response(serializer.validated_data, status=status.HTTP_200_OK)
+@api_view(['POST'])
+@permission_classes([AllowAny])
+@throttle_classes([AuthRateThrottle])
+def request_login_otp(request):
+    """Passwordless login option: send a 6-digit login OTP to an existing registered user."""
+    email = (request.data.get('email') or '').strip().lower()
+    portal = (request.data.get('portal') or '').strip().lower()
+
+    if not email:
+        return Response({'detail': 'Email is required.'}, status=status.HTTP_400_BAD_REQUEST)
+    if portal and portal not in ('student', 'admin'):
+        return Response({'detail': 'Invalid portal specified.'}, status=status.HTTP_400_BAD_REQUEST)
+
+    user = User.objects.filter(email__iexact=email).first()
+    if not user:
+        return Response(
+            {
+                'detail': 'No registered account found for this email. Please sign up first.',
+                'requires_signup': True,
+            },
+            status=status.HTTP_404_NOT_FOUND,
+        )
+    if not user.is_active:
+        return Response(
+            {'detail': 'Your account has been deactivated. Contact an administrator.'},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+
+    portal_err = _validate_portal_role(user, portal)
+    if portal_err is not None:
+        return portal_err
+
+    purpose = EmailOTP.Purpose.SIGNUP if not user.is_email_verified else EmailOTP.Purpose.LOGIN_2FA
+    sent_ok, reason, wait = issue_email_otp(user, user.email, purpose, enforce_cooldown=True)
+    if not sent_ok and reason == 'cooldown':
+        return Response(
+            {'detail': f'Please wait {wait} seconds before requesting another OTP.'},
+            status=status.HTTP_429_TOO_MANY_REQUESTS,
+        )
+    if not sent_ok:
+        return Response(
+            {'detail': 'Failed to send login OTP email. Check server email configuration.'},
+            status=status.HTTP_503_SERVICE_UNAVAILABLE,
+        )
+
+    return Response(
+        {
+            'detail': 'Enter the 6-digit login OTP sent to your email.',
+            'requires_otp': True,
+            'purpose': purpose,
+            'email': user.email,
+        },
+        status=status.HTTP_200_OK,
+    )
 
 
 @api_view(['POST'])
@@ -332,106 +375,76 @@ def google_login(request):
     if portal not in ('student', 'admin'):
         return Response({'detail': 'Invalid portal specified.'}, status=status.HTTP_400_BAD_REQUEST)
 
-    if portal == 'admin':
-        if not user:
-            return Response(
-                {
-                    'detail': (
-                        'No authorized department staff account exists for this Google email. '
-                        'Sign in on the Student Portal to create a student account, or contact your Super Admin.'
-                    )
-                },
-                status=status.HTTP_403_FORBIDDEN,
-            )
+    if not user:
+        detail = (
+            'No authorized department staff account exists for this Google email. '
+            'Please sign up with your staff code or contact your Super Admin.'
+            if portal == 'admin'
+            else 'No registered account found for this email. Please sign up first with a password and email OTP.'
+        )
+        return Response(
+            {'detail': detail, 'requires_signup': True},
+            status=status.HTTP_403_FORBIDDEN,
+        )
 
-    if user:
-        portal_err = _validate_portal_role(user, portal)
-        if portal_err is not None:
-            return portal_err
+    portal_err = _validate_portal_role(user, portal)
+    if portal_err is not None:
+        return portal_err
 
-    if user and not user.is_active:
+    if not user.is_active:
         return Response(
             {'detail': 'Your account has been deactivated. Contact an administrator.'},
             status=status.HTTP_403_FORBIDDEN,
         )
 
-    is_new_user = False
     with transaction.atomic():
-        if not user:
-            is_new_user = True
-            user = User.objects.create_user(
-                email=email,
-                password=None,
-                full_name=info['full_name'] or email.split('@')[0],
-                role=User.Role.STUDENT,
-                google_id=google_id,
-                auth_provider=User.AuthProvider.GOOGLE,
-                avatar_url=info['avatar_url'],
-                is_email_verified=True,
-            )
-        else:
-            updated_fields = []
-            if not user.google_id:
-                # Password protection: prevent linking Google to an existing password-protected account without its password
-                if user.has_usable_password():
-                    supplied_pw = request.data.get('password') or ''
-                    if not supplied_pw or not user.check_password(supplied_pw):
-                        return Response(
-                            {
-                                'requires_password': True,
-                                'email': user.email,
-                                'detail': (
-                                    'An account with a password already exists for this email. '
-                                    'Enter your account password once to link Google Sign-In.'
-                                ),
-                            },
-                            status=status.HTTP_403_FORBIDDEN,
-                        )
-                user.google_id = google_id
-                updated_fields.append('google_id')
-            elif user.google_id != google_id:
-                return Response(
-                    {'detail': 'This email is linked to a different Google account.'},
-                    status=status.HTTP_403_FORBIDDEN,
-                )
-            if info['avatar_url'] and user.avatar_url != info['avatar_url']:
-                user.avatar_url = info['avatar_url']
-                updated_fields.append('avatar_url')
-            if not user.is_email_verified:
-                user.is_email_verified = True
-                updated_fields.append('is_email_verified')
-            if not user.full_name and info['full_name']:
-                user.full_name = info['full_name']
-                updated_fields.append('full_name')
-            if updated_fields:
-                user.save(update_fields=updated_fields)
-
-    if user.two_factor_enabled:
-        sent_ok, provider, _ = issue_email_otp(user, user.email, EmailOTP.Purpose.LOGIN_2FA)
-        if not sent_ok and provider == 'none':
+        updated_fields = []
+        if not user.google_id:
+            # Password protection: old/existing password-protected accounts must verify their password before Google access
+            if user.has_usable_password():
+                supplied_pw = request.data.get('password') or ''
+                if not supplied_pw or not user.check_password(supplied_pw):
+                    return Response(
+                        {
+                            'requires_password': True,
+                            'email': user.email,
+                            'detail': (
+                                'An account already exists for this email. '
+                                'Enter your account password to continue with Google Sign-In.'
+                            ),
+                        },
+                        status=status.HTTP_403_FORBIDDEN,
+                    )
+            user.google_id = google_id
+            updated_fields.append('google_id')
+        elif user.google_id != google_id:
             return Response(
-                {'detail': 'Two-factor OTP email could not be sent (no email provider configured).'},
-                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+                {'detail': 'This email is linked to a different Google account.'},
+                status=status.HTTP_403_FORBIDDEN,
             )
-        return Response(
-            {
-                'detail': 'Two-factor verification required. Enter the 6-digit OTP sent to your email.',
-                'requires_otp': True,
-                'purpose': EmailOTP.Purpose.LOGIN_2FA,
-                'email': user.email,
-            },
-            status=status.HTTP_200_OK,
-        )
+        if info['avatar_url'] and user.avatar_url != info['avatar_url']:
+            user.avatar_url = info['avatar_url']
+            updated_fields.append('avatar_url')
+        if not user.full_name and info['full_name']:
+            user.full_name = info['full_name']
+            updated_fields.append('full_name')
+        if updated_fields:
+            user.save(update_fields=updated_fields)
 
-    update_last_login(None, user)
-    refresh = RefreshToken.for_user(user)
+    # Every Google login also requires a 6-digit email OTP
+    purpose = EmailOTP.Purpose.SIGNUP if not user.is_email_verified else EmailOTP.Purpose.LOGIN_2FA
+    sent_ok, provider, _ = issue_email_otp(user, user.email, purpose)
+    if not sent_ok and provider == 'none':
+        return Response(
+            {'detail': 'Verification OTP email could not be sent (no email provider configured).'},
+            status=status.HTTP_503_SERVICE_UNAVAILABLE,
+        )
     return Response(
         {
-            'access': str(refresh.access_token),
-            'refresh': str(refresh),
-            'user': UserSerializer(user).data,
-            'role': user.role,
-            'is_new_user': is_new_user,
+            'detail': 'Enter the 6-digit verification OTP sent to your email to finish signing in.',
+            'requires_otp': True,
+            'purpose': purpose,
+            'email': user.email,
         },
         status=status.HTTP_200_OK,
     )
