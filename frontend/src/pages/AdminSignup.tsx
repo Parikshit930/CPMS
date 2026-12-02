@@ -1,18 +1,18 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { motion } from 'framer-motion';
 import { Building2 } from 'lucide-react';
 import { authApi, departmentsApi } from '../lib/api';
+import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../components/Toast';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Select } from '../components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
-import OtpVerificationStep from '../components/OtpVerificationStep';
 
 const schema = z.object({
   email: z.string().email('Invalid email'),
@@ -29,11 +29,12 @@ const schema = z.object({
 type FormData = z.infer<typeof schema>;
 
 export default function AdminSignup() {
+  const navigate = useNavigate();
+  const { setUser } = useAuth();
   const { addToast } = useToast();
   const [loading, setLoading] = useState(false);
   const [loadingDepts, setLoadingDepts] = useState(true);
   const [departments, setDepartments] = useState<{ id: number; name: string }[]>([]);
-  const [pendingEmail, setPendingEmail] = useState<string | null>(null);
 
   useEffect(() => {
     departmentsApi.list()
@@ -59,8 +60,16 @@ export default function AdminSignup() {
         department: data.department,
         registration_code: data.registration_code || '',
       });
-      setPendingEmail(res.email || data.email);
-      addToast(res.message || 'Verification OTP sent to your email.', 'success');
+      if (res.access && res.refresh && res.user) {
+        localStorage.setItem('access', res.access);
+        localStorage.setItem('refresh', res.refresh);
+        setUser(res.user);
+        addToast('Staff account created! Welcome.', 'success');
+        navigate('/admin', { replace: true });
+      } else {
+        addToast(res.message || 'Staff account created! Please sign in.', 'success');
+        navigate('/login/admin', { replace: true });
+      }
     } catch (err: unknown) {
       const e = err as { response?: { data?: Record<string, unknown> }; message?: string };
       let msg = 'Registration failed';
@@ -117,65 +126,55 @@ export default function AdminSignup() {
             </div>
             <CardTitle className="font-heading text-2xl text-center">Department Staff Registration</CardTitle>
             <p className="text-sm text-slate-600 dark:text-slate-400 text-center">
-              {pendingEmail ? 'Verify your email with the 6-digit OTP' : 'Create your account to manage department complaints'}
+              Create your account to manage department complaints
             </p>
           </CardHeader>
           <CardContent>
-            {pendingEmail ? (
-              <OtpVerificationStep
-                email={pendingEmail}
-                purpose="signup"
-                onBack={() => setPendingEmail(null)}
-              />
-            ) : (
-              <>
-                <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-                  <div>
-                    <Label htmlFor="email">Email</Label>
-                    <Input id="email" type="email" {...register('email')} className="mt-1" placeholder="your.name@krmu.edu" />
-                    {errors.email && <p className="text-sm text-rose-600 mt-1">{errors.email.message}</p>}
-                  </div>
-                  <div>
-                    <Label htmlFor="full_name">Full Name</Label>
-                    <Input id="full_name" {...register('full_name')} className="mt-1" placeholder="Your full name" />
-                    {errors.full_name && <p className="text-sm text-rose-600 mt-1">{errors.full_name.message}</p>}
-                  </div>
-                  <div>
-                    <Label htmlFor="department">Department</Label>
-                    <Select id="department" {...register('department')} className="mt-1">
-                      <option value="0">Select your department</option>
-                      {departments.map((d) => (
-                        <option key={d.id} value={d.id}>{d.name}</option>
-                      ))}
-                    </Select>
-                    {errors.department && <p className="text-sm text-rose-600 mt-1">{errors.department.message}</p>}
-                  </div>
-                  <div>
-                    <Label htmlFor="password">Password</Label>
-                    <Input id="password" type="password" {...register('password')} className="mt-1" />
-                    {errors.password && <p className="text-sm text-rose-600 mt-1">{errors.password.message}</p>}
-                  </div>
-                  <div>
-                    <Label htmlFor="password_confirm">Confirm Password</Label>
-                    <Input id="password_confirm" type="password" {...register('password_confirm')} className="mt-1" />
-                    {errors.password_confirm && <p className="text-sm text-rose-600 mt-1">{errors.password_confirm.message}</p>}
-                  </div>
-                  <div>
-                    <Label htmlFor="registration_code">Registration Code</Label>
-                    <Input id="registration_code" {...register('registration_code')} className="mt-1" placeholder="Admin-issued registration code" />
-                  </div>
-                  <Button type="submit" className="w-full bg-amber-600 hover:bg-amber-700 text-white" disabled={loading}>
-                    {loading ? 'Creating account...' : 'Register & Send OTP'}
-                  </Button>
-                </form>
-                <p className="mt-4 text-center text-sm text-slate-600 dark:text-slate-400">
-                  Already have an account? <Link to="/login/admin" className="text-amber-600 font-semibold hover:underline">Sign In</Link>
-                </p>
-                <p className="mt-2 text-center">
-                  <Link to="/" className="text-xs text-slate-500 hover:text-slate-700">← Back to Home</Link>
-                </p>
-              </>
-            )}
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+              <div>
+                <Label htmlFor="email">Email</Label>
+                <Input id="email" type="email" {...register('email')} className="mt-1" placeholder="your.name@krmu.edu" />
+                {errors.email && <p className="text-sm text-rose-600 mt-1">{errors.email.message}</p>}
+              </div>
+              <div>
+                <Label htmlFor="full_name">Full Name</Label>
+                <Input id="full_name" {...register('full_name')} className="mt-1" placeholder="Your full name" />
+                {errors.full_name && <p className="text-sm text-rose-600 mt-1">{errors.full_name.message}</p>}
+              </div>
+              <div>
+                <Label htmlFor="department">Department</Label>
+                <Select id="department" {...register('department')} className="mt-1">
+                  <option value="0">Select your department</option>
+                  {departments.map((d) => (
+                    <option key={d.id} value={d.id}>{d.name}</option>
+                  ))}
+                </Select>
+                {errors.department && <p className="text-sm text-rose-600 mt-1">{errors.department.message}</p>}
+              </div>
+              <div>
+                <Label htmlFor="password">Password</Label>
+                <Input id="password" type="password" {...register('password')} className="mt-1" />
+                {errors.password && <p className="text-sm text-rose-600 mt-1">{errors.password.message}</p>}
+              </div>
+              <div>
+                <Label htmlFor="password_confirm">Confirm Password</Label>
+                <Input id="password_confirm" type="password" {...register('password_confirm')} className="mt-1" />
+                {errors.password_confirm && <p className="text-sm text-rose-600 mt-1">{errors.password_confirm.message}</p>}
+              </div>
+              <div>
+                <Label htmlFor="registration_code">Registration Code</Label>
+                <Input id="registration_code" {...register('registration_code')} className="mt-1" placeholder="Admin-issued registration code" />
+              </div>
+              <Button type="submit" className="w-full bg-amber-600 hover:bg-amber-700 text-white" disabled={loading}>
+                {loading ? 'Creating account...' : 'Register'}
+              </Button>
+            </form>
+            <p className="mt-4 text-center text-sm text-slate-600 dark:text-slate-400">
+              Already have an account? <Link to="/login/admin" className="text-amber-600 font-semibold hover:underline">Sign In</Link>
+            </p>
+            <p className="mt-2 text-center">
+              <Link to="/" className="text-xs text-slate-500 hover:text-slate-700">← Back to Home</Link>
+            </p>
           </CardContent>
         </Card>
       </motion.div>

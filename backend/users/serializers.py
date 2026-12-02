@@ -106,6 +106,7 @@ class StudentRegisterSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         validated_data['role'] = User.Role.STUDENT
+        validated_data['is_email_verified'] = True
         return User.objects.create_user(**validated_data)
 
 
@@ -187,6 +188,7 @@ class AdminRegisterSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         password = validated_data.pop('password')
         validated_data['role'] = User.Role.DEPT_ADMIN
+        validated_data['is_email_verified'] = True
         return User.objects.create_user(password=password, **validated_data)
 
 

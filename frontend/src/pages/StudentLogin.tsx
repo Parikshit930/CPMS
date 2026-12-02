@@ -13,7 +13,6 @@ import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import GoogleSignInButton from '../components/GoogleSignInButton';
-import OtpVerificationStep from '../components/OtpVerificationStep';
 
 const passwordSchema = z.object({
   email: z.string().email('Invalid email'),
@@ -27,9 +26,6 @@ export default function StudentLogin() {
   const { user, setUser, loading: authLoading } = useAuth();
   const { addToast } = useToast();
   const [loading, setLoading] = useState(false);
-  const [loginMode, setLoginMode] = useState<'password' | 'otp'>('password');
-  const [otpEmail, setOtpEmail] = useState('');
-  const [otpChallenge, setOtpChallenge] = useState<{ email: string; purpose: 'signup' | 'login_2fa' } | null>(null);
 
   useEffect(() => {
     if (!authLoading && user) {
@@ -42,15 +38,10 @@ export default function StudentLogin() {
     resolver: zodResolver(passwordSchema),
   });
 
-  const onSubmitPassword = async (data: PasswordFormData) => {
+  const onSubmit = async (data: PasswordFormData) => {
     setLoading(true);
     try {
       const { data: res } = await api.post('/auth/login/', { ...data, portal: 'student' });
-      if (res.requires_otp) {
-        setOtpChallenge({ email: res.email, purpose: res.purpose || 'login_2fa' });
-        addToast(res.detail || 'Enter the 6-digit OTP sent to your email.', 'info');
-        return;
-      }
       if (res.role !== 'student') {
         addToast('This is the Student Portal. Please sign in through the Department Portal.', 'error');
         return;
@@ -61,37 +52,9 @@ export default function StudentLogin() {
       addToast('Login successful', 'success');
       navigate('/student');
     } catch (err: unknown) {
-      const e = err as {
-        response?: { data?: { detail?: string; requires_otp?: boolean; purpose?: 'signup' | 'login_2fa'; email?: string } };
-      };
-      const d = e?.response?.data;
-      if (d?.requires_otp && d.email) {
-        setOtpChallenge({ email: d.email, purpose: d.purpose || 'signup' });
-        addToast(d.detail || 'Verify your email with the OTP sent to your inbox.', 'info');
-        return;
-      }
-      const msg = d?.detail || 'Login failed';
+      const msg =
+        (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail || 'Login failed';
       addToast(String(msg), 'error');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const onSubmitOtpRequest = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleaned = otpEmail.trim().toLowerCase();
-    if (!cleaned || !cleaned.includes('@')) {
-      addToast('Enter a valid email address.', 'error');
-      return;
-    }
-    setLoading(true);
-    try {
-      const { data: res } = await api.post('/auth/login-otp/request/', { email: cleaned, portal: 'student' });
-      setOtpChallenge({ email: res.email || cleaned, purpose: res.purpose || 'login_2fa' });
-      addToast(res.detail || 'A 6-digit OTP has been sent to your email.', 'success');
-    } catch (err: unknown) {
-      const e = err as { response?: { data?: { detail?: string } } };
-      addToast(String(e?.response?.data?.detail || 'Could not send login OTP.'), 'error');
     } finally {
       setLoading(false);
     }
@@ -123,88 +86,33 @@ export default function StudentLogin() {
             <p className="text-sm text-slate-600 dark:text-slate-400">Sign in to raise & track complaints</p>
           </CardHeader>
           <CardContent>
-            {otpChallenge ? (
-              <OtpVerificationStep
-                email={otpChallenge.email}
-                purpose={otpChallenge.purpose}
-                portal="student"
-                onBack={() => setOtpChallenge(null)}
-              />
-            ) : (
-              <>
-                <div className="mb-4 grid grid-cols-2 rounded-lg bg-slate-100 dark:bg-slate-700/60 p-1 text-xs font-medium">
-                  <button
-                    type="button"
-                    onClick={() => setLoginMode('password')}
-                    className={`rounded-md py-1.5 transition ${
-                      loginMode === 'password'
-                        ? 'bg-white dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 shadow-sm'
-                        : 'text-slate-600 dark:text-slate-300'
-                    }`}
-                  >
-                    Password + OTP
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setLoginMode('otp')}
-                    className={`rounded-md py-1.5 transition ${
-                      loginMode === 'otp'
-                        ? 'bg-white dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 shadow-sm'
-                        : 'text-slate-600 dark:text-slate-300'
-                    }`}
-                  >
-                    Email OTP Only
-                  </button>
-                </div>
-                {loginMode === 'password' ? (
-                  <form onSubmit={handleSubmit(onSubmitPassword)} className="space-y-4">
-                    <div>
-                      <Label htmlFor="email">Email</Label>
-                      <Input id="email" type="email" {...register('email')} className="mt-1" placeholder="your.email@gmail.com" />
-                      {errors.email && <p className="text-sm text-rose-600 mt-1">{errors.email.message}</p>}
-                    </div>
-                    <div>
-                      <Label htmlFor="password">Password</Label>
-                      <Input id="password" type="password" {...register('password')} className="mt-1" />
-                      {errors.password && <p className="text-sm text-rose-600 mt-1">{errors.password.message}</p>}
-                    </div>
-                    <div className="flex justify-end">
-                      <Link to="/forgot-password" className="text-sm text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 hover:underline">Forgot password?</Link>
-                    </div>
-                    <Button type="submit" className="w-full bg-emerald-600 hover:bg-emerald-700 text-white" disabled={loading}>
-                      {loading ? 'Sending OTP...' : 'Continue with Password & OTP'}
-                    </Button>
-                  </form>
-                ) : (
-                  <form onSubmit={onSubmitOtpRequest} className="space-y-4">
-                    <div>
-                      <Label htmlFor="otp-email">Registered Student Email</Label>
-                      <Input
-                        id="otp-email"
-                        type="email"
-                        value={otpEmail}
-                        onChange={(e) => setOtpEmail(e.target.value)}
-                        className="mt-1"
-                        placeholder="your.email@gmail.com"
-                        required
-                      />
-                    </div>
-                    <Button type="submit" className="w-full bg-emerald-600 hover:bg-emerald-700 text-white" disabled={loading}>
-                      {loading ? 'Sending OTP...' : 'Send 6-Digit Login OTP'}
-                    </Button>
-                  </form>
-                )}
-                <div className="mt-4">
-                  <GoogleSignInButton portal="student" />
-                </div>
-                <p className="mt-4 text-center text-sm text-slate-600 dark:text-slate-400">
-                  New student? <Link to="/signup" className="text-emerald-600 font-semibold hover:underline dark:text-emerald-400">Sign up</Link>
-                </p>
-                <p className="mt-2 text-center">
-                  <Link to="/" className="text-xs text-slate-500 hover:text-slate-700 dark:text-slate-400">← Back to Home</Link>
-                </p>
-              </>
-            )}
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+              <div>
+                <Label htmlFor="email">Email</Label>
+                <Input id="email" type="email" {...register('email')} className="mt-1" placeholder="your.email@gmail.com" />
+                {errors.email && <p className="text-sm text-rose-600 mt-1">{errors.email.message}</p>}
+              </div>
+              <div>
+                <Label htmlFor="password">Password</Label>
+                <Input id="password" type="password" {...register('password')} className="mt-1" />
+                {errors.password && <p className="text-sm text-rose-600 mt-1">{errors.password.message}</p>}
+              </div>
+              <div className="flex justify-end">
+                <Link to="/forgot-password" className="text-sm text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 hover:underline">Forgot password?</Link>
+              </div>
+              <Button type="submit" className="w-full bg-emerald-600 hover:bg-emerald-700 text-white" disabled={loading}>
+                {loading ? 'Signing in...' : 'Sign In'}
+              </Button>
+            </form>
+            <div className="mt-4">
+              <GoogleSignInButton portal="student" />
+            </div>
+            <p className="mt-4 text-center text-sm text-slate-600 dark:text-slate-400">
+              New student? <Link to="/signup" className="text-emerald-600 font-semibold hover:underline dark:text-emerald-400">Sign up</Link>
+            </p>
+            <p className="mt-2 text-center">
+              <Link to="/" className="text-xs text-slate-500 hover:text-slate-700 dark:text-slate-400">← Back to Home</Link>
+            </p>
           </CardContent>
         </Card>
       </motion.div>

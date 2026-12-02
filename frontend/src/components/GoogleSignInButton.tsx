@@ -7,7 +7,6 @@ import { useToast } from './Toast';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
-import OtpVerificationStep from './OtpVerificationStep';
 
 declare global {
   interface Window {
@@ -77,7 +76,6 @@ export default function GoogleSignInButton({
   const [pendingCredential, setPendingCredential] = useState<string | null>(null);
   const [linkEmail, setLinkEmail] = useState('');
   const [linkPassword, setLinkPassword] = useState('');
-  const [otpChallenge, setOtpChallenge] = useState<{ email: string; purpose: 'signup' | 'login_2fa' } | null>(null);
 
   const submitGoogleCredential = async (credential: string, password?: string) => {
     setBusy(true);
@@ -87,21 +85,10 @@ export default function GoogleSignInButton({
         portal,
         ...(password ? { password } : {}),
       });
-      if (res.requires_otp) {
-        setPendingCredential(null);
-        setOtpChallenge({ email: res.email, purpose: res.purpose || 'login_2fa' });
-        addToast(res.detail || 'Enter the 6-digit OTP sent to your email.', 'info');
-        return;
-      }
       localStorage.setItem('access', res.access);
       localStorage.setItem('refresh', res.refresh);
       setUser(res.user);
-      addToast(
-        res.is_new_user
-          ? 'Google account linked & student profile saved!'
-          : 'Signed in with Google!',
-        'success'
-      );
+      addToast('Signed in with Google!', 'success');
       navigate(res.role === 'student' ? '/student' : '/admin', { replace: true });
     } catch (err: unknown) {
       const e = err as {
@@ -151,7 +138,7 @@ export default function GoogleSignInButton({
   }, [clientId]);
 
   useEffect(() => {
-    if (!clientId || !btnRef.current || pendingCredential || otpChallenge) return;
+    if (!clientId || !btnRef.current || pendingCredential) return;
     let cancelled = false;
 
     loadGsiScript()
@@ -182,22 +169,9 @@ export default function GoogleSignInButton({
     return () => {
       cancelled = true;
     };
-  }, [clientId, portal, pendingCredential, otpChallenge]);
+  }, [clientId, portal, pendingCredential]);
 
   if (checkingConfig) return null;
-
-  if (otpChallenge) {
-    return (
-      <div className="pt-2">
-        <OtpVerificationStep
-          email={otpChallenge.email}
-          purpose={otpChallenge.purpose}
-          portal={portal}
-          onBack={() => setOtpChallenge(null)}
-        />
-      </div>
-    );
-  }
 
   if (pendingCredential) {
     return (

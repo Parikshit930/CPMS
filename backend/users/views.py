@@ -4,10 +4,11 @@ from django.contrib.auth.models import update_last_login
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.tokens import default_token_generator
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.core.mail import send_mail
 from django.db import transaction
 from django.db.models import Q
-from django.utils.encoding import force_str
-from django.utils.http import urlsafe_base64_decode
+from django.utils.encoding import force_bytes, force_str
+from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from rest_framework import generics, status
 from rest_framework.decorators import api_view, permission_classes, throttle_classes
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -17,9 +18,8 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 
-from .email_service import issue_email_otp, verify_email_otp
 from .google_auth import GoogleTokenError, verify_google_access_token, verify_google_id_token
-from .models import Department, EmailOTP
+from .models import Department
 from .permissions import IsSuperAdmin, IsSuperAdminOrDeptAdmin
 from .serializers import (
     AdminCreateSerializer,
@@ -99,93 +99,8 @@ class CustomTokenObtainPairView(TokenObtainPairView):
         if portal_err is not None:
             return portal_err
 
-        # Every login (new and old) requires a 6-digit email OTP
-        purpose = EmailOTP.Purpose.SIGNUP if not user.is_email_verified else EmailOTP.Purpose.LOGIN_2FA
-        sent_ok, provider, _ = issue_email_otp(
-            user, user.email, purpose, enforce_cooldown=False
-        )
-        if not sent_ok:
-            msg = (
-                'No email provider is configured on the server (set BREVO_API_KEY + DEFAULT_FROM_EMAIL, or GMAIL_WEBHOOK_URL).'
-                if provider == 'none'
-                else f'Verification OTP email failed ({provider}).'
-            )
-            return Response({'detail': msg}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
-        if not user.is_email_verified:
-            return Response(
-                {
-                    'detail': 'Your email is not verified yet. Enter the 6-digit OTP sent to your inbox.',
-                    'requires_otp': True,
-                    'purpose': EmailOTP.Purpose.SIGNUP,
-                    'email': user.email,
-                },
-                status=status.HTTP_403_FORBIDDEN,
-            )
-        return Response(
-            {
-                'detail': 'Enter the 6-digit verification OTP sent to your email.',
-                'requires_otp': True,
-                'purpose': EmailOTP.Purpose.LOGIN_2FA,
-                'email': user.email,
-            },
-            status=status.HTTP_200_OK,
-        )
-
-
-@api_view(['POST'])
-@permission_classes([AllowAny])
-@throttle_classes([AuthRateThrottle])
-def request_login_otp(request):
-    """Passwordless login option: send a 6-digit login OTP to an existing registered user."""
-    email = (request.data.get('email') or '').strip().lower()
-    portal = (request.data.get('portal') or '').strip().lower()
-
-    if not email:
-        return Response({'detail': 'Email is required.'}, status=status.HTTP_400_BAD_REQUEST)
-    if portal and portal not in ('student', 'admin'):
-        return Response({'detail': 'Invalid portal specified.'}, status=status.HTTP_400_BAD_REQUEST)
-
-    user = User.objects.filter(email__iexact=email).first()
-    if not user:
-        return Response(
-            {
-                'detail': 'No registered account found for this email. Please sign up first.',
-                'requires_signup': True,
-            },
-            status=status.HTTP_404_NOT_FOUND,
-        )
-    if not user.is_active:
-        return Response(
-            {'detail': 'Your account has been deactivated. Contact an administrator.'},
-            status=status.HTTP_403_FORBIDDEN,
-        )
-
-    portal_err = _validate_portal_role(user, portal)
-    if portal_err is not None:
-        return portal_err
-
-    purpose = EmailOTP.Purpose.SIGNUP if not user.is_email_verified else EmailOTP.Purpose.LOGIN_2FA
-    sent_ok, reason, wait = issue_email_otp(user, user.email, purpose, enforce_cooldown=True)
-    if not sent_ok and reason == 'cooldown':
-        return Response(
-            {'detail': f'Please wait {wait} seconds before requesting another OTP.'},
-            status=status.HTTP_429_TOO_MANY_REQUESTS,
-        )
-    if not sent_ok:
-        return Response(
-            {'detail': 'Failed to send login OTP email. Check server email configuration.'},
-            status=status.HTTP_503_SERVICE_UNAVAILABLE,
-        )
-
-    return Response(
-        {
-            'detail': 'Enter the 6-digit login OTP sent to your email.',
-            'requires_otp': True,
-            'purpose': purpose,
-            'email': user.email,
-        },
-        status=status.HTTP_200_OK,
-    )
+        update_last_login(None, user)
+        return Response(serializer.validated_data, status=status.HTTP_200_OK)
 
 
 @api_view(['POST'])
@@ -195,19 +110,14 @@ def student_register(request):
     serializer = StudentRegisterSerializer(data=request.data)
     if serializer.is_valid():
         user = serializer.save()
-        sent_ok, provider, _ = issue_email_otp(user, user.email, EmailOTP.Purpose.SIGNUP)
+        refresh = RefreshToken.for_user(user)
         return Response(
             {
-                'message': (
-                    'Account created! Enter the 6-digit verification OTP sent to your email.'
-                    if sent_ok
-                    else 'Account created, but email delivery failed. Check email configuration.'
-                ),
-                'requires_otp': True,
-                'purpose': EmailOTP.Purpose.SIGNUP,
-                'email': user.email,
-                'email_sent': sent_ok,
+                'message': 'Student account created successfully.',
+                'access': str(refresh.access_token),
+                'refresh': str(refresh),
                 'user': UserSerializer(user).data,
+                'role': user.role,
             },
             status=status.HTTP_201_CREATED,
         )
@@ -221,103 +131,18 @@ def admin_register(request):
     serializer = AdminRegisterSerializer(data=request.data)
     if serializer.is_valid():
         user = serializer.save()
-        sent_ok, _, _ = issue_email_otp(user, user.email, EmailOTP.Purpose.SIGNUP)
+        refresh = RefreshToken.for_user(user)
         return Response(
             {
-                'message': (
-                    'Staff account created! Enter the 6-digit verification OTP sent to your email.'
-                    if sent_ok
-                    else 'Staff account created, but email delivery failed. Check email configuration.'
-                ),
-                'requires_otp': True,
-                'purpose': EmailOTP.Purpose.SIGNUP,
-                'email': user.email,
-                'email_sent': sent_ok,
+                'message': 'Department staff account created successfully.',
+                'access': str(refresh.access_token),
+                'refresh': str(refresh),
                 'user': UserSerializer(user).data,
+                'role': user.role,
             },
             status=status.HTTP_201_CREATED,
         )
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-
-@api_view(['POST'])
-@permission_classes([AllowAny])
-@throttle_classes([AuthRateThrottle])
-def verify_otp_view(request):
-    """Verify a 6-digit email OTP for signup verification or 2FA login and issue JWT tokens."""
-    email = (request.data.get('email') or '').strip().lower()
-    otp = (request.data.get('otp') or '').strip()
-    purpose = (request.data.get('purpose') or EmailOTP.Purpose.SIGNUP).strip()
-    portal = (request.data.get('portal') or '').strip().lower()
-
-    if purpose not in (EmailOTP.Purpose.SIGNUP, EmailOTP.Purpose.LOGIN_2FA):
-        return Response({'detail': 'Invalid OTP purpose.'}, status=status.HTTP_400_BAD_REQUEST)
-
-    user = User.objects.filter(email__iexact=email).first()
-    if not user:
-        return Response({'detail': 'Invalid email or verification code.'}, status=status.HTTP_400_BAD_REQUEST)
-
-    if not user.is_active:
-        return Response({'detail': 'Your account has been deactivated.'}, status=status.HTTP_403_FORBIDDEN)
-
-    portal_err = _validate_portal_role(user, portal)
-    if portal_err is not None:
-        return portal_err
-
-    ok, err_msg, _ = verify_email_otp(email, purpose, otp, consume=True)
-    if not ok:
-        return Response({'detail': err_msg}, status=status.HTTP_400_BAD_REQUEST)
-
-    if purpose == EmailOTP.Purpose.SIGNUP and not user.is_email_verified:
-        user.is_email_verified = True
-        user.save(update_fields=['is_email_verified'])
-
-    update_last_login(None, user)
-    refresh = RefreshToken.for_user(user)
-    return Response(
-        {
-            'message': 'Verification successful.',
-            'access': str(refresh.access_token),
-            'refresh': str(refresh),
-            'user': UserSerializer(user).data,
-            'role': user.role,
-        },
-        status=status.HTTP_200_OK,
-    )
-
-
-@api_view(['POST'])
-@permission_classes([AllowAny])
-@throttle_classes([AuthRateThrottle])
-def resend_otp_view(request):
-    """Resend a 6-digit email OTP with a 45-second cooldown."""
-    email = (request.data.get('email') or '').strip().lower()
-    purpose = (request.data.get('purpose') or EmailOTP.Purpose.SIGNUP).strip()
-
-    if not email:
-        return Response({'detail': 'Email is required.'}, status=status.HTTP_400_BAD_REQUEST)
-    if purpose not in (EmailOTP.Purpose.SIGNUP, EmailOTP.Purpose.LOGIN_2FA, EmailOTP.Purpose.PASSWORD_RESET):
-        return Response({'detail': 'Invalid OTP purpose.'}, status=status.HTTP_400_BAD_REQUEST)
-
-    user = User.objects.filter(email__iexact=email, is_active=True).first()
-    if not user:
-        return Response(
-            {'detail': 'If an active account exists, a verification code has been sent.'},
-            status=status.HTTP_200_OK,
-        )
-
-    sent_ok, reason, wait = issue_email_otp(user, user.email, purpose, enforce_cooldown=True)
-    if not sent_ok and reason == 'cooldown':
-        return Response(
-            {'detail': f'Please wait {wait} seconds before requesting another OTP.'},
-            status=status.HTTP_429_TOO_MANY_REQUESTS,
-        )
-    if not sent_ok:
-        return Response(
-            {'detail': 'Failed to send verification email. Check server email configuration.'},
-            status=status.HTTP_503_SERVICE_UNAVAILABLE,
-        )
-    return Response({'detail': 'A new 6-digit verification OTP has been sent to your email.'}, status=status.HTTP_200_OK)
 
 
 @api_view(['GET'])
@@ -430,25 +255,20 @@ def google_login(request):
         if not user.full_name and info['full_name']:
             user.full_name = info['full_name']
             updated_fields.append('full_name')
+        if not user.is_email_verified:
+            user.is_email_verified = True
+            updated_fields.append('is_email_verified')
         if updated_fields:
             user.save(update_fields=updated_fields)
 
-    # Every Google login also requires a 6-digit email OTP
-    purpose = EmailOTP.Purpose.SIGNUP if not user.is_email_verified else EmailOTP.Purpose.LOGIN_2FA
-    sent_ok, provider, _ = issue_email_otp(user, user.email, purpose)
-    if not sent_ok:
-        msg = (
-            'No email provider is configured on the server (set BREVO_API_KEY + DEFAULT_FROM_EMAIL, or GMAIL_WEBHOOK_URL).'
-            if provider == 'none'
-            else f'Verification OTP email failed ({provider}).'
-        )
-        return Response({'detail': msg}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+    update_last_login(None, user)
+    refresh = RefreshToken.for_user(user)
     return Response(
         {
-            'detail': 'Enter the 6-digit verification OTP sent to your email to finish signing in.',
-            'requires_otp': True,
-            'purpose': purpose,
-            'email': user.email,
+            'access': str(refresh.access_token),
+            'refresh': str(refresh),
+            'user': UserSerializer(user).data,
+            'role': user.role,
         },
         status=status.HTTP_200_OK,
     )
@@ -493,30 +313,6 @@ def change_password(request):
         request.user.save()
         return Response({'detail': 'Password updated successfully.'}, status=status.HTTP_200_OK)
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-
-@api_view(['POST'])
-@permission_classes([IsAuthenticated])
-def toggle_two_factor(request):
-    """Enable or disable email OTP 2FA on the authenticated user's account."""
-    user = request.user
-    enable = bool(request.data.get('enabled'))
-    if user.has_usable_password():
-        password = request.data.get('password') or ''
-        if not password or not user.check_password(password):
-            return Response(
-                {'detail': 'Enter your current password to change 2FA settings.'},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-    user.two_factor_enabled = enable
-    user.save(update_fields=['two_factor_enabled'])
-    return Response(
-        {
-            'detail': f"Two-factor email OTP {'enabled' if enable else 'disabled'}.",
-            'user': UserSerializer(user).data,
-        },
-        status=status.HTTP_200_OK,
-    )
 
 
 @api_view(['POST', 'DELETE'])
@@ -693,49 +489,58 @@ def forgot_password(request):
             {'email': ['This field is required.']},
             status=status.HTTP_400_BAD_REQUEST,
         )
-    generic_msg = 'If an active account exists with this email, a 6-digit reset OTP has been sent.'
+    generic_msg = 'If an active account exists with this email, a password reset link has been sent.'
     user = User.objects.filter(email__iexact=email, is_active=True).first()
     if not user:
         return Response({'detail': generic_msg}, status=status.HTTP_200_OK)
 
-    issue_email_otp(user, user.email, EmailOTP.Purpose.PASSWORD_RESET)
-    return Response({'detail': generic_msg}, status=status.HTTP_200_OK)
+    uid = urlsafe_base64_encode(force_bytes(user.pk))
+    token = default_token_generator.make_token(user)
+    reset_url = f"{settings.FRONTEND_URL}/reset-password?uid={uid}&token={token}"
+
+    try:
+        send_mail(
+            subject='KRMU CPMS — Password Reset Request',
+            message=(
+                f"Hello {user.full_name},\n\n"
+                f"Use the link below to reset your password:\n{reset_url}\n\n"
+                f"If you did not request this, you can safely ignore this email."
+            ),
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=[user.email],
+            fail_silently=True,
+        )
+    except Exception:
+        pass
+
+    payload = {'detail': generic_msg}
+    if settings.DEBUG and getattr(settings, 'EXPOSE_RESET_LINK_IN_DEV', False):
+        payload['reset_link'] = reset_url
+    return Response(payload, status=status.HTTP_200_OK)
 
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
 @throttle_classes([AuthRateThrottle])
 def reset_password(request):
-    email = (request.data.get('email') or '').strip().lower()
-    otp = (request.data.get('otp') or '').strip()
     uid = request.data.get('uid')
     token = request.data.get('token')
     new_password = request.data.get('new_password')
 
-    if not new_password:
-        return Response({'detail': 'new_password is required.'}, status=status.HTTP_400_BAD_REQUEST)
-
-    user = None
-    if email and otp:
-        user = User.objects.filter(email__iexact=email, is_active=True).first()
-        if not user:
-            return Response({'detail': 'Invalid or expired OTP code.'}, status=status.HTTP_400_BAD_REQUEST)
-        ok, err_msg, _ = verify_email_otp(email, EmailOTP.Purpose.PASSWORD_RESET, otp, consume=True)
-        if not ok:
-            return Response({'detail': err_msg}, status=status.HTTP_400_BAD_REQUEST)
-    elif uid and token:
-        try:
-            uid_int = int(force_str(urlsafe_base64_decode(uid)))
-            user = User.objects.get(pk=uid_int, is_active=True)
-        except (TypeError, ValueError, User.DoesNotExist):
-            return Response({'detail': 'Invalid or expired link.'}, status=status.HTTP_400_BAD_REQUEST)
-        if not default_token_generator.check_token(user, token):
-            return Response({'detail': 'Invalid or expired link.'}, status=status.HTTP_400_BAD_REQUEST)
-    else:
+    if not uid or not token or not new_password:
         return Response(
-            {'detail': 'Provide email + otp (or uid + token) along with new_password.'},
+            {'detail': 'uid, token, and new_password are required.'},
             status=status.HTTP_400_BAD_REQUEST,
         )
+
+    try:
+        uid_int = int(force_str(urlsafe_base64_decode(uid)))
+        user = User.objects.get(pk=uid_int, is_active=True)
+    except (TypeError, ValueError, User.DoesNotExist):
+        return Response({'detail': 'Invalid or expired link.'}, status=status.HTTP_400_BAD_REQUEST)
+
+    if not default_token_generator.check_token(user, token):
+        return Response({'detail': 'Invalid or expired link.'}, status=status.HTTP_400_BAD_REQUEST)
 
     try:
         validate_password(new_password, user=user)
@@ -743,9 +548,5 @@ def reset_password(request):
         return Response({'new_password': list(exc.messages)}, status=status.HTTP_400_BAD_REQUEST)
 
     user.set_password(new_password)
-    if not user.is_email_verified:
-        user.is_email_verified = True
-        user.save()
-    else:
-        user.save()
+    user.save()
     return Response({'detail': 'Password has been reset successfully.'}, status=status.HTTP_200_OK)

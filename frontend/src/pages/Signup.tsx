@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { motion } from 'framer-motion';
 import { authApi, departmentsApi } from '../lib/api';
+import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../components/Toast';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -12,7 +13,6 @@ import { Label } from '../components/ui/label';
 import { Select } from '../components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import GoogleSignInButton from '../components/GoogleSignInButton';
-import OtpVerificationStep from '../components/OtpVerificationStep';
 
 const schema = z.object({
   email: z.string().email('Invalid email'),
@@ -31,10 +31,11 @@ const schema = z.object({
 type FormData = z.infer<typeof schema>;
 
 export default function Signup() {
+  const navigate = useNavigate();
+  const { setUser } = useAuth();
   const { addToast } = useToast();
   const [loading, setLoading] = useState(false);
   const [depts, setDepts] = useState<{ id: number; name: string }[]>([]);
-  const [pendingEmail, setPendingEmail] = useState<string | null>(null);
 
   useEffect(() => {
     departmentsApi.list()
@@ -61,8 +62,16 @@ export default function Signup() {
       const deptId = data.department ? Number(data.department) : 0;
       if (deptId > 0) payload.department = deptId;
       const { data: res } = await authApi.register(payload);
-      setPendingEmail(res.email || data.email);
-      addToast(res.message || 'Verification OTP sent to your email.', 'success');
+      if (res.access && res.refresh && res.user) {
+        localStorage.setItem('access', res.access);
+        localStorage.setItem('refresh', res.refresh);
+        setUser(res.user);
+        addToast('Account created! Welcome.', 'success');
+        navigate('/student', { replace: true });
+      } else {
+        addToast(res.message || 'Account created! Please sign in.', 'success');
+        navigate('/login/student', { replace: true });
+      }
     } catch (err: unknown) {
       const e = err as { response?: { data?: Record<string, unknown> }; message?: string };
       let msg = 'Registration failed';
@@ -87,75 +96,65 @@ export default function Signup() {
           <CardHeader>
             <CardTitle className="font-heading text-2xl">Student Sign Up</CardTitle>
             <p className="text-sm text-slate-600 dark:text-slate-400">
-              {pendingEmail ? 'Complete email OTP verification' : 'Create your account to raise complaints'}
+              Create your account to raise complaints
             </p>
           </CardHeader>
           <CardContent>
-            {pendingEmail ? (
-              <OtpVerificationStep
-                email={pendingEmail}
-                purpose="signup"
-                onBack={() => setPendingEmail(null)}
-              />
-            ) : (
-              <>
-                <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-                  <div>
-                    <Label htmlFor="email">Email</Label>
-                    <Input id="email" type="email" {...register('email')} className="mt-1" />
-                    {errors.email && <p className="text-sm text-destructive mt-1">{errors.email.message}</p>}
-                  </div>
-                  <div>
-                    <Label htmlFor="full_name">Full Name</Label>
-                    <Input id="full_name" {...register('full_name')} className="mt-1" />
-                    {errors.full_name && <p className="text-sm text-destructive mt-1">{errors.full_name.message}</p>}
-                  </div>
-                  <div>
-                    <Label htmlFor="password">Password</Label>
-                    <Input id="password" type="password" {...register('password')} className="mt-1" />
-                    {errors.password && <p className="text-sm text-destructive mt-1">{errors.password.message}</p>}
-                  </div>
-                  <div>
-                    <Label htmlFor="password_confirm">Confirm Password</Label>
-                    <Input id="password_confirm" type="password" {...register('password_confirm')} className="mt-1" />
-                    {errors.password_confirm && <p className="text-sm text-destructive mt-1">{errors.password_confirm.message}</p>}
-                  </div>
-                  <div>
-                    <Label htmlFor="student_id">Student ID (optional)</Label>
-                    <Input id="student_id" {...register('student_id')} className="mt-1" />
-                  </div>
-                  <div>
-                    <Label htmlFor="course">Course (optional)</Label>
-                    <Input id="course" {...register('course')} className="mt-1" />
-                  </div>
-                  <div>
-                    <Label htmlFor="year">Year (optional)</Label>
-                    <Input id="year" {...register('year')} className="mt-1" />
-                  </div>
-                  <div>
-                    <Label htmlFor="department">Department (optional)</Label>
-                    <Select id="department" {...register('department')} className="mt-1">
-                      <option value="">Select</option>
-                      {depts.map((d) => (
-                        <option key={d.id} value={d.id}>{d.name}</option>
-                      ))}
-                    </Select>
-                  </div>
-                  <Button type="submit" className="w-full bg-emerald-600 hover:bg-emerald-700" disabled={loading}>
-                    {loading ? 'Creating account...' : 'Sign Up & Send OTP'}
-                  </Button>
-                </form>
-                <div className="mt-4">
-                  <GoogleSignInButton portal="student" />
-                </div>
-                <p className="mt-4 text-center text-sm text-slate-600 dark:text-slate-400">
-                  Already have an account? <Link to="/login/student" className="text-emerald-600 font-semibold hover:underline">Sign In</Link>
-                </p>
-                <p className="mt-2 text-center">
-                  <Link to="/" className="text-xs text-slate-500 hover:text-slate-700">← Back to Home</Link>
-                </p>
-              </>
-            )}
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+              <div>
+                <Label htmlFor="email">Email</Label>
+                <Input id="email" type="email" {...register('email')} className="mt-1" />
+                {errors.email && <p className="text-sm text-destructive mt-1">{errors.email.message}</p>}
+              </div>
+              <div>
+                <Label htmlFor="full_name">Full Name</Label>
+                <Input id="full_name" {...register('full_name')} className="mt-1" />
+                {errors.full_name && <p className="text-sm text-destructive mt-1">{errors.full_name.message}</p>}
+              </div>
+              <div>
+                <Label htmlFor="password">Password</Label>
+                <Input id="password" type="password" {...register('password')} className="mt-1" />
+                {errors.password && <p className="text-sm text-destructive mt-1">{errors.password.message}</p>}
+              </div>
+              <div>
+                <Label htmlFor="password_confirm">Confirm Password</Label>
+                <Input id="password_confirm" type="password" {...register('password_confirm')} className="mt-1" />
+                {errors.password_confirm && <p className="text-sm text-destructive mt-1">{errors.password_confirm.message}</p>}
+              </div>
+              <div>
+                <Label htmlFor="student_id">Student ID (optional)</Label>
+                <Input id="student_id" {...register('student_id')} className="mt-1" />
+              </div>
+              <div>
+                <Label htmlFor="course">Course (optional)</Label>
+                <Input id="course" {...register('course')} className="mt-1" />
+              </div>
+              <div>
+                <Label htmlFor="year">Year (optional)</Label>
+                <Input id="year" {...register('year')} className="mt-1" />
+              </div>
+              <div>
+                <Label htmlFor="department">Department (optional)</Label>
+                <Select id="department" {...register('department')} className="mt-1">
+                  <option value="">Select</option>
+                  {depts.map((d) => (
+                    <option key={d.id} value={d.id}>{d.name}</option>
+                  ))}
+                </Select>
+              </div>
+              <Button type="submit" className="w-full bg-emerald-600 hover:bg-emerald-700" disabled={loading}>
+                {loading ? 'Creating account...' : 'Sign Up'}
+              </Button>
+            </form>
+            <div className="mt-4">
+              <GoogleSignInButton portal="student" />
+            </div>
+            <p className="mt-4 text-center text-sm text-slate-600 dark:text-slate-400">
+              Already have an account? <Link to="/login/student" className="text-emerald-600 font-semibold hover:underline">Sign In</Link>
+            </p>
+            <p className="mt-2 text-center">
+              <Link to="/" className="text-xs text-slate-500 hover:text-slate-700">← Back to Home</Link>
+            </p>
           </CardContent>
         </Card>
       </motion.div>

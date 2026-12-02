@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { motion } from 'framer-motion';
-import { CheckCircle2, ShieldCheck, Trash2 } from 'lucide-react';
+import { CheckCircle2, Trash2 } from 'lucide-react';
 import { authApi } from '../../lib/api';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../components/Toast';
@@ -31,8 +31,6 @@ export default function StudentProfile() {
   const [delConfirmOpen, setDelConfirmOpen] = useState(false);
   const [delInput, setDelInput] = useState('');
   const [deleting, setDeleting] = useState(false);
-  const [twoFaPassword, setTwoFaPassword] = useState('');
-  const [twoFaLoading, setTwoFaLoading] = useState(false);
 
   const hasPassword = user?.has_password !== false;
 
@@ -125,28 +123,6 @@ export default function StudentProfile() {
     }
   };
 
-  const handleToggle2fa = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setTwoFaLoading(true);
-    try {
-      const nextState = !user?.two_factor_enabled;
-      const { data } = await authApi.toggle2fa({
-        enabled: nextState,
-        ...(hasPassword ? { password: twoFaPassword } : {}),
-      });
-      await refreshUser();
-      setTwoFaPassword('');
-      addToast(data.detail || '2FA setting updated.', 'success');
-    } catch (err: unknown) {
-      const msg =
-        (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail ||
-        'Failed to update 2FA.';
-      addToast(String(msg), 'error');
-    } finally {
-      setTwoFaLoading(false);
-    }
-  };
-
   if (!user) return null;
 
   return (
@@ -236,46 +212,6 @@ export default function StudentProfile() {
           </CardContent>
         </Card>
       </motion.div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <ShieldCheck className="h-5 w-5 text-emerald-600" />
-            Two-Factor Email OTP (2FA)
-          </CardTitle>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
-            Status:{' '}
-            <strong className={user.two_factor_enabled ? 'text-emerald-600' : 'text-slate-500'}>
-              {user.two_factor_enabled ? 'Enabled (6-digit email OTP required on every login)' : 'Disabled'}
-            </strong>
-          </p>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleToggle2fa} className="space-y-3 max-w-md">
-            {hasPassword && (
-              <div>
-                <Label htmlFor="twofa-pw">Confirm Current Password</Label>
-                <Input
-                  id="twofa-pw"
-                  type="password"
-                  value={twoFaPassword}
-                  onChange={(e) => setTwoFaPassword(e.target.value)}
-                  placeholder="Enter current password"
-                  className="mt-1"
-                  required
-                />
-              </div>
-            )}
-            <Button type="submit" variant={user.two_factor_enabled ? 'outline' : 'default'} disabled={twoFaLoading}>
-              {twoFaLoading
-                ? 'Updating...'
-                : user.two_factor_enabled
-                  ? 'Disable Email 2FA'
-                  : 'Enable Email 2FA'}
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
 
       <Card className="border-rose-200 dark:border-rose-900/60">
         <CardHeader>

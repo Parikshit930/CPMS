@@ -52,8 +52,6 @@ export default api;
 export const authApi = {
   login: (email: string, password: string, portal?: 'student' | 'admin') =>
     api.post('/auth/login/', { email, password, ...(portal ? { portal } : {}) }),
-  requestLoginOtp: (data: { email: string; portal?: 'student' | 'admin' }) =>
-    api.post('/auth/login-otp/request/', data),
   googleConfig: () => api.get('/auth/google/config/'),
   googleLogin: (data: {
     credential?: string;
@@ -61,16 +59,6 @@ export const authApi = {
     portal?: 'student' | 'admin';
     password?: string;
   }) => api.post('/auth/google/', data),
-  verifyOtp: (data: {
-    email: string;
-    otp: string;
-    purpose: 'signup' | 'login_2fa';
-    portal?: 'student' | 'admin';
-  }) => api.post('/auth/verify-otp/', data),
-  resendOtp: (data: { email: string; purpose: 'signup' | 'login_2fa' | 'password_reset' }) =>
-    api.post('/auth/resend-otp/', data),
-  toggle2fa: (data: { enabled: boolean; password?: string }) =>
-    api.post('/auth/2fa/toggle/', data),
   logout: (refresh?: string | null) =>
     api.post('/auth/logout/', { refresh }),
   register: (data: Record<string, unknown>) =>
