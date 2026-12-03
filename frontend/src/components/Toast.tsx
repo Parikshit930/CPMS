@@ -38,15 +38,17 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           {toasts.map((toast) => (
             <motion.div
               key={toast.id}
-              initial={{ opacity: 0, y: 20, scale: 0.95 }}
+              layout
+              initial={{ opacity: 0, y: 20, scale: 0.94 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, x: 100 }}
+              exit={{ opacity: 0, x: 80, scale: 0.94 }}
+              transition={{ type: 'spring', stiffness: 360, damping: 28 }}
               className={cn(
-                'flex items-center gap-2 rounded-lg border px-4 py-3 shadow-lg',
-                toast.type === 'success' && 'border-success/50 bg-success/10 text-success',
-                toast.type === 'error' && 'border-destructive/50 bg-destructive/10 text-destructive',
-                toast.type === 'warning' && 'border-warning/50 bg-warning/10 text-warning',
-                toast.type === 'info' && 'border-accent/50 bg-accent/10 text-accent'
+                'flex items-center gap-2.5 rounded-xl border px-4 py-3 backdrop-blur-md shadow-lg',
+                toast.type === 'success' && 'border-success/40 bg-white/80 dark:bg-[#1F201E]/85 text-success dark:text-emerald-300',
+                toast.type === 'error' && 'border-destructive/40 bg-white/80 dark:bg-[#1F201E]/85 text-destructive dark:text-red-300',
+                toast.type === 'warning' && 'border-warning/40 bg-white/80 dark:bg-[#1F201E]/85 text-warning dark:text-amber-300',
+                toast.type === 'info' && 'border-accent/40 bg-white/80 dark:bg-[#1F201E]/85 text-accent dark:text-[#F7BC62]'
               )}
             >
               <span className="text-sm font-medium">{toast.message}</span>

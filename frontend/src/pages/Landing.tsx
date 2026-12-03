@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
+import { AmbientBackdrop } from '../components/ui/motion';
+import { easeSmooth } from '../lib/motion';
 import {
   FileText,
   Shield,
@@ -99,9 +101,10 @@ export default function Landing() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-gradient-to-b from-[#F5F3F0] via-[#FBF9F6] to-[#F5F3F0] text-[#1B1C1A] dark:from-[#131412] dark:via-[#1B1C1A] dark:to-[#131412] dark:text-[#E4E2DF] font-body antialiased transition-colors">
+    <div className="relative min-h-screen flex flex-col justify-between bg-gradient-to-b from-[#F5F3F0]/80 via-[#FBF9F6]/70 to-[#F5F3F0]/80 text-[#1B1C1A] dark:from-[#131412]/90 dark:via-[#1B1C1A]/85 dark:to-[#131412]/90 dark:text-[#E4E2DF] font-body antialiased transition-colors">
+      <AmbientBackdrop />
       {/* Institutional Header */}
-      <header className="bg-[#0B1F3A] dark:bg-[#0E0E0D] text-white border-b-2 border-[#805600] shadow-sm sticky top-0 z-50">
+      <header className="bg-[#0B1F3A]/90 backdrop-blur-xl dark:bg-[#0E0E0D]/85 text-white border-b-2 border-[#805600] shadow-sm sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 lg:px-6 py-3.5 flex items-center justify-between gap-4">
           <Link to="/" className="flex items-center gap-3 group">
             <img
@@ -173,9 +176,13 @@ export default function Landing() {
             {/* Exactly Two Portals: Collapsed by default, tap a card to reveal its login form */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
               {/* Portal 1: Student Login */}
-              <section
+              <motion.section
                 aria-label="Student Login"
-                className="bg-white dark:bg-[#1F201E] border border-[#C4C6CE] dark:border-[#44474D] hover:border-[#0B1F3A] dark:hover:border-[#B5C7EA] rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-200 flex flex-col"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: 0.08, ease: easeSmooth }}
+                whileHover={{ y: -3 }}
+                className="rounded-2xl border border-white/70 bg-white/75 backdrop-blur-xl dark:border-white/10 dark:bg-[#1F201E]/75 hover:border-[#0B1F3A]/50 dark:hover:border-[#B5C7EA]/50 overflow-hidden shadow-[0_12px_40px_rgba(11,31,58,0.08)] hover:shadow-[0_18px_48px_rgba(11,31,58,0.14)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.4)] transition-colors duration-200 flex flex-col"
               >
                 <div className="h-1.5 w-full bg-gradient-to-r from-[#0B1F3A] to-[#1F314D] dark:from-[#B5C7EA] dark:to-[#4D5F7D]" />
 
@@ -203,84 +210,98 @@ export default function Landing() {
                   )}
                 </button>
 
-                {openPortal === 'student' && (
-                  <div className="px-6 lg:px-7 pb-6 lg:pb-7 pt-4 border-t border-[#C4C6CE] dark:border-[#44474D] flex flex-col gap-4">
-                    <GoogleSignInButton portal="student" />
+                <AnimatePresence initial={false}>
+                  {openPortal === 'student' && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.28, ease: easeSmooth }}
+                      className="overflow-hidden"
+                    >
+                      <div className="px-6 lg:px-7 pb-6 lg:pb-7 pt-4 border-t border-[#C4C6CE]/50 dark:border-white/10 flex flex-col gap-4">
+                        <GoogleSignInButton portal="student" />
 
-                    <div className="flex items-center gap-2">
-                      <span className="flex-1 h-px bg-[#C4C6CE] dark:bg-[#44474D]" />
-                      <span className="text-xs text-[#44474D] dark:text-[#C4C6CE]">or sign in with Student Email</span>
-                      <span className="flex-1 h-px bg-[#C4C6CE] dark:bg-[#44474D]" />
-                    </div>
+                        <div className="flex items-center gap-2">
+                          <span className="flex-1 h-px bg-[#C4C6CE]/60 dark:bg-white/15" />
+                          <span className="text-xs text-[#44474D] dark:text-[#C4C6CE]">or sign in with Student Email</span>
+                          <span className="flex-1 h-px bg-[#C4C6CE]/60 dark:bg-white/15" />
+                        </div>
 
-                    <form onSubmit={(e) => handlePortalLogin(e, 'student')} className="flex flex-col gap-4">
-                      <label className="flex flex-col gap-1">
-                        <span className="text-xs font-semibold text-[#1B1C1A] dark:text-[#E4E2DF]">University / Registered Email</span>
-                        <input
-                          type="email"
-                          required
-                          value={studentEmail}
-                          onChange={(e) => setStudentEmail(e.target.value)}
-                          placeholder="Enter your registered email"
-                          className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-[#131412] border border-[#C4C6CE] dark:border-[#44474D] text-sm text-[#1B1C1A] dark:text-[#E4E2DF] placeholder:text-[#75777E] dark:placeholder:text-[#8E9098] focus:border-[#0B1F3A] dark:focus:border-[#B5C7EA] focus:ring-2 focus:ring-[#0B1F3A]/20 outline-none transition-colors"
-                        />
-                      </label>
-
-                      <div className="flex flex-col gap-1">
-                        <div className="flex items-center justify-between">
-                          <label htmlFor="landing-student-pw" className="text-xs font-semibold text-[#1B1C1A] dark:text-[#E4E2DF]">
-                            Password
+                        <form onSubmit={(e) => handlePortalLogin(e, 'student')} className="flex flex-col gap-4">
+                          <label className="flex flex-col gap-1">
+                            <span className="text-xs font-semibold text-[#1B1C1A] dark:text-[#E4E2DF]">University / Registered Email</span>
+                            <input
+                              type="email"
+                              required
+                              value={studentEmail}
+                              onChange={(e) => setStudentEmail(e.target.value)}
+                              placeholder="Enter your registered email"
+                              className="w-full px-3.5 py-2.5 rounded-lg bg-white/80 dark:bg-[#131412]/75 backdrop-blur-sm border border-[#C4C6CE]/80 dark:border-white/15 text-sm text-[#1B1C1A] dark:text-[#E4E2DF] placeholder:text-[#75777E] dark:placeholder:text-[#8E9098] focus:border-[#0B1F3A] dark:focus:border-[#B5C7EA] focus:ring-2 focus:ring-[#0B1F3A]/20 outline-none transition-colors"
+                            />
                           </label>
-                          <Link to="/forgot-password" className="text-xs font-semibold text-[#805600] dark:text-[#F7BC62] hover:underline">
-                            Forgot password?
-                          </Link>
-                        </div>
-                        <div className="relative flex items-center">
-                          <input
-                            id="landing-student-pw"
-                            type={showStudentPw ? 'text' : 'password'}
-                            required
-                            autoComplete="current-password"
-                            value={studentPassword}
-                            onChange={(e) => setStudentPassword(e.target.value)}
-                            placeholder="Enter your password"
-                            className="w-full pl-3.5 pr-11 py-2.5 rounded-lg bg-white dark:bg-[#131412] border border-[#C4C6CE] dark:border-[#44474D] text-sm text-[#1B1C1A] dark:text-[#E4E2DF] placeholder:text-[#75777E] dark:placeholder:text-[#8E9098] focus:border-[#0B1F3A] dark:focus:border-[#B5C7EA] focus:ring-2 focus:ring-[#0B1F3A]/20 outline-none transition-colors"
-                          />
+
+                          <div className="flex flex-col gap-1">
+                            <div className="flex items-center justify-between">
+                              <label htmlFor="landing-student-pw" className="text-xs font-semibold text-[#1B1C1A] dark:text-[#E4E2DF]">
+                                Password
+                              </label>
+                              <Link to="/forgot-password" className="text-xs font-semibold text-[#805600] dark:text-[#F7BC62] hover:underline">
+                                Forgot password?
+                              </Link>
+                            </div>
+                            <div className="relative flex items-center">
+                              <input
+                                id="landing-student-pw"
+                                type={showStudentPw ? 'text' : 'password'}
+                                required
+                                autoComplete="current-password"
+                                value={studentPassword}
+                                onChange={(e) => setStudentPassword(e.target.value)}
+                                placeholder="Enter your password"
+                                className="w-full pl-3.5 pr-11 py-2.5 rounded-lg bg-white/80 dark:bg-[#131412]/75 backdrop-blur-sm border border-[#C4C6CE]/80 dark:border-white/15 text-sm text-[#1B1C1A] dark:text-[#E4E2DF] placeholder:text-[#75777E] dark:placeholder:text-[#8E9098] focus:border-[#0B1F3A] dark:focus:border-[#B5C7EA] focus:ring-2 focus:ring-[#0B1F3A]/20 outline-none transition-colors"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => setShowStudentPw((v) => !v)}
+                                aria-label="Toggle student password visibility"
+                                className="absolute right-2 inline-flex items-center justify-center w-8 h-8 rounded text-[#44474D] dark:text-[#C4C6CE] hover:bg-[#EFEEEB] dark:hover:bg-[#2A2A28] transition-colors"
+                              >
+                                {showStudentPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                              </button>
+                            </div>
+                          </div>
+
                           <button
-                            type="button"
-                            onClick={() => setShowStudentPw((v) => !v)}
-                            aria-label="Toggle student password visibility"
-                            className="absolute right-2 inline-flex items-center justify-center w-8 h-8 rounded text-[#44474D] dark:text-[#C4C6CE] hover:bg-[#EFEEEB] dark:hover:bg-[#2A2A28] transition-colors"
+                            type="submit"
+                            disabled={studentLoading}
+                            className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#0B1F3A] text-white hover:bg-[#1F314D] dark:bg-[#B5C7EA] dark:text-[#0B1F3A] dark:hover:bg-[#cddbf2] shadow-sm hover:shadow-md active:scale-[0.99] transition-all text-sm font-semibold disabled:opacity-60"
                           >
-                            {showStudentPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                            <LogIn className="w-4 h-4" aria-hidden="true" />
+                            <span>{studentLoading ? 'Signing in...' : 'Sign in to Student Portal'}</span>
                           </button>
-                        </div>
+
+                          <p className="text-center text-xs text-[#44474D] dark:text-[#C4C6CE]">
+                            New student?{' '}
+                            <Link to="/signup" className="text-[#0B1F3A] dark:text-[#B5C7EA] font-semibold hover:underline">
+                              Create Student Account
+                            </Link>
+                          </p>
+                        </form>
                       </div>
-
-                      <button
-                        type="submit"
-                        disabled={studentLoading}
-                        className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#0B1F3A] text-white hover:bg-[#1F314D] dark:bg-[#B5C7EA] dark:text-[#0B1F3A] dark:hover:bg-[#cddbf2] shadow-sm hover:shadow-md active:scale-[0.99] transition-all text-sm font-semibold disabled:opacity-60"
-                      >
-                        <LogIn className="w-4 h-4" aria-hidden="true" />
-                        <span>{studentLoading ? 'Signing in...' : 'Sign in to Student Portal'}</span>
-                      </button>
-
-                      <p className="text-center text-xs text-[#44474D] dark:text-[#C4C6CE]">
-                        New student?{' '}
-                        <Link to="/signup" className="text-[#0B1F3A] dark:text-[#B5C7EA] font-semibold hover:underline">
-                          Create Student Account
-                        </Link>
-                      </p>
-                    </form>
-                  </div>
-                )}
-              </section>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </motion.section>
 
               {/* Portal 2: Department Login */}
-              <section
+              <motion.section
                 aria-label="Department Login"
-                className="bg-white dark:bg-[#1F201E] border border-[#C4C6CE] dark:border-[#44474D] hover:border-[#805600] dark:hover:border-[#F7BC62] rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-200 flex flex-col"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: 0.16, ease: easeSmooth }}
+                whileHover={{ y: -3 }}
+                className="rounded-2xl border border-white/70 bg-white/75 backdrop-blur-xl dark:border-white/10 dark:bg-[#1F201E]/75 hover:border-[#805600]/60 dark:hover:border-[#F7BC62]/60 overflow-hidden shadow-[0_12px_40px_rgba(11,31,58,0.08)] hover:shadow-[0_18px_48px_rgba(128,86,0,0.14)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.4)] transition-colors duration-200 flex flex-col"
               >
                 <div className="h-1.5 w-full bg-gradient-to-r from-[#805600] to-[#0B1F3A] dark:from-[#F7BC62] dark:to-[#B5C7EA]" />
 
@@ -308,100 +329,125 @@ export default function Landing() {
                   )}
                 </button>
 
-                {openPortal === 'admin' && (
-                  <div className="px-6 lg:px-7 pb-6 lg:pb-7 pt-4 border-t border-[#C4C6CE] dark:border-[#44474D] flex flex-col gap-4">
-                    <GoogleSignInButton portal="admin" />
+                <AnimatePresence initial={false}>
+                  {openPortal === 'admin' && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.28, ease: easeSmooth }}
+                      className="overflow-hidden"
+                    >
+                      <div className="px-6 lg:px-7 pb-6 lg:pb-7 pt-4 border-t border-[#C4C6CE]/50 dark:border-white/10 flex flex-col gap-4">
+                        <GoogleSignInButton portal="admin" />
 
-                    <div className="flex items-center gap-2">
-                      <span className="flex-1 h-px bg-[#C4C6CE] dark:bg-[#44474D]" />
-                      <span className="text-xs text-[#44474D] dark:text-[#C4C6CE]">or sign in with Staff Email</span>
-                      <span className="flex-1 h-px bg-[#C4C6CE] dark:bg-[#44474D]" />
-                    </div>
+                        <div className="flex items-center gap-2">
+                          <span className="flex-1 h-px bg-[#C4C6CE]/60 dark:bg-white/15" />
+                          <span className="text-xs text-[#44474D] dark:text-[#C4C6CE]">or sign in with Staff Email</span>
+                          <span className="flex-1 h-px bg-[#C4C6CE]/60 dark:bg-white/15" />
+                        </div>
 
-                    <form onSubmit={(e) => handlePortalLogin(e, 'admin')} className="flex flex-col gap-4">
-                      <label className="flex flex-col gap-1">
-                        <span className="text-xs font-semibold text-[#1B1C1A] dark:text-[#E4E2DF]">Staff Email</span>
-                        <input
-                          type="email"
-                          required
-                          value={adminEmail}
-                          onChange={(e) => setAdminEmail(e.target.value)}
-                          placeholder="Enter your staff email"
-                          className="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-[#131412] border border-[#C4C6CE] dark:border-[#44474D] text-sm text-[#1B1C1A] dark:text-[#E4E2DF] placeholder:text-[#75777E] dark:placeholder:text-[#8E9098] focus:border-[#805600] dark:focus:border-[#F7BC62] focus:ring-2 focus:ring-[#805600]/20 outline-none transition-colors"
-                        />
-                      </label>
-
-                      <div className="flex flex-col gap-1">
-                        <div className="flex items-center justify-between">
-                          <label htmlFor="landing-admin-pw" className="text-xs font-semibold text-[#1B1C1A] dark:text-[#E4E2DF]">
-                            Password
+                        <form onSubmit={(e) => handlePortalLogin(e, 'admin')} className="flex flex-col gap-4">
+                          <label className="flex flex-col gap-1">
+                            <span className="text-xs font-semibold text-[#1B1C1A] dark:text-[#E4E2DF]">Staff Email</span>
+                            <input
+                              type="email"
+                              required
+                              value={adminEmail}
+                              onChange={(e) => setAdminEmail(e.target.value)}
+                              placeholder="Enter your staff email"
+                              className="w-full px-3.5 py-2.5 rounded-lg bg-white/80 dark:bg-[#131412]/75 backdrop-blur-sm border border-[#C4C6CE]/80 dark:border-white/15 text-sm text-[#1B1C1A] dark:text-[#E4E2DF] placeholder:text-[#75777E] dark:placeholder:text-[#8E9098] focus:border-[#805600] dark:focus:border-[#F7BC62] focus:ring-2 focus:ring-[#805600]/20 outline-none transition-colors"
+                            />
                           </label>
-                          <Link to="/forgot-password" className="text-xs font-semibold text-[#805600] dark:text-[#F7BC62] hover:underline">
-                            Forgot password?
-                          </Link>
-                        </div>
-                        <div className="relative flex items-center">
-                          <input
-                            id="landing-admin-pw"
-                            type={showAdminPw ? 'text' : 'password'}
-                            required
-                            autoComplete="current-password"
-                            value={adminPassword}
-                            onChange={(e) => setAdminPassword(e.target.value)}
-                            placeholder="Enter your password"
-                            className="w-full pl-3.5 pr-11 py-2.5 rounded-lg bg-white dark:bg-[#131412] border border-[#C4C6CE] dark:border-[#44474D] text-sm text-[#1B1C1A] dark:text-[#E4E2DF] placeholder:text-[#75777E] dark:placeholder:text-[#8E9098] focus:border-[#805600] dark:focus:border-[#F7BC62] focus:ring-2 focus:ring-[#805600]/20 outline-none transition-colors"
-                          />
+
+                          <div className="flex flex-col gap-1">
+                            <div className="flex items-center justify-between">
+                              <label htmlFor="landing-admin-pw" className="text-xs font-semibold text-[#1B1C1A] dark:text-[#E4E2DF]">
+                                Password
+                              </label>
+                              <Link to="/forgot-password" className="text-xs font-semibold text-[#805600] dark:text-[#F7BC62] hover:underline">
+                                Forgot password?
+                              </Link>
+                            </div>
+                            <div className="relative flex items-center">
+                              <input
+                                id="landing-admin-pw"
+                                type={showAdminPw ? 'text' : 'password'}
+                                required
+                                autoComplete="current-password"
+                                value={adminPassword}
+                                onChange={(e) => setAdminPassword(e.target.value)}
+                                placeholder="Enter your password"
+                                className="w-full pl-3.5 pr-11 py-2.5 rounded-lg bg-white/80 dark:bg-[#131412]/75 backdrop-blur-sm border border-[#C4C6CE]/80 dark:border-white/15 text-sm text-[#1B1C1A] dark:text-[#E4E2DF] placeholder:text-[#75777E] dark:placeholder:text-[#8E9098] focus:border-[#805600] dark:focus:border-[#F7BC62] focus:ring-2 focus:ring-[#805600]/20 outline-none transition-colors"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => setShowAdminPw((v) => !v)}
+                                aria-label="Toggle department password visibility"
+                                className="absolute right-2 inline-flex items-center justify-center w-8 h-8 rounded text-[#44474D] dark:text-[#C4C6CE] hover:bg-[#EFEEEB] dark:hover:bg-[#2A2A28] transition-colors"
+                              >
+                                {showAdminPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                              </button>
+                            </div>
+                          </div>
+
                           <button
-                            type="button"
-                            onClick={() => setShowAdminPw((v) => !v)}
-                            aria-label="Toggle department password visibility"
-                            className="absolute right-2 inline-flex items-center justify-center w-8 h-8 rounded text-[#44474D] dark:text-[#C4C6CE] hover:bg-[#EFEEEB] dark:hover:bg-[#2A2A28] transition-colors"
+                            type="submit"
+                            disabled={adminLoading}
+                            className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#0B1F3A] text-white hover:bg-[#1F314D] dark:bg-[#F7BC62] dark:text-[#442C00] dark:hover:bg-[#f9ca80] shadow-sm hover:shadow-md active:scale-[0.99] transition-all text-sm font-semibold disabled:opacity-60"
                           >
-                            {showAdminPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                            <LogIn className="w-4 h-4" aria-hidden="true" />
+                            <span>{adminLoading ? 'Signing in...' : 'Sign in to Department Portal'}</span>
                           </button>
-                        </div>
+
+                          <p className="text-center text-xs text-[#44474D] dark:text-[#C4C6CE]">
+                            New department staff?{' '}
+                            <Link to="/signup/admin" className="text-[#805600] dark:text-[#F7BC62] font-semibold hover:underline">
+                              Register with Staff Code
+                            </Link>
+                          </p>
+                        </form>
                       </div>
-
-                      <button
-                        type="submit"
-                        disabled={adminLoading}
-                        className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#0B1F3A] text-white hover:bg-[#1F314D] dark:bg-[#F7BC62] dark:text-[#442C00] dark:hover:bg-[#f9ca80] shadow-sm hover:shadow-md active:scale-[0.99] transition-all text-sm font-semibold disabled:opacity-60"
-                      >
-                        <LogIn className="w-4 h-4" aria-hidden="true" />
-                        <span>{adminLoading ? 'Signing in...' : 'Sign in to Department Portal'}</span>
-                      </button>
-
-                      <p className="text-center text-xs text-[#44474D] dark:text-[#C4C6CE]">
-                        New department staff?{' '}
-                        <Link to="/signup/admin" className="text-[#805600] dark:text-[#F7BC62] font-semibold hover:underline">
-                          Register with Staff Code
-                        </Link>
-                      </p>
-                    </form>
-                  </div>
-                )}
-              </section>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </motion.section>
             </div>
           </div>
         </section>
 
-        <section className="border-t border-[#C4C6CE] dark:border-[#44474D] bg-[#F5F3F0] dark:bg-[#131412] px-4 py-14">
+        <section className="border-t border-[#C4C6CE]/50 dark:border-white/10 bg-[#F5F3F0]/55 backdrop-blur-sm dark:bg-[#131412]/55 px-4 py-14">
           <div className="mx-auto max-w-6xl">
-            <h2 className="font-headline text-2xl sm:text-3xl font-semibold text-center text-[#1B1C1A] dark:text-[#E4E2DF]">Why use our system?</h2>
-            <p className="mx-auto mt-2 max-w-2xl text-center text-[#44474D] dark:text-[#C4C6CE]">
+            <motion.h2
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.35, ease: easeSmooth }}
+              className="font-headline text-2xl sm:text-3xl font-semibold text-center text-[#1B1C1A] dark:text-[#E4E2DF]"
+            >
+              Why use our system?
+            </motion.h2>
+            <motion.p
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.35, delay: 0.05, ease: easeSmooth }}
+              className="mx-auto mt-2 max-w-2xl text-center text-[#44474D] dark:text-[#C4C6CE]"
+            >
               A single intelligent platform for students and department staff to manage campus issues.
-            </p>
+            </motion.p>
             <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
               {features.map((f, i) => (
                 <motion.div
                   key={f.title}
-                  initial={{ opacity: 0, y: 16 }}
+                  initial={{ opacity: 0, y: 18 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  transition={{ delay: i * 0.06 }}
-                  className="rounded-xl border border-[#C4C6CE] dark:border-[#44474D] bg-white dark:bg-[#1F201E] p-5 shadow-sm hover:shadow-md hover:border-[#0B1F3A] dark:hover:border-[#B5C7EA] transition-all"
+                  transition={{ delay: i * 0.07, duration: 0.35, ease: easeSmooth }}
+                  whileHover={{ y: -5, transition: { duration: 0.2 } }}
+                  className="glass-box-hover p-5"
                 >
-                  <div className="w-11 h-11 rounded-lg bg-[#0B1F3A] text-white dark:bg-[#B5C7EA] dark:text-[#0B1F3A] flex items-center justify-center">
+                  <div className="w-11 h-11 rounded-xl bg-[#0B1F3A] text-white dark:bg-[#B5C7EA] dark:text-[#0B1F3A] flex items-center justify-center shadow-sm">
                     <f.icon className="h-5 w-5" />
                   </div>
                   <h3 className="mt-4 font-semibold text-[#1B1C1A] dark:text-[#E4E2DF]">{f.title}</h3>
@@ -414,7 +460,7 @@ export default function Landing() {
       </main>
 
       {/* Institutional Footer */}
-      <footer className="bg-white dark:bg-[#1B1C1A] border-t border-[#C4C6CE] dark:border-[#44474D] py-4">
+      <footer className="bg-white/70 backdrop-blur-md dark:bg-[#1B1C1A]/70 border-t border-[#C4C6CE]/50 dark:border-white/10 py-4">
         <div className="max-w-7xl mx-auto px-4 lg:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <span className="text-xs text-[#44474D] dark:text-[#C4C6CE]">
             K.R. Mangalam University · Sohna Road, Gurugram

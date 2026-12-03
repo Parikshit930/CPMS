@@ -4,6 +4,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { motion } from 'framer-motion';
+import { AmbientBackdrop } from '../components/ui/motion';
+import { easeSmooth } from '../lib/motion';
 import { authApi } from '../lib/api';
 import { useToast } from '../components/Toast';
 import { Button } from '../components/ui/button';
@@ -37,9 +39,16 @@ export default function ForgotPassword() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-100 dark:bg-slate-900 px-4">
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-md">
-        <Card>
+    <div className="relative min-h-screen flex items-center justify-center bg-gradient-to-b from-[#F5F3F0]/80 via-[#FBF9F6]/70 to-[#F5F3F0]/80 dark:from-[#131412]/90 dark:via-[#1B1C1A]/85 dark:to-[#131412]/90 px-4">
+      <AmbientBackdrop />
+      <motion.div
+        initial={{ opacity: 0, y: 20, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.4, ease: easeSmooth }}
+        className="w-full max-w-md"
+      >
+        <Card className="overflow-hidden">
+          <div className="h-1.5 bg-gradient-to-r from-[#0B1F3A] to-[#805600] dark:from-[#B5C7EA] dark:to-[#F7BC62]" />
           <CardHeader>
             <CardTitle className="font-heading text-2xl">Forgot Password</CardTitle>
             <p className="text-sm text-slate-600 dark:text-slate-400">

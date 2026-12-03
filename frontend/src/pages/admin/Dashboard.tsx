@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { FileText, TrendingUp, AlertCircle, CheckCircle, Brain, AlertTriangle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
+import { StaggerGrid, StaggerItem } from '../../components/ui/motion';
 import { dashboardApi } from '../../lib/api';
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from 'recharts';
 
@@ -57,43 +58,53 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <Card className="hover:shadow-lg transition-shadow border-l-4 border-l-[#0B1F3A] dark:border-l-[#B5C7EA]">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-[#44474D] dark:text-[#C4C6CE]">Total</CardTitle>
-            <FileText className="h-4 w-4 text-[#0B1F3A] dark:text-[#B5C7EA]" />
-          </CardHeader>
-          <CardContent><p className="text-2xl font-bold text-[#1B1C1A] dark:text-[#E4E2DF]">{stats?.total ?? 0}</p></CardContent>
-        </Card>
-        <Card className="hover:shadow-lg transition-shadow border-l-4 border-l-[#805600] dark:border-l-[#F7BC62]">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-[#44474D] dark:text-[#C4C6CE]">Pending</CardTitle>
-            <AlertCircle className="h-4 w-4 text-[#805600] dark:text-[#F7BC62]" />
-          </CardHeader>
-          <CardContent><p className="text-2xl font-bold text-[#805600] dark:text-[#F7BC62]">{byStatus.pending ?? 0}</p></CardContent>
-        </Card>
-        <Card className="hover:shadow-lg transition-shadow border-l-4 border-l-blue-600 dark:border-l-blue-400">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-[#44474D] dark:text-[#C4C6CE]">In Progress</CardTitle>
-            <TrendingUp className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-          </CardHeader>
-          <CardContent><p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{byStatus.in_progress ?? 0}</p></CardContent>
-        </Card>
-        <Card className="hover:shadow-lg transition-shadow border-l-4 border-l-[#146C43] dark:border-l-emerald-400">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-[#44474D] dark:text-[#C4C6CE]">Resolved</CardTitle>
-            <CheckCircle className="h-4 w-4 text-[#146C43] dark:text-emerald-400" />
-          </CardHeader>
-          <CardContent><p className="text-2xl font-bold text-[#146C43] dark:text-emerald-400">{byStatus.resolved ?? 0}</p></CardContent>
-        </Card>
-        <Card className="hover:shadow-lg transition-shadow border-l-4 border-l-[#BA1A1A] dark:border-l-[#FFB4AB]">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-[#44474D] dark:text-[#C4C6CE]">ML High Risk</CardTitle>
-            <AlertTriangle className="h-4 w-4 text-[#BA1A1A] dark:text-[#FFB4AB]" />
-          </CardHeader>
-          <CardContent><p className="text-2xl font-bold text-[#BA1A1A] dark:text-[#FFB4AB]">{stats?.ml_high_risk_open ?? 0}</p></CardContent>
-        </Card>
-      </motion.div>
+      <StaggerGrid className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <StaggerItem hoverLift>
+          <Card className="border-l-4 border-l-[#0B1F3A] dark:border-l-[#B5C7EA]">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium text-[#44474D] dark:text-[#C4C6CE]">Total</CardTitle>
+              <FileText className="h-4 w-4 text-[#0B1F3A] dark:text-[#B5C7EA]" />
+            </CardHeader>
+            <CardContent><p className="text-2xl font-bold text-[#1B1C1A] dark:text-[#E4E2DF]">{stats?.total ?? 0}</p></CardContent>
+          </Card>
+        </StaggerItem>
+        <StaggerItem hoverLift>
+          <Card className="border-l-4 border-l-[#805600] dark:border-l-[#F7BC62]">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium text-[#44474D] dark:text-[#C4C6CE]">Pending</CardTitle>
+              <AlertCircle className="h-4 w-4 text-[#805600] dark:text-[#F7BC62]" />
+            </CardHeader>
+            <CardContent><p className="text-2xl font-bold text-[#805600] dark:text-[#F7BC62]">{byStatus.pending ?? 0}</p></CardContent>
+          </Card>
+        </StaggerItem>
+        <StaggerItem hoverLift>
+          <Card className="border-l-4 border-l-blue-600 dark:border-l-blue-400">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium text-[#44474D] dark:text-[#C4C6CE]">In Progress</CardTitle>
+              <TrendingUp className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+            </CardHeader>
+            <CardContent><p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{byStatus.in_progress ?? 0}</p></CardContent>
+          </Card>
+        </StaggerItem>
+        <StaggerItem hoverLift>
+          <Card className="border-l-4 border-l-[#146C43] dark:border-l-emerald-400">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium text-[#44474D] dark:text-[#C4C6CE]">Resolved</CardTitle>
+              <CheckCircle className="h-4 w-4 text-[#146C43] dark:text-emerald-400" />
+            </CardHeader>
+            <CardContent><p className="text-2xl font-bold text-[#146C43] dark:text-emerald-400">{byStatus.resolved ?? 0}</p></CardContent>
+          </Card>
+        </StaggerItem>
+        <StaggerItem hoverLift>
+          <Card className="border-l-4 border-l-[#BA1A1A] dark:border-l-[#FFB4AB]">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium text-[#44474D] dark:text-[#C4C6CE]">ML High Risk</CardTitle>
+              <AlertTriangle className="h-4 w-4 text-[#BA1A1A] dark:text-[#FFB4AB]" />
+            </CardHeader>
+            <CardContent><p className="text-2xl font-bold text-[#BA1A1A] dark:text-[#FFB4AB]">{stats?.ml_high_risk_open ?? 0}</p></CardContent>
+          </Card>
+        </StaggerItem>
+      </StaggerGrid>
 
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }}>
         <Card className="overflow-hidden">

@@ -280,7 +280,7 @@ export default function AdminComplaintDetail() {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 p-3">
+            <div className="glass-subtle p-3">
               <p className="text-xs text-slate-500">ML Predicted Category</p>
               <p className="font-semibold text-sm mt-1">
                 {complaint.ml_predicted_category_name || '—'}
@@ -290,7 +290,7 @@ export default function AdminComplaintDetail() {
                 {catMismatch ? ' · Differs from student selection' : ''}
               </p>
             </div>
-            <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 p-3">
+            <div className="glass-subtle p-3">
               <p className="text-xs text-slate-500">ML Recommended Priority</p>
               <p className="font-semibold text-sm uppercase mt-1 text-amber-600">
                 {complaint.ml_predicted_priority || '—'}
@@ -299,14 +299,14 @@ export default function AdminComplaintDetail() {
                 {complaint.ml_priority_confidence != null ? `${Math.round(complaint.ml_priority_confidence * 100)}% confidence` : ''}
               </p>
             </div>
-            <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 p-3">
+            <div className="glass-subtle p-3">
               <p className="text-xs text-slate-500 flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> Est. Resolution</p>
               <p className="font-semibold text-sm mt-1">
                 {complaint.ml_estimated_hours != null ? `~${complaint.ml_estimated_hours} hours` : '—'}
               </p>
               <p className="text-xs text-slate-500 mt-0.5">Dept SLA: {complaint.sla_days ?? 5} days</p>
             </div>
-            <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 p-3">
+            <div className="glass-subtle p-3">
               <p className="text-xs text-slate-500 flex items-center gap-1"><AlertTriangle className="h-3.5 w-3.5" /> Escalation Risk</p>
               <p className={`font-semibold text-sm mt-1 ${riskPct !== null && riskPct >= 60 ? 'text-rose-600' : 'text-emerald-600'}`}>
                 {riskPct !== null ? `${riskPct}%` : '—'}

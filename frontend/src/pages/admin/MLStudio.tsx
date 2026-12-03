@@ -385,17 +385,17 @@ export default function MLStudio() {
               </div>
 
               <div className="grid grid-cols-3 gap-2 text-xs">
-                <div className="rounded-lg bg-white dark:bg-slate-800 p-2.5 border border-slate-200 dark:border-slate-700">
+                <div className="glass-subtle p-2.5">
                   <p className="text-slate-500">Priority</p>
                   <p className="font-semibold uppercase text-amber-600 mt-0.5">
                     {predResult.predicted_priority} ({Math.round(predResult.priority_confidence * 100)}%)
                   </p>
                 </div>
-                <div className="rounded-lg bg-white dark:bg-slate-800 p-2.5 border border-slate-200 dark:border-slate-700">
+                <div className="glass-subtle p-2.5">
                   <p className="text-slate-500">ETA</p>
                   <p className="font-semibold mt-0.5">~{predResult.estimated_resolution_hours}h</p>
                 </div>
-                <div className="rounded-lg bg-white dark:bg-slate-800 p-2.5 border border-slate-200 dark:border-slate-700">
+                <div className="glass-subtle p-2.5">
                   <p className="text-slate-500">Escalation Risk</p>
                   <p className={`font-semibold mt-0.5 ${predResult.escalation_risk >= 0.6 ? 'text-rose-600' : 'text-emerald-600'}`}>
                     {Math.round(predResult.escalation_risk * 100)}% ({predResult.sentiment_label})

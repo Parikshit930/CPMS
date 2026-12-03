@@ -427,7 +427,7 @@ export default function RaiseComplaint() {
             )}
             {mlPred && (
               <div className="space-y-3">
-                <div className="rounded-lg bg-white dark:bg-slate-900/60 p-3 border border-slate-200/80 dark:border-slate-700 space-y-1.5">
+                <div className="glass-subtle p-3 space-y-1.5">
                   <div className="flex items-center justify-between text-xs text-slate-500">
                     <span>Predicted Routing</span>
                     <span className="font-semibold text-emerald-600">{Math.round(mlPred.category_confidence * 100)}% conf</span>

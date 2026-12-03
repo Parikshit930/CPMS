@@ -4,6 +4,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { motion } from 'framer-motion';
+import { AmbientBackdrop } from '../components/ui/motion';
+import { easeSmooth } from '../lib/motion';
 import { authApi, departmentsApi } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../components/Toast';
@@ -89,10 +91,16 @@ export default function Signup() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-50 via-white to-teal-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 px-4 py-8">
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-md">
-        <Card className="border-0 shadow-xl overflow-hidden">
-          <div className="h-2 bg-gradient-to-r from-emerald-500 to-teal-500" />
+    <div className="relative min-h-screen flex items-center justify-center bg-gradient-to-b from-[#F5F3F0]/80 via-[#FBF9F6]/70 to-[#F5F3F0]/80 dark:from-[#131412]/90 dark:via-[#1B1C1A]/85 dark:to-[#131412]/90 px-4 py-8">
+      <AmbientBackdrop />
+      <motion.div
+        initial={{ opacity: 0, y: 20, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.4, ease: easeSmooth }}
+        className="w-full max-w-md"
+      >
+        <Card className="overflow-hidden">
+          <div className="h-1.5 bg-gradient-to-r from-[#0B1F3A] to-[#1F314D] dark:from-[#B5C7EA] dark:to-[#4D5F7D]" />
           <CardHeader>
             <CardTitle className="font-heading text-2xl">Student Sign Up</CardTitle>
             <p className="text-sm text-slate-600 dark:text-slate-400">

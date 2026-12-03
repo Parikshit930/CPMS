@@ -19,9 +19,21 @@
     --foreground: #E4E2DF;
   }
   body {
-    @apply font-body bg-[#FBF9F6] text-[#1B1C1A] dark:bg-[#131412] dark:text-[#E4E2DF] antialiased transition-colors duration-150;
+    @apply font-body bg-[#FBF9F6] text-[#1B1C1A] dark:bg-[#131412] dark:text-[#E4E2DF] antialiased transition-colors duration-200;
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-heading font-semibold;
+  }
+}
+
+@layer components {
+  .glass-box {
+    @apply rounded-2xl border border-white/60 bg-white/70 backdrop-blur-md shadow-[0_8px_32px_rgba(11,31,58,0.07)] transition-all duration-300 dark:border-white/10 dark:bg-[#1F201E]/70 dark:shadow-[0_8px_32px_rgba(0,0,0,0.35)];
+  }
+  .glass-box-hover {
+    @apply glass-box hover:bg-white/85 hover:border-[#805600]/35 hover:shadow-[0_14px_38px_rgba(11,31,58,0.12)] hover:-translate-y-0.5 dark:hover:bg-[#262724]/85 dark:hover:border-[#F7BC62]/35 dark:hover:shadow-[0_14px_38px_rgba(0,0,0,0.48)];
+  }
+  .glass-subtle {
+    @apply rounded-xl border border-[#C4C6CE]/50 bg-white/55 backdrop-blur-sm transition-colors duration-200 dark:border-white/10 dark:bg-[#1B1C1A]/60;
   }
 }

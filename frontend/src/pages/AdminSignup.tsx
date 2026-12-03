@@ -5,6 +5,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { motion } from 'framer-motion';
 import { Building2 } from 'lucide-react';
+import { AmbientBackdrop } from '../components/ui/motion';
+import { easeSmooth } from '../lib/motion';
 import { authApi, departmentsApi } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../components/Toast';
@@ -116,10 +118,16 @@ export default function AdminSignup() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-amber-50 via-white to-orange-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 px-4 py-8">
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-md">
-        <Card className="border-0 shadow-xl overflow-hidden">
-          <div className="h-2 bg-gradient-to-r from-amber-500 to-orange-500" />
+    <div className="relative min-h-screen flex items-center justify-center bg-gradient-to-b from-[#F5F3F0]/80 via-[#FBF9F6]/70 to-[#F5F3F0]/80 dark:from-[#131412]/90 dark:via-[#1B1C1A]/85 dark:to-[#131412]/90 px-4 py-8">
+      <AmbientBackdrop />
+      <motion.div
+        initial={{ opacity: 0, y: 20, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.4, ease: easeSmooth }}
+        className="w-full max-w-md"
+      >
+        <Card className="overflow-hidden">
+          <div className="h-1.5 bg-gradient-to-r from-[#805600] to-[#0B1F3A] dark:from-[#F7BC62] dark:to-[#B5C7EA]" />
           <CardHeader>
             <div className="mx-auto w-14 h-14 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center mb-3">
               <Building2 className="h-8 w-8 text-amber-600 dark:text-amber-400" />

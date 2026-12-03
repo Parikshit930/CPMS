@@ -50,12 +50,18 @@ export default function Notifications() {
               </p>
             ) : (
               <div className="space-y-3">
-                {items.map((n) => (
-                  <Link
+                {items.map((n, i) => (
+                  <motion.div
                     key={n.id}
-                    to={`/student/complaints/${n.complaint_pk}`}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 dark:border-slate-700 p-4 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: i * 0.04 }}
+                    whileHover={{ y: -2 }}
                   >
+                    <Link
+                      to={`/student/complaints/${n.complaint_pk}`}
+                      className="glass-subtle flex flex-wrap items-center justify-between gap-3 p-4 hover:bg-white/85 dark:hover:bg-[#262724]/85 transition-all"
+                    >
                     <div className="min-w-0 flex-1">
                       <p className="font-medium text-sm text-slate-900 dark:text-white">
                         {n.complaint_id} — {n.action}
@@ -67,7 +73,8 @@ export default function Notifications() {
                       </p>
                     </div>
                     <ArrowRight className="h-4 w-4 text-slate-400 shrink-0" />
-                  </Link>
+                    </Link>
+                  </motion.div>
                 ))}
               </div>
             )}

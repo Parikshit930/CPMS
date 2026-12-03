@@ -5,6 +5,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { motion } from 'framer-motion';
 import { GraduationCap, Moon, Sun } from 'lucide-react';
+import { AmbientBackdrop } from '../components/ui/motion';
+import { easeSmooth } from '../lib/motion';
 import api from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../hooks/useTheme';
@@ -71,22 +73,23 @@ export default function StudentLogin() {
   }
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center bg-gradient-to-b from-[#F5F3F0] via-[#FBF9F6] to-[#F5F3F0] dark:from-[#131412] dark:via-[#1B1C1A] dark:to-[#131412] px-4">
+    <div className="relative min-h-screen flex items-center justify-center bg-gradient-to-b from-[#F5F3F0]/80 via-[#FBF9F6]/70 to-[#F5F3F0]/80 dark:from-[#131412]/90 dark:via-[#1B1C1A]/85 dark:to-[#131412]/90 px-4">
+      <AmbientBackdrop />
       <button
         type="button"
         onClick={toggleDark}
         aria-label="Toggle color theme"
-        className="absolute top-4 right-4 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#C4C6CE] bg-white text-[#1B1C1A] shadow-sm hover:bg-[#EFEEEB] dark:border-[#44474D] dark:bg-[#1F201E] dark:text-[#E4E2DF] dark:hover:bg-[#2A2A28] transition-colors"
+        className="absolute top-4 right-4 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/60 bg-white/75 backdrop-blur-md text-[#1B1C1A] shadow-sm hover:bg-white dark:border-white/10 dark:bg-[#1F201E]/75 dark:text-[#E4E2DF] dark:hover:bg-[#2A2A28] transition-all"
       >
         {dark ? <Sun className="h-4 w-4 text-[#F7BC62]" /> : <Moon className="h-4 w-4" />}
       </button>
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
+        initial={{ opacity: 0, y: 20, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.4, ease: easeSmooth }}
         className="w-full max-w-md"
       >
-        <Card className="border border-[#C4C6CE] dark:border-[#44474D] shadow-xl bg-white dark:bg-[#1F201E] overflow-hidden">
+        <Card className="overflow-hidden">
           <div className="h-1.5 bg-gradient-to-r from-[#0B1F3A] to-[#1F314D] dark:from-[#B5C7EA] dark:to-[#4D5F7D]" />
           <CardHeader className="text-center pb-2">
             <div className="mx-auto w-14 h-14 rounded-lg bg-[#0B1F3A] text-white dark:bg-[#B5C7EA] dark:text-[#0B1F3A] flex items-center justify-center mb-3 shadow-sm">

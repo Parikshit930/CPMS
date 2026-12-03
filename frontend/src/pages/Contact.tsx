@@ -1,11 +1,14 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Button } from '../components/ui/button';
+import { AmbientBackdrop } from '../components/ui/motion';
+import { easeSmooth } from '../lib/motion';
 
 export default function Contact() {
   return (
-    <div className="min-h-screen bg-[#FBF9F6] text-[#1B1C1A] dark:bg-[#131412] dark:text-[#E4E2DF]">
-      <header className="border-b-2 border-[#805600] bg-[#0B1F3A] text-white dark:bg-[#0E0E0D]">
+    <div className="relative min-h-screen bg-[#FBF9F6]/85 text-[#1B1C1A] dark:bg-[#131412]/90 dark:text-[#E4E2DF]">
+      <AmbientBackdrop />
+      <header className="sticky top-0 z-40 border-b-2 border-[#805600] bg-[#0B1F3A]/90 backdrop-blur-xl text-white dark:bg-[#0E0E0D]/85">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
           <Link to="/" className="font-headline text-xl font-semibold text-white">
             KRMU Problem Management System
@@ -17,20 +20,25 @@ export default function Contact() {
       </header>
       <main className="mx-auto max-w-3xl px-4 py-16">
         <motion.div
-          initial={{ opacity: 0, y: 10 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, ease: easeSmooth }}
         >
           <h1 className="font-headline text-3xl font-bold">Contact</h1>
           <p className="mt-4 text-[#44474D] dark:text-[#C4C6CE]">
             For support or queries regarding the Problem Management System, please reach out to your
             assigned Department Office or the Campus IT Helpdesk.
           </p>
-          <div className="mt-8 rounded-xl border border-[#C4C6CE] bg-white p-6 dark:border-[#44474D] dark:bg-[#1F201E]">
+          <motion.div
+            whileHover={{ y: -3 }}
+            transition={{ duration: 0.2 }}
+            className="glass-box-hover mt-8 p-6"
+          >
             <p className="font-semibold text-[#1B1C1A] dark:text-[#E4E2DF]">K.R. Mangalam University · Sohna Road, Gurugram</p>
             <p className="mt-1 text-sm text-[#44474D] dark:text-[#C4C6CE]">
               Submit a grievance directly through the Student Portal for department-specific tracking.
             </p>
-          </div>
+          </motion.div>
         </motion.div>
       </main>
     </div>

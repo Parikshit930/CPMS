@@ -1,5 +1,7 @@
 import { Link, useLocation, useNavigate, Outlet } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
+import { AmbientBackdrop } from './ui/motion';
+import { easeSmooth } from '../lib/motion';
 import {
   LayoutDashboard,
   FileText,
@@ -66,8 +68,9 @@ export default function Layout() {
   const nav = isStudent ? studentNav : isDeptAdmin ? adminNavDept : adminNavFull;
 
   return (
-    <div className="min-h-screen bg-[#FBF9F6] text-[#1B1C1A] dark:bg-[#131412] dark:text-[#E4E2DF]">
-      <header className="sticky top-0 z-40 border-b-2 border-[#805600] bg-[#0B1F3A] text-white shadow-sm dark:bg-[#0E0E0D]">
+    <div className="relative min-h-screen bg-[#FBF9F6]/85 text-[#1B1C1A] dark:bg-[#131412]/90 dark:text-[#E4E2DF]">
+      <AmbientBackdrop variant="portal" />
+      <header className="sticky top-0 z-40 border-b-2 border-[#805600] bg-[#0B1F3A]/90 backdrop-blur-xl text-white shadow-sm dark:bg-[#0E0E0D]/85">
         <div className="flex h-16 items-center justify-between gap-2 px-3 sm:px-5">
           <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
             <Button
@@ -151,19 +154,19 @@ export default function Layout() {
       <div className="flex">
         <aside
           className={cn(
-            'fixed inset-y-0 left-0 z-30 w-64 lg:w-60 border-r border-[#C4C6CE]/70 bg-white pt-16 transition-transform dark:border-[#44474D] dark:bg-[#1B1C1A] lg:translate-x-0 overflow-y-auto',
+            'fixed inset-y-0 left-0 z-30 w-64 lg:w-60 border-r border-white/60 bg-white/75 backdrop-blur-xl pt-16 transition-transform duration-300 dark:border-white/10 dark:bg-[#1B1C1A]/75 lg:translate-x-0 overflow-y-auto',
             sidebarOpen ? 'translate-x-0' : '-translate-x-full'
           )}
         >
-          <div className="p-4 border-b border-[#C4C6CE]/50 dark:border-[#44474D]">
-            <div className="rounded-xl bg-[#F5F3F0] dark:bg-[#1F201E] p-3 border border-[#C4C6CE]/60 dark:border-[#44474D]">
+          <div className="p-4 border-b border-[#C4C6CE]/40 dark:border-white/10">
+            <div className="rounded-xl bg-[#F5F3F0]/80 backdrop-blur-md dark:bg-[#1F201E]/75 p-3 border border-white/60 dark:border-white/10 shadow-sm">
               <p className="text-xs font-semibold text-[#1B1C1A] dark:text-[#E4E2DF] truncate">
                 {user?.full_name}
               </p>
               <p className="text-[11px] text-[#44474D] dark:text-[#C4C6CE] truncate mt-0.5">
                 {user?.email}
               </p>
-              <span className="mt-2 inline-flex items-center rounded-full bg-[#FFEEDB] text-[#442C00] dark:bg-[#875A00]/40 dark:text-[#FFDBA9] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide">
+              <span className="mt-2 inline-flex items-center rounded-full bg-[#FFEEDB]/90 text-[#442C00] dark:bg-[#875A00]/40 dark:text-[#FFDBA9] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide">
                 {isStudent ? 'Student' : isDeptAdmin ? (user?.department_name || 'Department Admin') : 'Super Admin'}
               </span>
             </div>
@@ -182,16 +185,28 @@ export default function Layout() {
                   to={item.to}
                   onClick={() => setSidebarOpen(false)}
                   className={cn(
-                    'flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition-all',
+                    'relative flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors duration-200',
                     active
                       ? isStudent
-                        ? 'bg-[#0B1F3A] text-white shadow-sm dark:bg-[#B5C7EA] dark:text-[#0B1F3A]'
-                        : 'bg-[#805600] text-white shadow-sm dark:bg-[#F7BC62] dark:text-[#442C00]'
-                      : 'text-[#44474D] hover:bg-[#EFEEEB] hover:text-[#1B1C1A] dark:text-[#C4C6CE] dark:hover:bg-[#2A2A28] dark:hover:text-white'
+                        ? 'text-white dark:text-[#0B1F3A]'
+                        : 'text-white dark:text-[#442C00]'
+                      : 'text-[#44474D] hover:bg-white/60 hover:text-[#1B1C1A] dark:text-[#C4C6CE] dark:hover:bg-white/10 dark:hover:text-white'
                   )}
                 >
-                  <Icon className="h-4 w-4 shrink-0" />
-                  <span className="truncate">{item.label}</span>
+                  {active && (
+                    <motion.span
+                      layoutId="portal-sidebar-active"
+                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                      className={cn(
+                        'absolute inset-0 rounded-xl shadow-sm',
+                        isStudent
+                          ? 'bg-[#0B1F3A] dark:bg-[#B5C7EA]'
+                          : 'bg-[#805600] dark:bg-[#F7BC62]'
+                      )}
+                    />
+                  )}
+                  <Icon className="relative z-10 h-4 w-4 shrink-0" />
+                  <span className="relative z-10 truncate">{item.label}</span>
                 </Link>
               );
             })}
@@ -200,21 +215,24 @@ export default function Layout() {
 
         {sidebarOpen && (
           <div
-            className="fixed inset-0 z-20 bg-black/50 lg:hidden"
+            className="fixed inset-0 z-20 bg-black/40 backdrop-blur-xs lg:hidden"
             onClick={() => setSidebarOpen(false)}
           />
         )}
 
         <main className="min-w-0 flex-1 overflow-x-hidden p-4 sm:p-6 lg:p-8 lg:ml-60">
           <div className="mx-auto max-w-6xl">
-            <motion.div
-              key={location.pathname}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.2 }}
-            >
-              <Outlet />
-            </motion.div>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={location.pathname}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.25, ease: easeSmooth }}
+              >
+                <Outlet />
+              </motion.div>
+            </AnimatePresence>
           </div>
         </main>
       </div>

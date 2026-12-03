@@ -137,9 +137,15 @@ export default function MyComplaints() {
           ) : (
             <div className="space-y-3">
               {complaints.map((c, i) => (
-                <motion.div key={c.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}>
+                <motion.div
+                  key={c.id}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: i * 0.03 }}
+                  whileHover={{ y: -2 }}
+                >
                   <Link to={`/student/complaints/${c.id}`}>
-                    <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-slate-200 p-4 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800/50 transition-colors">
+                    <div className="glass-subtle flex flex-wrap items-center justify-between gap-4 p-4 hover:bg-white/85 hover:border-[#0B1F3A]/40 dark:hover:bg-[#262724]/85 dark:hover:border-[#B5C7EA]/40 transition-all">
                       <div className="flex items-start gap-3 min-w-0 flex-1">
                         <FileText className="h-5 w-5 text-primary shrink-0 mt-0.5" />
                         <div className="min-w-0">
