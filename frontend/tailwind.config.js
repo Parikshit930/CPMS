@@ -8,12 +8,28 @@ export default {
   theme: {
     extend: {
       colors: {
-        primary: { DEFAULT: '#059669', foreground: '#fff' },
-        accent: '#10B981',
-        success: '#059669',
-        warning: '#F59E0B',
-        destructive: '#E11D48',
-        background: '#F8FAFC',
+        primary: { DEFAULT: '#0B1F3A', foreground: '#FFFFFF' },
+        accent: '#805600',
+        success: '#146C43',
+        'success-container': '#D1F2E1',
+        'on-success-container': '#0A3622',
+        warning: '#8C5000',
+        destructive: '#BA1A1A',
+        background: '#FBF9F6',
+        krmu: {
+          navy: '#0B1F3A',
+          'navy-light': '#1F314D',
+          gold: '#805600',
+          'gold-soft': '#FFEEDB',
+          'gold-dark': '#442C00',
+          surface: '#FBF9F6',
+          'surface-low': '#F5F3F0',
+          'surface-mid': '#EFEEEB',
+          outline: '#75777E',
+          'outline-variant': '#C4C6CE',
+          ink: '#1B1C1A',
+          muted: '#44474D',
+        },
         emerald: {
           50: '#ECFDF5',
           100: '#D1FAE5',
@@ -50,8 +66,10 @@ export default {
         },
       },
       fontFamily: {
-        heading: ['Lexend', 'sans-serif'],
-        body: ['Inter', 'sans-serif'],
+        headline: ['Gelasio', 'Georgia', 'serif'],
+        heading: ['"Plus Jakarta Sans"', 'Lexend', 'sans-serif'],
+        body: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+        mono: ['"Fira Code"', 'monospace'],
       },
       boxShadow: {
         'soft': '0 2px 15px -3px rgba(0, 0, 0, 0.07), 0 10px 20px -2px rgba(0, 0, 0, 0.04)',

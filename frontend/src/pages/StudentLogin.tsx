@@ -62,34 +62,34 @@ export default function StudentLogin() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-50 via-white to-teal-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent" />
+      <div className="min-h-screen flex items-center justify-center bg-krmu-surface-low">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-krmu-navy border-t-transparent" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-50 via-white to-teal-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 px-4">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-krmu-surface-low via-krmu-surface to-krmu-surface-low px-4">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
         className="w-full max-w-md"
       >
-        <Card className="border-0 shadow-xl bg-white/90 dark:bg-slate-800/90 backdrop-blur overflow-hidden">
-          <div className="h-2 bg-gradient-to-r from-emerald-500 to-teal-500" />
+        <Card className="border border-krmu-outline-variant shadow-xl bg-white overflow-hidden">
+          <div className="h-1.5 bg-gradient-to-r from-krmu-navy to-krmu-navy-light" />
           <CardHeader className="text-center pb-2">
-            <div className="mx-auto w-14 h-14 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center mb-3">
-              <GraduationCap className="h-8 w-8 text-emerald-600 dark:text-emerald-400" />
+            <div className="mx-auto w-14 h-14 rounded-lg bg-krmu-navy text-white flex items-center justify-center mb-3 shadow-sm">
+              <GraduationCap className="h-8 w-8" />
             </div>
-            <CardTitle className="font-heading text-2xl text-slate-800 dark:text-white">Student Portal</CardTitle>
-            <p className="text-sm text-slate-600 dark:text-slate-400">Sign in to raise & track complaints</p>
+            <CardTitle className="font-headline text-2xl text-krmu-ink">Student Portal</CardTitle>
+            <p className="text-sm text-krmu-muted">Sign in to raise &amp; track complaints</p>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               <div>
                 <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" {...register('email')} className="mt-1" placeholder="your.email@gmail.com" />
+                <Input id="email" type="email" {...register('email')} className="mt-1" placeholder="student@krmu.edu" />
                 {errors.email && <p className="text-sm text-rose-600 mt-1">{errors.email.message}</p>}
               </div>
               <div>
@@ -98,20 +98,20 @@ export default function StudentLogin() {
                 {errors.password && <p className="text-sm text-rose-600 mt-1">{errors.password.message}</p>}
               </div>
               <div className="flex justify-end">
-                <Link to="/forgot-password" className="text-sm text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 hover:underline">Forgot password?</Link>
+                <Link to="/forgot-password" className="text-sm text-krmu-gold hover:underline font-medium">Forgot password?</Link>
               </div>
-              <Button type="submit" className="w-full bg-emerald-600 hover:bg-emerald-700 text-white" disabled={loading}>
-                {loading ? 'Signing in...' : 'Sign In'}
+              <Button type="submit" className="w-full bg-krmu-navy hover:bg-krmu-navy-light text-white" disabled={loading}>
+                {loading ? 'Signing in...' : 'Sign in to Student Portal'}
               </Button>
             </form>
             <div className="mt-4">
               <GoogleSignInButton portal="student" />
             </div>
-            <p className="mt-4 text-center text-sm text-slate-600 dark:text-slate-400">
-              New student? <Link to="/signup" className="text-emerald-600 font-semibold hover:underline dark:text-emerald-400">Sign up</Link>
+            <p className="mt-4 text-center text-sm text-krmu-muted">
+              New student? <Link to="/signup" className="text-krmu-navy font-semibold hover:underline">Sign up</Link>
             </p>
             <p className="mt-2 text-center">
-              <Link to="/" className="text-xs text-slate-500 hover:text-slate-700 dark:text-slate-400">← Back to Home</Link>
+              <Link to="/" className="text-xs text-krmu-muted hover:text-krmu-navy">← Back to Portal Selection</Link>
             </p>
           </CardContent>
         </Card>
