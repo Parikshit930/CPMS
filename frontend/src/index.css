@@ -4,20 +4,22 @@
 
 @layer base {
   :root {
-    --primary: #059669;
-    --accent: #10B981;
-    --success: #059669;
-    --warning: #F59E0B;
-    --destructive: #E11D48;
-    --background: #F8FAFC;
-    --foreground: #0f172a;
+    --primary: #0B1F3A;
+    --accent: #805600;
+    --success: #146C43;
+    --warning: #8C5000;
+    --destructive: #BA1A1A;
+    --background: #FBF9F6;
+    --foreground: #1B1C1A;
   }
   .dark {
-    --background: #0f172a;
-    --foreground: #f8fafc;
+    --primary: #B5C7EA;
+    --accent: #F7BC62;
+    --background: #131412;
+    --foreground: #E4E2DF;
   }
   body {
-    @apply font-body bg-background text-slate-800 dark:text-slate-100 antialiased;
+    @apply font-body bg-[#FBF9F6] text-[#1B1C1A] dark:bg-[#131412] dark:text-[#E4E2DF] antialiased transition-colors duration-150;
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-heading font-semibold;

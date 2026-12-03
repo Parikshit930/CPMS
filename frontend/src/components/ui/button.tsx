@@ -7,12 +7,16 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground shadow hover:opacity-90',
-        accent: 'bg-accent text-white shadow hover:opacity-90',
+        default:
+          'bg-[#0B1F3A] text-white shadow hover:bg-[#1F314D] dark:bg-[#B5C7EA] dark:text-[#0B1F3A] dark:hover:bg-[#cddbf2]',
+        accent:
+          'bg-[#805600] text-white shadow hover:bg-[#6b4700] dark:bg-[#F7BC62] dark:text-[#442C00] dark:hover:bg-[#f9ca80]',
         destructive: 'bg-destructive text-white shadow hover:opacity-90',
-        outline: 'border-2 border-primary bg-transparent text-primary hover:bg-primary/10',
-        ghost: 'hover:bg-slate-100 dark:hover:bg-slate-800',
-        link: 'text-accent underline-offset-4 hover:underline',
+        outline:
+          'border-2 border-[#0B1F3A] bg-transparent text-[#0B1F3A] hover:bg-[#0B1F3A]/10 dark:border-[#B5C7EA] dark:text-[#B5C7EA] dark:hover:bg-[#B5C7EA]/10',
+        ghost:
+          'text-[#1B1C1A] hover:bg-[#EFEEEB] dark:text-[#E4E2DF] dark:hover:bg-[#2A2A28]',
+        link: 'text-[#805600] dark:text-[#F7BC62] underline-offset-4 hover:underline',
       },
       size: {
         sm: 'h-9 px-3 text-sm',

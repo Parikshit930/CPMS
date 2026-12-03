@@ -4,9 +4,10 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { motion } from 'framer-motion';
-import { GraduationCap } from 'lucide-react';
+import { GraduationCap, Moon, Sun } from 'lucide-react';
 import api from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
+import { useTheme } from '../hooks/useTheme';
 import { useToast } from '../components/Toast';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -24,6 +25,7 @@ type PasswordFormData = z.infer<typeof passwordSchema>;
 export default function StudentLogin() {
   const navigate = useNavigate();
   const { user, setUser, loading: authLoading } = useAuth();
+  const { dark, toggleDark } = useTheme();
   const { addToast } = useToast();
   const [loading, setLoading] = useState(false);
 
@@ -62,28 +64,36 @@ export default function StudentLogin() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-krmu-surface-low">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-krmu-navy border-t-transparent" />
+      <div className="min-h-screen flex items-center justify-center bg-[#F5F3F0] dark:bg-[#131412]">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#0B1F3A] dark:border-[#B5C7EA] border-t-transparent" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-krmu-surface-low via-krmu-surface to-krmu-surface-low px-4">
+    <div className="relative min-h-screen flex items-center justify-center bg-gradient-to-b from-[#F5F3F0] via-[#FBF9F6] to-[#F5F3F0] dark:from-[#131412] dark:via-[#1B1C1A] dark:to-[#131412] px-4">
+      <button
+        type="button"
+        onClick={toggleDark}
+        aria-label="Toggle color theme"
+        className="absolute top-4 right-4 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#C4C6CE] bg-white text-[#1B1C1A] shadow-sm hover:bg-[#EFEEEB] dark:border-[#44474D] dark:bg-[#1F201E] dark:text-[#E4E2DF] dark:hover:bg-[#2A2A28] transition-colors"
+      >
+        {dark ? <Sun className="h-4 w-4 text-[#F7BC62]" /> : <Moon className="h-4 w-4" />}
+      </button>
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
         className="w-full max-w-md"
       >
-        <Card className="border border-krmu-outline-variant shadow-xl bg-white overflow-hidden">
-          <div className="h-1.5 bg-gradient-to-r from-krmu-navy to-krmu-navy-light" />
+        <Card className="border border-[#C4C6CE] dark:border-[#44474D] shadow-xl bg-white dark:bg-[#1F201E] overflow-hidden">
+          <div className="h-1.5 bg-gradient-to-r from-[#0B1F3A] to-[#1F314D] dark:from-[#B5C7EA] dark:to-[#4D5F7D]" />
           <CardHeader className="text-center pb-2">
-            <div className="mx-auto w-14 h-14 rounded-lg bg-krmu-navy text-white flex items-center justify-center mb-3 shadow-sm">
+            <div className="mx-auto w-14 h-14 rounded-lg bg-[#0B1F3A] text-white dark:bg-[#B5C7EA] dark:text-[#0B1F3A] flex items-center justify-center mb-3 shadow-sm">
               <GraduationCap className="h-8 w-8" />
             </div>
-            <CardTitle className="font-headline text-2xl text-krmu-ink">Student Portal</CardTitle>
-            <p className="text-sm text-krmu-muted">Sign in to raise &amp; track complaints</p>
+            <CardTitle className="font-headline text-2xl text-[#1B1C1A] dark:text-[#E4E2DF]">Student Portal</CardTitle>
+            <p className="text-sm text-[#44474D] dark:text-[#C4C6CE]">Sign in to raise &amp; track complaints</p>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -98,20 +108,20 @@ export default function StudentLogin() {
                 {errors.password && <p className="text-sm text-rose-600 mt-1">{errors.password.message}</p>}
               </div>
               <div className="flex justify-end">
-                <Link to="/forgot-password" className="text-sm text-krmu-gold hover:underline font-medium">Forgot password?</Link>
+                <Link to="/forgot-password" className="text-sm text-[#805600] dark:text-[#F7BC62] hover:underline font-medium">Forgot password?</Link>
               </div>
-              <Button type="submit" className="w-full bg-krmu-navy hover:bg-krmu-navy-light text-white" disabled={loading}>
+              <Button type="submit" className="w-full" disabled={loading}>
                 {loading ? 'Signing in...' : 'Sign in to Student Portal'}
               </Button>
             </form>
             <div className="mt-4">
               <GoogleSignInButton portal="student" />
             </div>
-            <p className="mt-4 text-center text-sm text-krmu-muted">
-              New student? <Link to="/signup" className="text-krmu-navy font-semibold hover:underline">Sign up</Link>
+            <p className="mt-4 text-center text-sm text-[#44474D] dark:text-[#C4C6CE]">
+              New student? <Link to="/signup" className="text-[#0B1F3A] dark:text-[#B5C7EA] font-semibold hover:underline">Sign up</Link>
             </p>
             <p className="mt-2 text-center">
-              <Link to="/" className="text-xs text-krmu-muted hover:text-krmu-navy">← Back to Portal Selection</Link>
+              <Link to="/" className="text-xs text-[#44474D] dark:text-[#C4C6CE] hover:text-[#0B1F3A] dark:hover:text-[#B5C7EA]">← Back to Portal Selection</Link>
             </p>
           </CardContent>
         </Card>

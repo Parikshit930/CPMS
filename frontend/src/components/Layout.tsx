@@ -18,9 +18,10 @@ import {
   ClipboardList,
   Brain,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Button } from './ui/button';
 import { useAuth } from '../contexts/AuthContext';
+import { useTheme } from '../hooks/useTheme';
 import { cn } from '../lib/utils';
 
 const studentNav = [
@@ -58,36 +59,21 @@ export default function Layout() {
   const location = useLocation();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [dark, setDark] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('theme');
-      if (saved === 'dark') return true;
-      if (saved === 'light') return false;
-      return document.documentElement.classList.contains('dark');
-    }
-    return false;
-  });
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', dark);
-    localStorage.setItem('theme', dark ? 'dark' : 'light');
-  }, [dark]);
-
-  const toggleDark = () => setDark((d) => !d);
+  const { dark, toggleDark } = useTheme();
 
   const isStudent = user?.role === 'student';
   const isDeptAdmin = user?.role === 'dept_admin';
   const nav = isStudent ? studentNav : isDeptAdmin ? adminNavDept : adminNavFull;
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
-      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur dark:border-slate-700 dark:bg-slate-800/90 shadow-sm">
-        <div className="flex h-14 items-center justify-between gap-2 px-3 sm:px-4">
-          <div className="flex min-w-0 items-center gap-2 sm:gap-4">
+    <div className="min-h-screen bg-[#FBF9F6] text-[#1B1C1A] dark:bg-[#131412] dark:text-[#E4E2DF]">
+      <header className="sticky top-0 z-40 border-b-2 border-[#805600] bg-[#0B1F3A] text-white shadow-sm dark:bg-[#0E0E0D]">
+        <div className="flex h-16 items-center justify-between gap-2 px-3 sm:px-5">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
             <Button
               variant="ghost"
               size="icon"
-              className="lg:hidden shrink-0"
+              className="lg:hidden shrink-0 text-white hover:bg-[#1F314D] hover:text-white"
               aria-label="Toggle navigation menu"
               onClick={() => setSidebarOpen((o) => !o)}
             >
@@ -95,53 +81,95 @@ export default function Layout() {
             </Button>
             <Link
               to={isStudent ? '/student' : '/admin'}
-              className="truncate font-heading text-base sm:text-lg font-bold bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent"
+              className="flex items-center gap-2.5 min-w-0"
             >
-              KRMU Problem Mgmt
+              <img
+                src="/krmu-emblem.svg"
+                alt="KRMU"
+                className="h-9 w-9 rounded bg-white p-0.5 border border-[#805600] shrink-0"
+              />
+              <div className="flex flex-col min-w-0">
+                <span className="truncate text-sm sm:text-base font-semibold text-white leading-tight">
+                  K.R. Mangalam University
+                </span>
+                <span className="truncate text-[11px] font-semibold text-[#B5C7EA]">
+                  {isStudent ? 'Student Portal' : isDeptAdmin ? 'Department Portal' : 'Super Admin Portal'}
+                </span>
+              </div>
             </Link>
             {!isStudent && user?.department_name && (
-              <span className="hidden md:inline-flex items-center rounded-full bg-amber-100 dark:bg-amber-900/40 px-3 py-1 text-xs font-medium text-amber-800 dark:text-amber-200">
+              <span className="hidden md:inline-flex items-center rounded-full bg-[#FFEEDB] text-[#442C00] dark:bg-[#875A00] dark:text-[#FFDBA9] px-3 py-1 text-xs font-semibold">
                 {user.department_name}
               </span>
             )}
           </div>
-          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-            <Button variant="ghost" size="icon" onClick={toggleDark} aria-label="Toggle color theme">
-              {dark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-            </Button>
-            {user?.avatar_url && (
-              <img
-                src={user.avatar_url}
-                alt={user.full_name}
-                referrerPolicy="no-referrer"
-                className="h-7 w-7 rounded-full border border-slate-200 dark:border-slate-700 object-cover"
-              />
-            )}
-            <span className="hidden sm:inline max-w-[160px] truncate text-sm text-slate-600 dark:text-slate-400">
-              {user?.full_name}
-            </span>
-            <Button
-              variant="ghost"
-              size="sm"
+
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+            <button
+              type="button"
+              onClick={toggleDark}
+              aria-label="Toggle color theme"
+              title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-[#1F314D] text-[#B5C7EA] hover:text-white transition-colors"
+            >
+              {dark ? <Sun className="h-4 w-4 text-[#F7BC62]" /> : <Moon className="h-4 w-4" />}
+            </button>
+
+            <div className="hidden sm:flex items-center gap-2 rounded-full bg-[#1F314D] px-2.5 py-1 border border-white/10">
+              {user?.avatar_url ? (
+                <img
+                  src={user.avatar_url}
+                  alt={user.full_name}
+                  referrerPolicy="no-referrer"
+                  className="h-6 w-6 rounded-full object-cover border border-[#805600]"
+                />
+              ) : (
+                <div className="h-6 w-6 rounded-full bg-[#805600] text-white text-xs font-bold flex items-center justify-center">
+                  {(user?.full_name || 'U').charAt(0).toUpperCase()}
+                </div>
+              )}
+              <span className="max-w-[140px] truncate text-xs font-medium text-white">
+                {user?.full_name}
+              </span>
+            </div>
+
+            <button
+              type="button"
               onClick={() => {
                 logout();
                 navigate(isStudent ? '/login/student' : '/login/admin', { replace: true });
               }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#1F314D] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#805600] transition-colors"
             >
-              <LogOut className="h-4 w-4 sm:mr-1" />
+              <LogOut className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Logout</span>
-            </Button>
+            </button>
           </div>
         </div>
       </header>
+
       <div className="flex">
         <aside
           className={cn(
-            'fixed inset-y-0 left-0 z-30 w-60 lg:w-56 border-r border-slate-200 bg-white pt-14 transition-transform dark:border-slate-700 dark:bg-slate-800 lg:translate-x-0 overflow-y-auto',
+            'fixed inset-y-0 left-0 z-30 w-64 lg:w-60 border-r border-[#C4C6CE]/70 bg-white pt-16 transition-transform dark:border-[#44474D] dark:bg-[#1B1C1A] lg:translate-x-0 overflow-y-auto',
             sidebarOpen ? 'translate-x-0' : '-translate-x-full'
           )}
         >
-          <nav className="flex flex-col gap-1 p-4">
+          <div className="p-4 border-b border-[#C4C6CE]/50 dark:border-[#44474D]">
+            <div className="rounded-xl bg-[#F5F3F0] dark:bg-[#1F201E] p-3 border border-[#C4C6CE]/60 dark:border-[#44474D]">
+              <p className="text-xs font-semibold text-[#1B1C1A] dark:text-[#E4E2DF] truncate">
+                {user?.full_name}
+              </p>
+              <p className="text-[11px] text-[#44474D] dark:text-[#C4C6CE] truncate mt-0.5">
+                {user?.email}
+              </p>
+              <span className="mt-2 inline-flex items-center rounded-full bg-[#FFEEDB] text-[#442C00] dark:bg-[#875A00]/40 dark:text-[#FFDBA9] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide">
+                {isStudent ? 'Student' : isDeptAdmin ? (user?.department_name || 'Department Admin') : 'Super Admin'}
+              </span>
+            </div>
+          </div>
+
+          <nav className="flex flex-col gap-1 p-3">
             {nav.map((item) => {
               const Icon = item.icon;
               const active =
@@ -154,34 +182,40 @@ export default function Layout() {
                   to={item.to}
                   onClick={() => setSidebarOpen(false)}
                   className={cn(
-                    'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
+                    'flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition-all',
                     active
-                      ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
-                      : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-700'
+                      ? isStudent
+                        ? 'bg-[#0B1F3A] text-white shadow-sm dark:bg-[#B5C7EA] dark:text-[#0B1F3A]'
+                        : 'bg-[#805600] text-white shadow-sm dark:bg-[#F7BC62] dark:text-[#442C00]'
+                      : 'text-[#44474D] hover:bg-[#EFEEEB] hover:text-[#1B1C1A] dark:text-[#C4C6CE] dark:hover:bg-[#2A2A28] dark:hover:text-white'
                   )}
                 >
-                  <Icon className="h-5 w-5 shrink-0" />
+                  <Icon className="h-4 w-4 shrink-0" />
                   <span className="truncate">{item.label}</span>
                 </Link>
               );
             })}
           </nav>
         </aside>
+
         {sidebarOpen && (
           <div
             className="fixed inset-0 z-20 bg-black/50 lg:hidden"
             onClick={() => setSidebarOpen(false)}
           />
         )}
-        <main className="min-w-0 flex-1 overflow-x-hidden p-4 sm:p-6 pt-4 lg:ml-56">
-          <motion.div
-            key={location.pathname}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.2 }}
-          >
-            <Outlet />
-          </motion.div>
+
+        <main className="min-w-0 flex-1 overflow-x-hidden p-4 sm:p-6 lg:p-8 lg:ml-60">
+          <div className="mx-auto max-w-6xl">
+            <motion.div
+              key={location.pathname}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.2 }}
+            >
+              <Outlet />
+            </motion.div>
+          </div>
         </main>
       </div>
     </div>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { FileText, PlusCircle, TrendingUp } from 'lucide-react';
+import { FileText, PlusCircle, TrendingUp, Clock, CheckCircle2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
 import { dashboardApi } from '../../lib/api';
@@ -29,7 +29,11 @@ export default function StudentDashboard() {
   }, []);
 
   if (loading) {
-    return <div className="flex justify-center p-12"><div className="h-8 w-8 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent" /></div>;
+    return (
+      <div className="flex justify-center p-12">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#0B1F3A] dark:border-[#B5C7EA] border-t-transparent" />
+      </div>
+    );
   }
 
   const statusCounts = stats?.by_status || {};
@@ -39,10 +43,19 @@ export default function StudentDashboard() {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="font-heading text-2xl font-bold">Dashboard</h1>
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#C4C6CE]/60 dark:border-[#44474D] pb-5">
+        <div>
+          <h1 className="font-headline text-2xl sm:text-3xl font-semibold text-[#1B1C1A] dark:text-[#E4E2DF]">
+            Student Dashboard
+          </h1>
+          <p className="text-sm text-[#44474D] dark:text-[#C4C6CE] mt-1">
+            Track your submitted campus grievances and resolution updates
+          </p>
+        </div>
         <Link to="/student/raise">
-          <Button className="gap-2 bg-emerald-600 hover:bg-emerald-700"><PlusCircle className="h-4 w-4" /> Raise Complaint</Button>
+          <Button className="gap-2">
+            <PlusCircle className="h-4 w-4" /> Raise Complaint
+          </Button>
         </Link>
       </div>
 
@@ -51,51 +64,73 @@ export default function StudentDashboard() {
         animate={{ opacity: 1, y: 0 }}
         className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
       >
-        <Card className="hover:shadow-lg transition-shadow border-l-4 border-l-emerald-500">
+        <Card className="hover:shadow-lg transition-shadow border-l-4 border-l-[#0B1F3A] dark:border-l-[#B5C7EA]">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-slate-600 dark:text-slate-400">Total Complaints</CardTitle>
-            <FileText className="h-4 w-4 text-emerald-600" />
+            <CardTitle className="text-sm font-medium text-[#44474D] dark:text-[#C4C6CE]">Total Complaints</CardTitle>
+            <div className="h-8 w-8 rounded-lg bg-[#0B1F3A]/10 dark:bg-[#B5C7EA]/15 flex items-center justify-center">
+              <FileText className="h-4 w-4 text-[#0B1F3A] dark:text-[#B5C7EA]" />
+            </div>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold text-slate-900 dark:text-white">{stats?.total ?? 0}</p>
+            <p className="text-3xl font-bold text-[#1B1C1A] dark:text-[#E4E2DF]">{stats?.total ?? 0}</p>
           </CardContent>
         </Card>
-        <Card className="hover:shadow-lg transition-shadow border-l-4 border-l-amber-500">
+
+        <Card className="hover:shadow-lg transition-shadow border-l-4 border-l-[#805600] dark:border-l-[#F7BC62]">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-slate-600 dark:text-slate-400">Pending</CardTitle>
+            <CardTitle className="text-sm font-medium text-[#44474D] dark:text-[#C4C6CE]">Pending</CardTitle>
+            <div className="h-8 w-8 rounded-lg bg-[#FFEEDB] dark:bg-[#875A00]/30 flex items-center justify-center">
+              <Clock className="h-4 w-4 text-[#805600] dark:text-[#F7BC62]" />
+            </div>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold text-amber-600">{pending}</p>
+            <p className="text-3xl font-bold text-[#805600] dark:text-[#F7BC62]">{pending}</p>
           </CardContent>
         </Card>
-        <Card className="hover:shadow-lg transition-shadow border-l-4 border-l-blue-500">
+
+        <Card className="hover:shadow-lg transition-shadow border-l-4 border-l-blue-600 dark:border-l-blue-400">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-slate-600 dark:text-slate-400">In Progress</CardTitle>
+            <CardTitle className="text-sm font-medium text-[#44474D] dark:text-[#C4C6CE]">In Progress</CardTitle>
+            <div className="h-8 w-8 rounded-lg bg-blue-100 dark:bg-blue-950/50 flex items-center justify-center">
+              <TrendingUp className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+            </div>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold text-blue-600">{inProgress}</p>
+            <p className="text-3xl font-bold text-blue-600 dark:text-blue-400">{inProgress}</p>
           </CardContent>
         </Card>
-        <Card className="hover:shadow-lg transition-shadow border-l-4 border-l-green-500">
+
+        <Card className="hover:shadow-lg transition-shadow border-l-4 border-l-[#146C43] dark:border-l-emerald-400">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-slate-600 dark:text-slate-400">Resolved</CardTitle>
-            <TrendingUp className="h-4 w-4 text-green-600" />
+            <CardTitle className="text-sm font-medium text-[#44474D] dark:text-[#C4C6CE]">Resolved</CardTitle>
+            <div className="h-8 w-8 rounded-lg bg-[#D1F2E1] dark:bg-emerald-950/50 flex items-center justify-center">
+              <CheckCircle2 className="h-4 w-4 text-[#146C43] dark:text-emerald-400" />
+            </div>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold text-green-600">{resolved}</p>
+            <p className="text-3xl font-bold text-[#146C43] dark:text-emerald-400">{resolved}</p>
           </CardContent>
         </Card>
       </motion.div>
 
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }}>
-        <Card className="border-0 shadow-md bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/20 dark:to-teal-950/20">
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }}>
+        <Card className="overflow-hidden border border-[#C4C6CE]/80 dark:border-[#44474D] bg-gradient-to-br from-[#F5F3F0] to-white dark:from-[#1F201E] dark:to-[#1B1C1A]">
+          <div className="h-1 bg-gradient-to-r from-[#0B1F3A] to-[#805600] dark:from-[#B5C7EA] dark:to-[#F7BC62]" />
           <CardHeader>
-            <CardTitle>Quick Actions</CardTitle>
-            <p className="text-sm text-slate-600 dark:text-slate-400">Submit a new complaint or view all your complaints across all departments</p>
+            <CardTitle className="font-headline text-xl text-[#1B1C1A] dark:text-[#E4E2DF]">Quick Actions</CardTitle>
+            <p className="text-sm text-[#44474D] dark:text-[#C4C6CE]">
+              Submit a new complaint with AI auto-routing or review all your active submissions
+            </p>
           </CardHeader>
-          <CardContent className="flex flex-wrap gap-4">
-            <Link to="/student/raise"><Button className="bg-emerald-600 hover:bg-emerald-700">Raise New Complaint</Button></Link>
-            <Link to="/student/complaints"><Button variant="outline" className="border-emerald-600 text-emerald-600 hover:bg-emerald-50">My Complaints</Button></Link>
+          <CardContent className="flex flex-wrap gap-3">
+            <Link to="/student/raise">
+              <Button className="gap-2">
+                <PlusCircle className="h-4 w-4" /> Raise New Complaint
+              </Button>
+            </Link>
+            <Link to="/student/complaints">
+              <Button variant="outline">My Complaints</Button>
+            </Link>
           </CardContent>
         </Card>
       </motion.div>
