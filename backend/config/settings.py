@@ -5,6 +5,7 @@ import importlib.util
 import os
 from pathlib import Path
 from datetime import timedelta
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 import dj_database_url
 
@@ -30,10 +31,12 @@ def _env_list(name: str, default: list[str]) -> list[str]:
 
 DEBUG = _env_bool('DJANGO_DEBUG', default=True)
 
-SECRET_KEY = os.environ.get(
-    'DJANGO_SECRET_KEY',
-    'krmu-dev-secret-key-change-in-production-xyz123'
-)
+_DEV_SECRET_FALLBACK = 'krmu-dev-secret-key-change-in-production-xyz123'
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', _DEV_SECRET_FALLBACK)
+if not DEBUG and (not SECRET_KEY or SECRET_KEY == _DEV_SECRET_FALLBACK):
+    raise ImproperlyConfigured(
+        'DJANGO_SECRET_KEY must be set to a strong unique value when DJANGO_DEBUG is False.'
+    )
 
 ALLOWED_HOSTS = _env_list('ALLOWED_HOSTS', ['localhost', '127.0.0.1'])
 
@@ -58,6 +61,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'config.middleware.SecurityHeadersMiddleware',
     *(
         ['whitenoise.middleware.WhiteNoiseMiddleware']
         if HAS_WHITENOISE
@@ -216,13 +220,16 @@ ALLOW_OPEN_ADMIN_SIGNUP = _env_bool('ALLOW_OPEN_ADMIN_SIGNUP', default=False)
 GOOGLE_CLIENT_ID = os.environ.get('GOOGLE_CLIENT_ID', '').strip()
 GOOGLE_ALLOWED_DOMAINS = _env_list('GOOGLE_ALLOWED_DOMAINS', [])
 
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = 'DENY'
+SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
+SECURE_CROSS_ORIGIN_OPENER_POLICY = 'same-origin-allow-popups'
+
 # Production security hardening
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     SECURE_SSL_REDIRECT = _env_bool('SECURE_SSL_REDIRECT', default=True)
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
-    SECURE_CONTENT_TYPE_NOSNIFF = True
-    X_FRAME_OPTIONS = 'DENY'
     SECURE_HSTS_SECONDS = 31536000
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True

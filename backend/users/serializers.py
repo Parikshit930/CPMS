@@ -1,3 +1,4 @@
+import secrets
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
@@ -172,7 +173,7 @@ class AdminRegisterSerializer(serializers.ModelSerializer):
         provided_code = (data.pop('registration_code', '') or '').strip()
 
         if req_code:
-            if provided_code != req_code:
+            if not secrets.compare_digest(provided_code.encode('utf-8'), req_code.encode('utf-8')):
                 raise serializers.ValidationError({
                     'registration_code': 'Invalid registration code. Contact your Super Admin.'
                 })

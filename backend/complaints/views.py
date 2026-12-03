@@ -28,8 +28,34 @@ from .serializers import (
 )
 
 ALLOWED_UPLOAD_EXTENSIONS = {'.jpg', '.jpeg', '.png', '.webp', '.pdf', '.txt', '.doc', '.docx'}
+IMAGE_UPLOAD_EXTENSIONS = {'.jpg', '.jpeg', '.png', '.webp'}
 MAX_UPLOAD_FILE_BYTES = 5 * 1024 * 1024  # 5 MB
 MAX_UPLOAD_FILES = 5
+
+
+def _validate_upload_file(uploaded_file):
+    """Validate uploaded attachment size, filename, extension, and image integrity."""
+    safe_name = Path(uploaded_file.name).name
+    uploaded_file.name = safe_name
+    ext = Path(safe_name).suffix.lower()
+    if ext not in ALLOWED_UPLOAD_EXTENSIONS:
+        raise ValidationError({
+            'attachments': (
+                f'Unsupported file type "{ext}". Allowed: {", ".join(sorted(ALLOWED_UPLOAD_EXTENSIONS))}'
+            )
+        })
+    if uploaded_file.size <= 0:
+        raise ValidationError({'attachments': f'File "{safe_name}" is empty.'})
+    if uploaded_file.size > MAX_UPLOAD_FILE_BYTES:
+        raise ValidationError({'attachments': f'File "{safe_name}" exceeds 5MB limit.'})
+    if ext in IMAGE_UPLOAD_EXTENSIONS:
+        try:
+            from PIL import Image, UnidentifiedImageError
+            with Image.open(uploaded_file) as img:
+                img.verify()
+            uploaded_file.seek(0)
+        except (UnidentifiedImageError, OSError, ValueError):
+            raise ValidationError({'attachments': f'File "{safe_name}" is not a valid image.'})
 
 
 def _sanitize_csv_cell(value: str) -> str:
@@ -123,13 +149,7 @@ class ComplaintCreate(generics.CreateAPIView):
         if len(files) > MAX_UPLOAD_FILES:
             raise ValidationError({'attachments': f'Maximum {MAX_UPLOAD_FILES} files allowed.'})
         for f in files:
-            ext = Path(f.name).suffix.lower()
-            if ext not in ALLOWED_UPLOAD_EXTENSIONS:
-                raise ValidationError({
-                    'attachments': f'Unsupported file type "{ext}". Allowed: {", ".join(sorted(ALLOWED_UPLOAD_EXTENSIONS))}'
-                })
-            if f.size > MAX_UPLOAD_FILE_BYTES:
-                raise ValidationError({'attachments': f'File "{f.name}" exceeds 5MB limit.'})
+            _validate_upload_file(f)
 
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)

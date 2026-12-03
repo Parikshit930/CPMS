@@ -402,3 +402,70 @@ class CpmsSecurityAndMlTests(APITestCase):
         del_dept = self.client.delete(f'/api/auth/users/{self.dept_admin.pk}/?hard=true')
         self.assertEqual(del_dept.status_code, status.HTTP_200_OK)
         self.assertFalse(User.objects.filter(pk=self.dept_admin.pk).exists())
+
+    def test_security_headers_and_auth_no_store(self):
+        res = self.client.get('/api/health/')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertEqual(res.headers.get('X-Content-Type-Options'), 'nosniff')
+        self.assertEqual(res.headers.get('Referrer-Policy'), 'strict-origin-when-cross-origin')
+
+        auth_res = self.client.post(
+            '/api/auth/login/',
+            {'email': self.student.email, 'password': 'StrongPassword!234', 'portal': 'student'},
+            format='json',
+        )
+        self.assertEqual(auth_res.status_code, status.HTTP_200_OK)
+        self.assertIn('no-store', auth_res.headers.get('Cache-Control', ''))
+
+    def test_fake_image_attachment_is_rejected(self):
+        self._auth(self.student)
+        fake_png = SimpleUploadedFile(
+            'malware.png',
+            b'not-actually-a-png-header',
+            content_type='image/png',
+        )
+        res = self.client.post(
+            '/api/complaints/create/',
+            {
+                'category': self.cat_wifi.id,
+                'title': 'Bad image upload test',
+                'description': 'Testing server-side image verification.',
+                'priority': 'medium',
+                'attachments': fake_png,
+            },
+            format='multipart',
+        )
+        self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_change_password_validation_and_portal_isolation(self):
+        # Student cannot log into admin portal
+        wrong_portal = self.client.post(
+            '/api/auth/login/',
+            {'email': self.student.email, 'password': 'StrongPassword!234', 'portal': 'admin'},
+            format='json',
+        )
+        self.assertEqual(wrong_portal.status_code, status.HTTP_403_FORBIDDEN)
+
+        # Password change requires valid current password
+        self._auth(self.student)
+        bad_pw = self.client.post(
+            '/api/auth/change-password/',
+            {
+                'old_password': 'WrongPassword',
+                'new_password': 'NewStrongPassword!99',
+                'confirm_password': 'NewStrongPassword!99',
+            },
+            format='json',
+        )
+        self.assertEqual(bad_pw.status_code, status.HTTP_400_BAD_REQUEST)
+
+        ok_pw = self.client.post(
+            '/api/auth/change-password/',
+            {
+                'old_password': 'StrongPassword!234',
+                'new_password': 'NewStrongPassword!99',
+                'confirm_password': 'NewStrongPassword!99',
+            },
+            format='json',
+        )
+        self.assertEqual(ok_pw.status_code, status.HTTP_200_OK)

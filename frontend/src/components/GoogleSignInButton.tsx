@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Lock } from 'lucide-react';
 import { authApi } from '../lib/api';
@@ -77,7 +77,7 @@ export default function GoogleSignInButton({
   const [linkEmail, setLinkEmail] = useState('');
   const [linkPassword, setLinkPassword] = useState('');
 
-  const submitGoogleCredential = async (credential: string, password?: string) => {
+  const submitGoogleCredential = useCallback(async (credential: string, password?: string) => {
     setBusy(true);
     try {
       const { data: res } = await authApi.googleLogin({
@@ -113,7 +113,7 @@ export default function GoogleSignInButton({
     } finally {
       setBusy(false);
     }
-  };
+  }, [addToast, navigate, portal, setUser]);
 
   useEffect(() => {
     if (clientId) {
@@ -169,7 +169,7 @@ export default function GoogleSignInButton({
     return () => {
       cancelled = true;
     };
-  }, [clientId, portal, pendingCredential]);
+  }, [clientId, portal, pendingCredential, addToast, submitGoogleCredential]);
 
   if (checkingConfig) return null;
 

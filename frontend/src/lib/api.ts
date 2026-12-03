@@ -3,9 +3,32 @@ import { API_BASE } from './utils';
 
 const api = axios.create({
   baseURL: API_BASE,
+  timeout: 20000,
   headers: { 'Content-Type': 'application/json' },
   withCredentials: true,
 });
+
+let refreshPromise: Promise<string> | null = null;
+
+function refreshAccessToken(): Promise<string> {
+  if (!refreshPromise) {
+    const refresh = localStorage.getItem('refresh');
+    if (!refresh) {
+      return Promise.reject(new Error('No refresh token available'));
+    }
+    refreshPromise = axios
+      .post(`${API_BASE}/auth/refresh/`, { refresh }, { timeout: 15000 })
+      .then(({ data }) => {
+        localStorage.setItem('access', data.access);
+        if (data.refresh) localStorage.setItem('refresh', data.refresh);
+        return data.access as string;
+      })
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
+}
 
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('access');
@@ -29,10 +52,8 @@ api.interceptors.response.use(
       const refresh = localStorage.getItem('refresh');
       if (refresh) {
         try {
-          const { data } = await axios.post(`${API_BASE}/auth/refresh/`, { refresh });
-          localStorage.setItem('access', data.access);
-          if (data.refresh) localStorage.setItem('refresh', data.refresh);
-          original.headers.Authorization = `Bearer ${data.access}`;
+          const newAccess = await refreshAccessToken();
+          original.headers.Authorization = `Bearer ${newAccess}`;
           return api(original);
         } catch {
           localStorage.removeItem('access');

@@ -207,7 +207,7 @@ def google_login(request):
             'No authorized department staff account exists for this Google email. '
             'Please sign up with your staff code or contact your Super Admin.'
             if portal == 'admin'
-            else 'No registered account found for this email. Please sign up first with a password and email OTP.'
+            else 'No registered account found for this email. Please create a student account first.'
         )
         return Response(
             {'detail': detail, 'requires_signup': True},
@@ -306,6 +306,7 @@ def me_update(request):
 
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
+@throttle_classes([AuthRateThrottle])
 def change_password(request):
     serializer = ChangePasswordSerializer(data=request.data, context={'request': request})
     if serializer.is_valid():

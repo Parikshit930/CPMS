@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Trash2 } from 'lucide-react';
 import { usersApi, departmentsApi } from '../../lib/api';
@@ -38,7 +38,7 @@ export default function AdminUsers() {
 
   const isSuperAdmin = authUser?.role === 'super_admin';
 
-  const loadUsers = (showLoading = false) => {
+  const loadUsers = useCallback((showLoading = false) => {
     if (showLoading) setLoading(true);
     const params: Record<string, string> = {};
     if (roleFilter) params.role = roleFilter;
@@ -46,11 +46,11 @@ export default function AdminUsers() {
       .then(({ data }) => setList(Array.isArray(data) ? data : (data.results || [])))
       .catch(() => setList([]))
       .finally(() => setLoading(false));
-  };
+  }, [roleFilter]);
 
   useEffect(() => {
     loadUsers();
-  }, [roleFilter]);
+  }, [loadUsers]);
 
   useEffect(() => {
     departmentsApi.list().then(({ data }) => setDepartments(Array.isArray(data) ? data : (data.results || []))).catch(() => {});
