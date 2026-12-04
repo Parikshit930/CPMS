@@ -19,8 +19,17 @@ import {
   LogIn,
   Moon,
   Sun,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
-import api from '../lib/api';
+import api, { authApi } from '../lib/api';
+import {
+  disposeLandingAudio,
+  isLandingSoundEnabled,
+  playLandingWelcomeChime,
+  playSoftPop,
+  setLandingSoundEnabled,
+} from '../lib/sound';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../hooks/useTheme';
 import { useToast } from '../components/Toast';
@@ -67,6 +76,7 @@ export default function Landing() {
   const { addToast } = useToast();
 
   const [openPortal, setOpenPortal] = useState<'student' | 'admin' | null>(null);
+  const [soundOn, setSoundOn] = useState(() => isLandingSoundEnabled());
 
   const [studentEmail, setStudentEmail] = useState('');
   const [studentPassword, setStudentPassword] = useState('');
@@ -79,13 +89,51 @@ export default function Landing() {
   const [adminLoading, setAdminLoading] = useState(false);
 
   useEffect(() => {
+    authApi.warmup();
+  }, []);
+
+  useEffect(() => {
+    let unlocked = false;
+    const tryPlay = async () => {
+      if (unlocked) return;
+      const played = await playLandingWelcomeChime();
+      if (played) unlocked = true;
+    };
+    tryPlay();
+
+    const onFirstInteract = () => {
+      tryPlay();
+      window.removeEventListener('pointerdown', onFirstInteract);
+      window.removeEventListener('keydown', onFirstInteract);
+    };
+    window.addEventListener('pointerdown', onFirstInteract, { passive: true });
+    window.addEventListener('keydown', onFirstInteract, { passive: true });
+
+    return () => {
+      window.removeEventListener('pointerdown', onFirstInteract);
+      window.removeEventListener('keydown', onFirstInteract);
+      disposeLandingAudio();
+    };
+  }, []);
+
+  useEffect(() => {
     if (user) {
       navigate(user.role === 'student' ? '/student' : '/admin', { replace: true });
     }
   }, [user, navigate]);
 
   const togglePortalCard = (portal: 'student' | 'admin') => {
+    playSoftPop();
     setOpenPortal((prev) => (prev === portal ? null : portal));
+  };
+
+  const toggleSound = () => {
+    const next = !soundOn;
+    setSoundOn(next);
+    setLandingSoundEnabled(next);
+    if (next) {
+      playLandingWelcomeChime();
+    }
   };
 
   const handlePortalLogin = async (e: React.FormEvent, portal: 'student' | 'admin') => {
@@ -157,10 +205,20 @@ export default function Landing() {
 
             <button
               type="button"
+              onClick={toggleSound}
+              aria-label={soundOn ? 'Mute landing sound' : 'Enable landing sound'}
+              title={soundOn ? 'Mute landing sound' : 'Enable landing sound'}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/15 border border-white/25 text-white hover:bg-white/25 transition-colors"
+            >
+              {soundOn ? <Volume2 className="w-4 h-4 text-[#FDE68A]" /> : <VolumeX className="w-4 h-4 text-white/70" />}
+            </button>
+
+            <button
+              type="button"
               onClick={toggleDark}
               aria-label="Toggle color theme"
               title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#1F314D] border border-[#805600]/40 text-[#B5C7EA] hover:text-white transition-colors"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/15 border border-white/25 text-white hover:bg-white/25 transition-colors"
             >
               {dark ? <Sun className="w-4 h-4 text-[#F7BC62]" /> : <Moon className="w-4 h-4" />}
             </button>
@@ -209,7 +267,7 @@ export default function Landing() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: 0.08, ease: easeSmooth }}
                 whileHover={{ y: -3 }}
-                className="rounded-2xl border border-white/75 bg-white/75 backdrop-blur-xl dark:border-white/15 dark:bg-[#1A162D]/75 hover:border-[#6366F1]/60 dark:hover:border-[#A78BFA]/60 overflow-hidden shadow-[0_12px_40px_rgba(79,70,229,0.12)] hover:shadow-[0_18px_48px_rgba(99,102,241,0.22)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.45)] transition-colors duration-200 flex flex-col"
+                className="rounded-3xl border border-white/85 bg-white/75 backdrop-blur-lg dark:border-white/[0.14] dark:bg-[#19152B]/75 hover:border-[#6366F1]/55 dark:hover:border-[#A78BFA]/55 overflow-hidden shadow-[inset_0_1px_0_0_rgba(255,255,255,0.9),0_16px_42px_-12px_rgba(79,70,229,0.14)] hover:shadow-[inset_0_1px_0_0_rgba(255,255,255,1),0_22px_50px_-12px_rgba(99,102,241,0.24)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_18px_44px_-12px_rgba(0,0,0,0.5)] transition-[transform,box-shadow,border-color] duration-200 transform-gpu flex flex-col"
               >
                 <div className="h-1.5 w-full bg-gradient-to-r from-[#06B6D4] via-[#6366F1] to-[#EC4899]" />
 
@@ -328,7 +386,7 @@ export default function Landing() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: 0.16, ease: easeSmooth }}
                 whileHover={{ y: -3 }}
-                className="rounded-2xl border border-white/75 bg-white/75 backdrop-blur-xl dark:border-white/15 dark:bg-[#1A162D]/75 hover:border-[#EC4899]/60 dark:hover:border-[#F472B6]/60 overflow-hidden shadow-[0_12px_40px_rgba(236,72,153,0.10)] hover:shadow-[0_18px_48px_rgba(245,158,11,0.20)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.45)] transition-colors duration-200 flex flex-col"
+                className="rounded-3xl border border-white/85 bg-white/75 backdrop-blur-lg dark:border-white/[0.14] dark:bg-[#19152B]/75 hover:border-[#EC4899]/55 dark:hover:border-[#F472B6]/55 overflow-hidden shadow-[inset_0_1px_0_0_rgba(255,255,255,0.9),0_16px_42px_-12px_rgba(236,72,153,0.12)] hover:shadow-[inset_0_1px_0_0_rgba(255,255,255,1),0_22px_50px_-12px_rgba(245,158,11,0.22)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_18px_44px_-12px_rgba(0,0,0,0.5)] transition-[transform,box-shadow,border-color] duration-200 transform-gpu flex flex-col"
               >
                 <div className="h-1.5 w-full bg-gradient-to-r from-[#F59E0B] via-[#EC4899] to-[#8B5CF6]" />
 

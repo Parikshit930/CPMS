@@ -28,17 +28,18 @@
 
 @layer components {
   .glass-box {
-    @apply rounded-2xl border border-white/75 bg-white/70 backdrop-blur-md shadow-[0_8px_32px_rgba(79,70,229,0.10)] transition-all duration-300 dark:border-white/15 dark:bg-[#1A162D]/70 dark:shadow-[0_8px_32px_rgba(0,0,0,0.45)];
+    @apply rounded-3xl border border-white/85 bg-white/75 backdrop-blur-lg shadow-[inset_0_1px_0_0_rgba(255,255,255,0.9),0_12px_36px_-10px_rgba(79,70,229,0.12),0_4px_12px_-4px_rgba(0,0,0,0.04)] transition-[transform,box-shadow,border-color,background-color] duration-200 ease-out transform-gpu dark:border-white/[0.14] dark:bg-[#19152B]/75 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_18px_40px_-12px_rgba(0,0,0,0.55)];
   }
   .glass-box-hover {
-    @apply glass-box hover:bg-white/85 hover:border-[#8B5CF6]/50 hover:shadow-[0_14px_40px_rgba(139,92,246,0.20)] hover:-translate-y-0.5 dark:hover:bg-[#231D3D]/85 dark:hover:border-[#F472B6]/45 dark:hover:shadow-[0_14px_40px_rgba(236,72,153,0.22)];
+    @apply glass-box hover:-translate-y-1 hover:bg-white/90 hover:border-[#8B5CF6]/45 hover:shadow-[inset_0_1px_0_0_rgba(255,255,255,1),0_20px_44px_-12px_rgba(139,92,246,0.22),0_8px_20px_-6px_rgba(236,72,153,0.12)] dark:hover:bg-[#221C3C]/85 dark:hover:border-[#F472B6]/45 dark:hover:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.18),0_20px_44px_-12px_rgba(236,72,153,0.22)];
   }
   .glass-subtle {
-    @apply rounded-xl border border-[#C4B5FD]/50 bg-white/60 backdrop-blur-sm transition-colors duration-200 dark:border-white/15 dark:bg-[#1E1933]/65;
+    @apply rounded-2xl border border-[#DDD6FE]/70 bg-white/65 backdrop-blur-md shadow-[inset_0_1px_0_0_rgba(255,255,255,0.8),0_4px_16px_-4px_rgba(79,70,229,0.08)] transition-[transform,box-shadow,border-color,background-color] duration-200 ease-out transform-gpu dark:border-white/[0.12] dark:bg-[#1E1933]/65 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08),0_6px_18px_-4px_rgba(0,0,0,0.4)];
   }
   .animate-gradient-text {
     background-size: 220% 220%;
     animation: krmu-gradient-flow 6s ease infinite;
+    will-change: background-position;
   }
 }
 

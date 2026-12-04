@@ -60,46 +60,61 @@ export default function AdminDashboard() {
 
       <StaggerGrid className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <StaggerItem hoverLift>
-          <Card className="border-l-4 border-l-[#6366F1]">
+          <Card className="relative overflow-hidden">
+            <div className="h-1 w-full bg-gradient-to-r from-[#6366F1] to-[#8B5CF6]" />
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium text-[#4C1D95]/80 dark:text-[#C4B5FD]">Total</CardTitle>
-              <FileText className="h-4 w-4 text-[#6366F1] dark:text-[#A78BFA]" />
+              <div className="h-9 w-9 rounded-2xl bg-gradient-to-br from-[#6366F1] to-[#8B5CF6] text-white shadow-[0_6px_16px_rgba(99,102,241,0.35)] flex items-center justify-center">
+                <FileText className="h-4 w-4" />
+              </div>
             </CardHeader>
             <CardContent><p className="text-2xl font-bold text-[#4F46E5] dark:text-[#A78BFA]">{stats?.total ?? 0}</p></CardContent>
           </Card>
         </StaggerItem>
         <StaggerItem hoverLift>
-          <Card className="border-l-4 border-l-[#F59E0B]">
+          <Card className="relative overflow-hidden">
+            <div className="h-1 w-full bg-gradient-to-r from-[#F59E0B] to-[#EC4899]" />
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium text-[#92400E] dark:text-[#FCD34D]">Pending</CardTitle>
-              <AlertCircle className="h-4 w-4 text-[#F59E0B]" />
+              <div className="h-9 w-9 rounded-2xl bg-gradient-to-br from-[#F59E0B] to-[#EC4899] text-white shadow-[0_6px_16px_rgba(245,158,11,0.35)] flex items-center justify-center">
+                <AlertCircle className="h-4 w-4" />
+              </div>
             </CardHeader>
             <CardContent><p className="text-2xl font-bold text-[#D97706] dark:text-[#FBBF24]">{byStatus.pending ?? 0}</p></CardContent>
           </Card>
         </StaggerItem>
         <StaggerItem hoverLift>
-          <Card className="border-l-4 border-l-[#06B6D4]">
+          <Card className="relative overflow-hidden">
+            <div className="h-1 w-full bg-gradient-to-r from-[#06B6D4] to-[#3B82F6]" />
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium text-[#155E75] dark:text-[#67E8F9]">In Progress</CardTitle>
-              <TrendingUp className="h-4 w-4 text-[#06B6D4]" />
+              <div className="h-9 w-9 rounded-2xl bg-gradient-to-br from-[#06B6D4] to-[#3B82F6] text-white shadow-[0_6px_16px_rgba(6,182,212,0.35)] flex items-center justify-center">
+                <TrendingUp className="h-4 w-4" />
+              </div>
             </CardHeader>
             <CardContent><p className="text-2xl font-bold text-[#0891B2] dark:text-[#22D3EE]">{byStatus.in_progress ?? 0}</p></CardContent>
           </Card>
         </StaggerItem>
         <StaggerItem hoverLift>
-          <Card className="border-l-4 border-l-[#10B981]">
+          <Card className="relative overflow-hidden">
+            <div className="h-1 w-full bg-gradient-to-r from-[#10B981] to-[#14B8A6]" />
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium text-[#065F46] dark:text-[#6EE7B7]">Resolved</CardTitle>
-              <CheckCircle className="h-4 w-4 text-[#10B981]" />
+              <div className="h-9 w-9 rounded-2xl bg-gradient-to-br from-[#10B981] to-[#14B8A6] text-white shadow-[0_6px_16px_rgba(16,185,129,0.35)] flex items-center justify-center">
+                <CheckCircle className="h-4 w-4" />
+              </div>
             </CardHeader>
             <CardContent><p className="text-2xl font-bold text-[#059669] dark:text-[#34D399]">{byStatus.resolved ?? 0}</p></CardContent>
           </Card>
         </StaggerItem>
         <StaggerItem hoverLift>
-          <Card className="border-l-4 border-l-[#EC4899]">
+          <Card className="relative overflow-hidden">
+            <div className="h-1 w-full bg-gradient-to-r from-[#EC4899] to-[#EF4444]" />
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium text-[#9D174D] dark:text-[#F9A8D4]">ML High Risk</CardTitle>
-              <AlertTriangle className="h-4 w-4 text-[#EC4899]" />
+              <div className="h-9 w-9 rounded-2xl bg-gradient-to-br from-[#EC4899] to-[#EF4444] text-white shadow-[0_6px_16px_rgba(236,72,153,0.35)] flex items-center justify-center">
+                <AlertTriangle className="h-4 w-4" />
+              </div>
             </CardHeader>
             <CardContent><p className="text-2xl font-bold text-[#DB2777] dark:text-[#F472B6]">{stats?.ml_high_risk_open ?? 0}</p></CardContent>
           </Card>

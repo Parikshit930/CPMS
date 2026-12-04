@@ -65,35 +65,47 @@ export function EntranceIntro() {
           transition={{ duration: 0.55, ease: easeSmooth }}
           className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-[#061121]/95 backdrop-blur-2xl px-4 select-none"
         >
-          {/* Colourful Motion Graphics Aurora Orbs */}
+          {/* Colourful Motion Graphics Aurora Orbs (GPU-composited 60fps) */}
           <motion.div
             aria-hidden="true"
             animate={{
               x: [0, 60, -30, 0],
               y: [0, -40, 30, 0],
-              scale: [1, 1.2, 0.92, 1],
+              scale: [1, 1.15, 0.92, 1],
             }}
             transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
-            className="pointer-events-none absolute -top-24 -left-20 h-96 w-96 rounded-full bg-gradient-to-br from-[#38BDF8]/35 to-[#6366F1]/30 blur-3xl"
+            style={{
+              willChange: 'transform',
+              background: 'radial-gradient(circle, rgba(56,189,248,0.38) 0%, rgba(99,102,241,0.28) 45%, transparent 72%)',
+            }}
+            className="pointer-events-none absolute -top-24 -left-20 h-[28rem] w-[28rem] rounded-full transform-gpu"
           />
           <motion.div
             aria-hidden="true"
             animate={{
               x: [0, -55, 35, 0],
               y: [0, 45, -35, 0],
-              scale: [1, 0.9, 1.18, 1],
+              scale: [1, 0.92, 1.14, 1],
             }}
             transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
-            className="pointer-events-none absolute -bottom-24 -right-20 h-[28rem] w-[28rem] rounded-full bg-gradient-to-tr from-[#F7BC62]/35 via-[#FB7185]/25 to-[#A855F7]/30 blur-3xl"
+            style={{
+              willChange: 'transform',
+              background: 'radial-gradient(circle, rgba(247,188,98,0.35) 0%, rgba(251,113,133,0.24) 45%, transparent 72%)',
+            }}
+            className="pointer-events-none absolute -bottom-24 -right-20 h-[32rem] w-[32rem] rounded-full transform-gpu"
           />
           <motion.div
             aria-hidden="true"
             animate={{
-              scale: [0.95, 1.15, 0.95],
+              scale: [0.95, 1.12, 0.95],
               rotate: [0, 180, 360],
             }}
             transition={{ duration: 12, repeat: Infinity, ease: 'linear' }}
-            className="pointer-events-none absolute h-72 w-72 rounded-full bg-gradient-to-r from-[#10B981]/25 via-[#2DD4BF]/20 to-[#38BDF8]/25 blur-3xl"
+            style={{
+              willChange: 'transform',
+              background: 'radial-gradient(circle, rgba(16,185,129,0.28) 0%, rgba(45,212,191,0.18) 45%, transparent 72%)',
+            }}
+            className="pointer-events-none absolute h-[24rem] w-[24rem] rounded-full transform-gpu"
           />
 
           {/* Skip Button */}

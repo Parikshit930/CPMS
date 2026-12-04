@@ -7,7 +7,7 @@ import { motion } from 'framer-motion';
 import { GraduationCap, Moon, Sun } from 'lucide-react';
 import { AmbientBackdrop } from '../components/ui/motion';
 import { easeSmooth } from '../lib/motion';
-import api from '../lib/api';
+import api, { authApi } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../hooks/useTheme';
 import { useToast } from '../components/Toast';
@@ -30,6 +30,10 @@ export default function StudentLogin() {
   const { dark, toggleDark } = useTheme();
   const { addToast } = useToast();
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    authApi.warmup();
+  }, []);
 
   useEffect(() => {
     if (!authLoading && user) {

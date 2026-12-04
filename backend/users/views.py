@@ -99,7 +99,6 @@ class CustomTokenObtainPairView(TokenObtainPairView):
         if portal_err is not None:
             return portal_err
 
-        update_last_login(None, user)
         return Response(serializer.validated_data, status=status.HTTP_200_OK)
 
 
@@ -195,8 +194,8 @@ def google_login(request):
             )
 
     user = (
-        User.objects.filter(google_id=google_id).first()
-        or User.objects.filter(email__iexact=email).first()
+        User.objects.select_related('department').filter(google_id=google_id).first()
+        or User.objects.select_related('department').filter(email__iexact=email).first()
     )
 
     if portal not in ('student', 'admin'):

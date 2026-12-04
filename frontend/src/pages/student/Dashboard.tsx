@@ -62,10 +62,11 @@ export default function StudentDashboard() {
 
       <StaggerGrid className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StaggerItem hoverLift>
-          <Card className="border-l-4 border-l-[#6366F1]">
+          <Card className="relative overflow-hidden">
+            <div className="h-1 w-full bg-gradient-to-r from-[#6366F1] to-[#8B5CF6]" />
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium text-[#4C1D95]/80 dark:text-[#C4B5FD]">Total Complaints</CardTitle>
-              <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-[#6366F1] to-[#8B5CF6] text-white shadow-sm flex items-center justify-center">
+              <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-[#6366F1] to-[#8B5CF6] text-white shadow-[0_6px_16px_rgba(99,102,241,0.35)] flex items-center justify-center">
                 <FileText className="h-4 w-4" />
               </div>
             </CardHeader>
@@ -76,10 +77,11 @@ export default function StudentDashboard() {
         </StaggerItem>
 
         <StaggerItem hoverLift>
-          <Card className="border-l-4 border-l-[#F59E0B]">
+          <Card className="relative overflow-hidden">
+            <div className="h-1 w-full bg-gradient-to-r from-[#F59E0B] to-[#EC4899]" />
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium text-[#92400E] dark:text-[#FCD34D]">Pending</CardTitle>
-              <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-[#F59E0B] to-[#EC4899] text-white shadow-sm flex items-center justify-center">
+              <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-[#F59E0B] to-[#EC4899] text-white shadow-[0_6px_16px_rgba(245,158,11,0.35)] flex items-center justify-center">
                 <Clock className="h-4 w-4" />
               </div>
             </CardHeader>
@@ -90,10 +92,11 @@ export default function StudentDashboard() {
         </StaggerItem>
 
         <StaggerItem hoverLift>
-          <Card className="border-l-4 border-l-[#06B6D4]">
+          <Card className="relative overflow-hidden">
+            <div className="h-1 w-full bg-gradient-to-r from-[#06B6D4] to-[#3B82F6]" />
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium text-[#155E75] dark:text-[#67E8F9]">In Progress</CardTitle>
-              <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-[#06B6D4] to-[#3B82F6] text-white shadow-sm flex items-center justify-center">
+              <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-[#06B6D4] to-[#3B82F6] text-white shadow-[0_6px_16px_rgba(6,182,212,0.35)] flex items-center justify-center">
                 <TrendingUp className="h-4 w-4" />
               </div>
             </CardHeader>
@@ -104,10 +107,11 @@ export default function StudentDashboard() {
         </StaggerItem>
 
         <StaggerItem hoverLift>
-          <Card className="border-l-4 border-l-[#10B981]">
+          <Card className="relative overflow-hidden">
+            <div className="h-1 w-full bg-gradient-to-r from-[#10B981] to-[#14B8A6]" />
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium text-[#065F46] dark:text-[#6EE7B7]">Resolved</CardTitle>
-              <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-[#10B981] to-[#14B8A6] text-white shadow-sm flex items-center justify-center">
+              <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-[#10B981] to-[#14B8A6] text-white shadow-[0_6px_16px_rgba(16,185,129,0.35)] flex items-center justify-center">
                 <CheckCircle2 className="h-4 w-4" />
               </div>
             </CardHeader>

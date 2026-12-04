@@ -71,6 +71,7 @@ export default api;
 
 // Auth
 export const authApi = {
+  warmup: () => api.get('/health/', { timeout: 8000 }).catch(() => {}),
   login: (email: string, password: string, portal?: 'student' | 'admin') =>
     api.post('/auth/login/', { email, password, ...(portal ? { portal } : {}) }),
   googleConfig: () => api.get('/auth/google/config/'),

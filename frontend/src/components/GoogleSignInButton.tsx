@@ -68,9 +68,15 @@ export default function GoogleSignInButton({
   const { setUser } = useAuth();
   const { addToast } = useToast();
   const btnRef = useRef<HTMLDivElement | null>(null);
-  const [clientId, setClientId] = useState<string>(
-    () => (import.meta.env.VITE_GOOGLE_CLIENT_ID || '').trim()
-  );
+  const [clientId, setClientId] = useState<string>(() => {
+    const envId = (import.meta.env.VITE_GOOGLE_CLIENT_ID || '').trim();
+    if (envId) return envId;
+    try {
+      return (sessionStorage.getItem('krmu_google_client_id') || '').trim();
+    } catch {
+      return '';
+    }
+  });
   const [checkingConfig, setCheckingConfig] = useState(!clientId);
   const [busy, setBusy] = useState(false);
   const [pendingCredential, setPendingCredential] = useState<string | null>(null);
@@ -125,7 +131,13 @@ export default function GoogleSignInButton({
       .googleConfig()
       .then(({ data }) => {
         if (mounted && data?.client_id) {
-          setClientId(String(data.client_id).trim());
+          const id = String(data.client_id).trim();
+          setClientId(id);
+          try {
+            sessionStorage.setItem('krmu_google_client_id', id);
+          } catch {
+            // Ignore storage errors
+          }
         }
       })
       .catch(() => {})
