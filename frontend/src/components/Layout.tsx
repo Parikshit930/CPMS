@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate, Outlet } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { AmbientBackdrop } from './ui/motion';
 import { easeSmooth } from '../lib/motion';
 import {
@@ -70,7 +70,7 @@ export default function Layout() {
   return (
     <div className="relative min-h-screen bg-gradient-to-br from-[#FDF4FF]/80 via-[#EFF6FF]/75 to-[#ECFDF5]/80 text-[#1E1B4B] dark:from-[#0D0B1A]/90 dark:via-[#111827]/90 dark:to-[#09151A]/90 dark:text-[#F3E8FF]">
       <AmbientBackdrop variant="portal" />
-      <header className="sticky top-0 z-40 border-b-2 border-[#F59E0B] bg-gradient-to-r from-[#4338CA]/95 via-[#6D28D9]/95 to-[#DB2777]/90 backdrop-blur-xl text-white shadow-md dark:from-[#1E1B4B]/95 dark:via-[#4C1D95]/90 dark:to-[#831843]/85">
+      <header className="sticky top-0 z-40 border-b-2 border-[#F59E0B] bg-gradient-to-r from-[#4338CA] via-[#6D28D9] to-[#DB2777] md:from-[#4338CA]/95 md:via-[#6D28D9]/95 md:to-[#DB2777]/90 md:backdrop-blur-md text-white shadow-md dark:from-[#1E1B4B] dark:via-[#4C1D95] dark:to-[#831843]">
         <div className="flex h-16 items-center justify-between gap-2 px-3 sm:px-5">
           <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
             <Button
@@ -154,7 +154,7 @@ export default function Layout() {
       <div className="flex">
         <aside
           className={cn(
-            'fixed inset-y-0 left-0 z-30 w-64 lg:w-60 border-r border-white/70 bg-white/70 backdrop-blur-xl pt-16 transition-transform duration-300 dark:border-white/10 dark:bg-[#161229]/75 lg:translate-x-0 overflow-y-auto',
+            'fixed inset-y-0 left-0 z-30 w-64 lg:w-60 border-r border-white/70 bg-white/95 md:bg-white/75 md:backdrop-blur-lg pt-16 transition-transform duration-200 dark:border-white/10 dark:bg-[#161229]/95 md:dark:bg-[#161229]/75 lg:translate-x-0 overflow-y-auto',
             sidebarOpen ? 'translate-x-0' : '-translate-x-full'
           )}
         >
@@ -220,17 +220,14 @@ export default function Layout() {
 
         <main className="min-w-0 flex-1 overflow-x-hidden p-4 sm:p-6 lg:p-8 lg:ml-60">
           <div className="mx-auto max-w-6xl">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={location.pathname}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.25, ease: easeSmooth }}
-              >
-                <Outlet />
-              </motion.div>
-            </AnimatePresence>
+            <motion.div
+              key={location.pathname}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.18, ease: easeSmooth }}
+            >
+              <Outlet />
+            </motion.div>
           </div>
         </main>
       </div>

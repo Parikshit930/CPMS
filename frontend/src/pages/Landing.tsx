@@ -21,12 +21,6 @@ import {
   Sun,
 } from 'lucide-react';
 import api, { authApi } from '../lib/api';
-import {
-  disposeLandingAudio,
-  hasWelcomePlayed,
-  playLandingWelcomeChime,
-  playSoftPop,
-} from '../lib/sound';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../hooks/useTheme';
 import { useToast } from '../components/Toast';
@@ -89,41 +83,12 @@ export default function Landing() {
   }, []);
 
   useEffect(() => {
-    let active = true;
-    playLandingWelcomeChime(false);
-
-    const onFirstInteract = async () => {
-      if (!active) return;
-      const played = await playLandingWelcomeChime(true);
-      if (played) {
-        window.removeEventListener('pointerdown', onFirstInteract);
-        window.removeEventListener('click', onFirstInteract);
-        window.removeEventListener('keydown', onFirstInteract);
-      }
-    };
-    window.addEventListener('pointerdown', onFirstInteract, { passive: true });
-    window.addEventListener('click', onFirstInteract, { passive: true });
-    window.addEventListener('keydown', onFirstInteract, { passive: true });
-
-    return () => {
-      active = false;
-      window.removeEventListener('pointerdown', onFirstInteract);
-      window.removeEventListener('click', onFirstInteract);
-      window.removeEventListener('keydown', onFirstInteract);
-      disposeLandingAudio();
-    };
-  }, []);
-
-  useEffect(() => {
     if (user) {
       navigate(user.role === 'student' ? '/student' : '/admin', { replace: true });
     }
   }, [user, navigate]);
 
   const togglePortalCard = (portal: 'student' | 'admin') => {
-    if (hasWelcomePlayed()) {
-      playSoftPop();
-    }
     setOpenPortal((prev) => (prev === portal ? null : portal));
   };
 
@@ -169,7 +134,7 @@ export default function Landing() {
     <div className="relative min-h-screen flex flex-col justify-between bg-gradient-to-br from-[#FDF4FF]/85 via-[#EFF6FF]/75 to-[#ECFDF5]/85 text-[#1E1B4B] dark:from-[#0D0B1A]/90 dark:via-[#111827]/85 dark:to-[#09151A]/90 dark:text-[#F3E8FF] font-body antialiased transition-colors">
       <AmbientBackdrop />
       {/* Institutional Header */}
-      <header className="bg-gradient-to-r from-[#4338CA]/95 via-[#6D28D9]/95 to-[#DB2777]/90 backdrop-blur-xl dark:from-[#1E1B4B]/95 dark:via-[#4C1D95]/90 dark:to-[#831843]/85 text-white border-b-2 border-[#F59E0B] shadow-md sticky top-0 z-50">
+      <header className="bg-gradient-to-r from-[#4338CA] via-[#6D28D9] to-[#DB2777] md:from-[#4338CA]/95 md:via-[#6D28D9]/95 md:to-[#DB2777]/90 md:backdrop-blur-md dark:from-[#1E1B4B] dark:via-[#4C1D95] dark:to-[#831843] text-white border-b-2 border-[#F59E0B] shadow-md sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 lg:px-6 py-3.5 flex items-center justify-between gap-4">
           <Link to="/" className="flex items-center gap-3 group">
             <img
@@ -248,7 +213,7 @@ export default function Landing() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: 0.08, ease: easeSmooth }}
                 whileHover={{ y: -3 }}
-                className="rounded-3xl border border-white/85 bg-white/75 backdrop-blur-lg dark:border-white/[0.14] dark:bg-[#19152B]/75 hover:border-[#6366F1]/55 dark:hover:border-[#A78BFA]/55 overflow-hidden shadow-[inset_0_1px_0_0_rgba(255,255,255,0.9),0_16px_42px_-12px_rgba(79,70,229,0.14)] hover:shadow-[inset_0_1px_0_0_rgba(255,255,255,1),0_22px_50px_-12px_rgba(99,102,241,0.24)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_18px_44px_-12px_rgba(0,0,0,0.5)] transition-[transform,box-shadow,border-color] duration-200 transform-gpu flex flex-col"
+                className="rounded-2xl sm:rounded-3xl border border-white/85 bg-white/92 md:bg-white/75 md:backdrop-blur-md dark:border-white/[0.14] dark:bg-[#19152B]/92 md:dark:bg-[#19152B]/75 md:hover:border-[#6366F1]/55 md:dark:hover:border-[#A78BFA]/55 overflow-hidden shadow-[inset_0_1px_0_0_rgba(255,255,255,0.9),0_12px_32px_-12px_rgba(79,70,229,0.14)] md:hover:shadow-[inset_0_1px_0_0_rgba(255,255,255,1),0_20px_44px_-12px_rgba(99,102,241,0.22)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_14px_34px_-12px_rgba(0,0,0,0.48)] transition-[transform,box-shadow,border-color] duration-200 flex flex-col"
               >
                 <div className="h-1.5 w-full bg-gradient-to-r from-[#06B6D4] via-[#6366F1] to-[#EC4899]" />
 
@@ -367,7 +332,7 @@ export default function Landing() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: 0.16, ease: easeSmooth }}
                 whileHover={{ y: -3 }}
-                className="rounded-3xl border border-white/85 bg-white/75 backdrop-blur-lg dark:border-white/[0.14] dark:bg-[#19152B]/75 hover:border-[#EC4899]/55 dark:hover:border-[#F472B6]/55 overflow-hidden shadow-[inset_0_1px_0_0_rgba(255,255,255,0.9),0_16px_42px_-12px_rgba(236,72,153,0.12)] hover:shadow-[inset_0_1px_0_0_rgba(255,255,255,1),0_22px_50px_-12px_rgba(245,158,11,0.22)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_18px_44px_-12px_rgba(0,0,0,0.5)] transition-[transform,box-shadow,border-color] duration-200 transform-gpu flex flex-col"
+                className="rounded-2xl sm:rounded-3xl border border-white/85 bg-white/92 md:bg-white/75 md:backdrop-blur-md dark:border-white/[0.14] dark:bg-[#19152B]/92 md:dark:bg-[#19152B]/75 md:hover:border-[#EC4899]/55 md:dark:hover:border-[#F472B6]/55 overflow-hidden shadow-[inset_0_1px_0_0_rgba(255,255,255,0.9),0_12px_32px_-12px_rgba(236,72,153,0.12)] md:hover:shadow-[inset_0_1px_0_0_rgba(255,255,255,1),0_20px_44px_-12px_rgba(245,158,11,0.20)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_14px_34px_-12px_rgba(0,0,0,0.48)] transition-[transform,box-shadow,border-color] duration-200 flex flex-col"
               >
                 <div className="h-1.5 w-full bg-gradient-to-r from-[#F59E0B] via-[#EC4899] to-[#8B5CF6]" />
 
@@ -506,11 +471,10 @@ export default function Landing() {
               {features.map((f, i) => (
                 <motion.div
                   key={f.title}
-                  initial={{ opacity: 0, y: 18 }}
+                  initial={{ opacity: 0, y: 14 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  transition={{ delay: i * 0.07, duration: 0.35, ease: easeSmooth }}
-                  whileHover={{ y: -5, transition: { duration: 0.2 } }}
+                  transition={{ delay: i * 0.05, duration: 0.28, ease: easeSmooth }}
                   className="glass-box-hover p-5"
                 >
                   <div className={`w-11 h-11 rounded-xl bg-gradient-to-br ${f.gradient} text-white flex items-center justify-center shadow-md`}>

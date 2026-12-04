@@ -28,26 +28,12 @@
 
 @layer components {
   .glass-box {
-    @apply rounded-3xl border border-white/85 bg-white/75 backdrop-blur-lg shadow-[inset_0_1px_0_0_rgba(255,255,255,0.9),0_12px_36px_-10px_rgba(79,70,229,0.12),0_4px_12px_-4px_rgba(0,0,0,0.04)] transition-[transform,box-shadow,border-color,background-color] duration-200 ease-out transform-gpu dark:border-white/[0.14] dark:bg-[#19152B]/75 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_18px_40px_-12px_rgba(0,0,0,0.55)];
+    @apply rounded-2xl sm:rounded-3xl border border-white/85 bg-white/90 md:bg-white/75 md:backdrop-blur-md shadow-[inset_0_1px_0_0_rgba(255,255,255,0.9),0_10px_28px_-10px_rgba(79,70,229,0.12)] transition-[transform,box-shadow,border-color] duration-200 ease-out dark:border-white/[0.14] dark:bg-[#19152B]/90 md:dark:bg-[#19152B]/75 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_14px_32px_-12px_rgba(0,0,0,0.5)];
   }
   .glass-box-hover {
-    @apply glass-box hover:-translate-y-1 hover:bg-white/90 hover:border-[#8B5CF6]/45 hover:shadow-[inset_0_1px_0_0_rgba(255,255,255,1),0_20px_44px_-12px_rgba(139,92,246,0.22),0_8px_20px_-6px_rgba(236,72,153,0.12)] dark:hover:bg-[#221C3C]/85 dark:hover:border-[#F472B6]/45 dark:hover:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.18),0_20px_44px_-12px_rgba(236,72,153,0.22)];
+    @apply glass-box md:hover:-translate-y-1 md:hover:bg-white/90 md:hover:border-[#8B5CF6]/45 md:hover:shadow-[inset_0_1px_0_0_rgba(255,255,255,1),0_18px_40px_-12px_rgba(139,92,246,0.22)] md:dark:hover:bg-[#221C3C]/85 md:dark:hover:border-[#F472B6]/45;
   }
   .glass-subtle {
-    @apply rounded-2xl border border-[#DDD6FE]/70 bg-white/65 backdrop-blur-md shadow-[inset_0_1px_0_0_rgba(255,255,255,0.8),0_4px_16px_-4px_rgba(79,70,229,0.08)] transition-[transform,box-shadow,border-color,background-color] duration-200 ease-out transform-gpu dark:border-white/[0.12] dark:bg-[#1E1933]/65 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08),0_6px_18px_-4px_rgba(0,0,0,0.4)];
-  }
-  .animate-gradient-text {
-    background-size: 220% 220%;
-    animation: krmu-gradient-flow 6s ease infinite;
-    will-change: background-position;
-  }
-}
-
-@keyframes krmu-gradient-flow {
-  0%, 100% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
+    @apply rounded-2xl border border-[#DDD6FE]/70 bg-white/85 md:bg-white/65 md:backdrop-blur-sm shadow-[inset_0_1px_0_0_rgba(255,255,255,0.8),0_4px_14px_-4px_rgba(79,70,229,0.08)] transition-[border-color,background-color] duration-150 ease-out dark:border-white/[0.12] dark:bg-[#1E1933]/85 md:dark:bg-[#1E1933]/65;
   }
 }

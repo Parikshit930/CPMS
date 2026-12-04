@@ -61,9 +61,9 @@ export function EntranceIntro() {
           role="dialog"
           aria-label="Welcome animation"
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, scale: 1.04 }}
-          transition={{ duration: 0.55, ease: easeSmooth }}
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-[#061121]/95 backdrop-blur-2xl px-4 select-none"
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.4, ease: easeSmooth }}
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-[#061121]/[0.97] md:backdrop-blur-xl px-4 select-none transform-gpu"
         >
           {/* Colourful Motion Graphics Aurora Orbs (GPU-composited 60fps) */}
           <motion.div
@@ -138,7 +138,6 @@ export function EntranceIntro() {
             {/* Colourful Letter-by-Letter Kinetic Brand Title */}
             <div
               className="flex flex-wrap items-center justify-center gap-x-0.5 sm:gap-x-1"
-              style={{ perspective: 900 }}
               aria-label={BRAND_TITLE}
             >
               {brandLetters.map((char, idx) => {
@@ -149,15 +148,14 @@ export function EntranceIntro() {
                 return (
                   <motion.span
                     key={`brand-${idx}`}
-                    initial={{ opacity: 0, y: 38, rotateX: -75, scale: 0.65 }}
-                    animate={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
+                    initial={{ opacity: 0, y: 24, scale: 0.85 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
                     transition={{
-                      type: 'spring',
-                      stiffness: 320,
-                      damping: 22,
-                      delay: 0.15 + idx * 0.045,
+                      duration: 0.35,
+                      delay: 0.1 + idx * 0.035,
+                      ease: easeSmooth,
                     }}
-                    className={`inline-block font-headline text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight bg-gradient-to-br ${grad} bg-clip-text text-transparent drop-shadow-[0_6px_18px_rgba(56,189,248,0.22)]`}
+                    className={`inline-block transform-gpu font-headline text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight bg-gradient-to-br ${grad} bg-clip-text text-transparent`}
                   >
                     {char}
                   </motion.span>
@@ -224,20 +222,14 @@ export function KineticHeadline({
             return (
               <motion.span
                 key={`char-${wIdx}-${cIdx}`}
-                initial={{ opacity: 0, y: 20, scale: 0.85 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
                 transition={{
-                  type: 'spring',
-                  stiffness: 340,
-                  damping: 24,
-                  delay: 0.06 + idx * 0.024,
+                  duration: 0.3,
+                  delay: 0.04 + idx * 0.018,
+                  ease: easeSmooth,
                 }}
-                whileHover={{
-                  y: -4,
-                  scale: 1.08,
-                  transition: { duration: 0.16 },
-                }}
-                className={`inline-block bg-gradient-to-br ${grad} bg-clip-text text-transparent animate-gradient-text cursor-default`}
+                className={`inline-block transform-gpu bg-gradient-to-br ${grad} bg-clip-text text-transparent`}
               >
                 {char}
               </motion.span>

@@ -9,6 +9,23 @@ export function AmbientBackdrop({ variant = 'default' }: { variant?: 'default' |
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden select-none"
     >
+      {/* Static lightweight glows on mobile for locked 60fps scrolling */}
+      <div
+        className="md:hidden absolute -top-24 -left-20 h-72 w-72 rounded-full"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(56,189,248,0.22) 0%, rgba(139,92,246,0.14) 50%, transparent 72%)',
+        }}
+      />
+      <div
+        className="md:hidden absolute top-1/3 -right-20 h-72 w-72 rounded-full"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(245,158,11,0.20) 0%, rgba(236,72,153,0.14) 50%, transparent 72%)',
+        }}
+      />
+
+      {/* Animated GPU-composited aurora orbs on desktop */}
       <motion.div
         animate={{
           x: [0, 42, -22, 0],
@@ -22,7 +39,7 @@ export function AmbientBackdrop({ variant = 'default' }: { variant?: 'default' |
             'radial-gradient(circle, rgba(56,189,248,0.28) 0%, rgba(139,92,246,0.20) 45%, rgba(236,72,153,0) 72%)',
         }}
         className={cn(
-          'absolute -top-32 -left-24 rounded-full transform-gpu',
+          'hidden md:block absolute -top-32 -left-24 rounded-full transform-gpu',
           variant === 'portal' ? 'h-[28rem] w-[28rem]' : 'h-[36rem] w-[36rem]'
         )}
       />
@@ -39,7 +56,7 @@ export function AmbientBackdrop({ variant = 'default' }: { variant?: 'default' |
             'radial-gradient(circle, rgba(245,158,11,0.26) 0%, rgba(236,72,153,0.20) 45%, rgba(168,85,247,0) 72%)',
         }}
         className={cn(
-          'absolute top-1/4 -right-28 rounded-full transform-gpu',
+          'hidden md:block absolute top-1/4 -right-28 rounded-full transform-gpu',
           variant === 'portal' ? 'h-[26rem] w-[26rem]' : 'h-[34rem] w-[34rem]'
         )}
       />
@@ -55,7 +72,7 @@ export function AmbientBackdrop({ variant = 'default' }: { variant?: 'default' |
           background:
             'radial-gradient(circle, rgba(16,185,129,0.24) 0%, rgba(45,212,191,0.18) 45%, rgba(99,102,241,0) 72%)',
         }}
-        className="absolute -bottom-32 left-1/3 h-[28rem] w-[28rem] rounded-full transform-gpu"
+        className="hidden md:block absolute -bottom-32 left-1/3 h-[28rem] w-[28rem] rounded-full transform-gpu"
       />
     </div>
   );
