@@ -23,6 +23,7 @@ import {
 import api, { authApi } from '../lib/api';
 import {
   disposeLandingAudio,
+  hasWelcomePlayed,
   playLandingWelcomeChime,
   playSoftPop,
 } from '../lib/sound';
@@ -88,24 +89,26 @@ export default function Landing() {
   }, []);
 
   useEffect(() => {
-    let unlocked = false;
-    const tryPlay = async () => {
-      if (unlocked) return;
-      const played = await playLandingWelcomeChime();
-      if (played) unlocked = true;
-    };
-    tryPlay();
+    let active = true;
+    playLandingWelcomeChime(false);
 
-    const onFirstInteract = () => {
-      tryPlay();
-      window.removeEventListener('pointerdown', onFirstInteract);
-      window.removeEventListener('keydown', onFirstInteract);
+    const onFirstInteract = async () => {
+      if (!active) return;
+      const played = await playLandingWelcomeChime(true);
+      if (played) {
+        window.removeEventListener('pointerdown', onFirstInteract);
+        window.removeEventListener('click', onFirstInteract);
+        window.removeEventListener('keydown', onFirstInteract);
+      }
     };
     window.addEventListener('pointerdown', onFirstInteract, { passive: true });
+    window.addEventListener('click', onFirstInteract, { passive: true });
     window.addEventListener('keydown', onFirstInteract, { passive: true });
 
     return () => {
+      active = false;
       window.removeEventListener('pointerdown', onFirstInteract);
+      window.removeEventListener('click', onFirstInteract);
       window.removeEventListener('keydown', onFirstInteract);
       disposeLandingAudio();
     };
@@ -118,7 +121,9 @@ export default function Landing() {
   }, [user, navigate]);
 
   const togglePortalCard = (portal: 'student' | 'admin') => {
-    playSoftPop();
+    if (hasWelcomePlayed()) {
+      playSoftPop();
+    }
     setOpenPortal((prev) => (prev === portal ? null : portal));
   };
 
