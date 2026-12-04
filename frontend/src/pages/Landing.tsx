@@ -28,11 +28,36 @@ import GoogleSignInButton from '../components/GoogleSignInButton';
 import { KineticHeadline } from '../components/EntranceIntro';
 
 const features = [
-  { icon: Brain, title: 'ML Auto-Triage', desc: 'NLP classification routes submitted complaints to the right department and category.' },
-  { icon: FileText, title: 'Smart Reporting', desc: 'Submit real campus issues with attachments, urgency prediction, and duplicate checks.' },
-  { icon: Shield, title: 'Role-Based Security', desc: 'Strict portal isolation with JWT authentication and scoped department permissions.' },
-  { icon: BarChart3, title: 'Live Analytics & SLA', desc: 'Real-time SLA tracking, resolution ETA forecasting, and CSV exports.' },
-  { icon: MessageSquare, title: 'Feedback Loop', desc: 'Post-resolution ratings from students feed back into campus quality tracking.' },
+  {
+    icon: Brain,
+    title: 'ML Auto-Triage',
+    desc: 'NLP classification routes submitted complaints to the right department and category.',
+    gradient: 'from-[#06B6D4] to-[#3B82F6]',
+  },
+  {
+    icon: FileText,
+    title: 'Smart Reporting',
+    desc: 'Submit real campus issues with attachments, urgency prediction, and duplicate checks.',
+    gradient: 'from-[#10B981] to-[#0D9488]',
+  },
+  {
+    icon: Shield,
+    title: 'Role-Based Security',
+    desc: 'Strict portal isolation with JWT authentication and scoped department permissions.',
+    gradient: 'from-[#8B5CF6] to-[#EC4899]',
+  },
+  {
+    icon: BarChart3,
+    title: 'Live Analytics & SLA',
+    desc: 'Real-time SLA tracking, resolution ETA forecasting, and CSV exports.',
+    gradient: 'from-[#F59E0B] to-[#EF4444]',
+  },
+  {
+    icon: MessageSquare,
+    title: 'Feedback Loop',
+    desc: 'Post-resolution ratings from students feed back into campus quality tracking.',
+    gradient: 'from-[#EC4899] to-[#6366F1]',
+  },
 ];
 
 export default function Landing() {
@@ -102,10 +127,10 @@ export default function Landing() {
   };
 
   return (
-    <div className="relative min-h-screen flex flex-col justify-between bg-gradient-to-b from-[#F5F3F0]/80 via-[#FBF9F6]/70 to-[#F5F3F0]/80 text-[#1B1C1A] dark:from-[#131412]/90 dark:via-[#1B1C1A]/85 dark:to-[#131412]/90 dark:text-[#E4E2DF] font-body antialiased transition-colors">
+    <div className="relative min-h-screen flex flex-col justify-between bg-gradient-to-br from-[#FDF4FF]/85 via-[#EFF6FF]/75 to-[#ECFDF5]/85 text-[#1E1B4B] dark:from-[#0D0B1A]/90 dark:via-[#111827]/85 dark:to-[#09151A]/90 dark:text-[#F3E8FF] font-body antialiased transition-colors">
       <AmbientBackdrop />
       {/* Institutional Header */}
-      <header className="bg-[#0B1F3A]/90 backdrop-blur-xl dark:bg-[#0E0E0D]/85 text-white border-b-2 border-[#805600] shadow-sm sticky top-0 z-50">
+      <header className="bg-gradient-to-r from-[#4338CA]/95 via-[#6D28D9]/95 to-[#DB2777]/90 backdrop-blur-xl dark:from-[#1E1B4B]/95 dark:via-[#4C1D95]/90 dark:to-[#831843]/85 text-white border-b-2 border-[#F59E0B] shadow-md sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 lg:px-6 py-3.5 flex items-center justify-between gap-4">
           <Link to="/" className="flex items-center gap-3 group">
             <img
@@ -162,8 +187,8 @@ export default function Landing() {
               transition={{ duration: 0.45 }}
               className="text-center flex flex-col items-center gap-2.5"
             >
-              <span className="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-[#FFEEDB] text-[#442C00] border border-[#805600]/30 dark:bg-[#875A00]/30 dark:text-[#FFDBA9] dark:border-[#F7BC62]/30 text-xs font-semibold">
-                <ShieldCheck className="w-4 h-4" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-gradient-to-r from-[#FCE7F3] via-[#EDE9FE] to-[#CFFAFE] text-[#4C1D95] border border-[#8B5CF6]/30 dark:from-[#4C1D95]/50 dark:via-[#831843]/40 dark:to-[#164E63]/50 dark:text-[#F5D0FE] dark:border-[#A78BFA]/30 text-xs font-semibold shadow-sm">
+                <ShieldCheck className="w-4 h-4 text-[#EC4899] dark:text-[#F472B6]" aria-hidden="true" />
                 <span>Official University Portal</span>
               </span>
               <KineticHeadline
@@ -184,18 +209,18 @@ export default function Landing() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: 0.08, ease: easeSmooth }}
                 whileHover={{ y: -3 }}
-                className="rounded-2xl border border-white/70 bg-white/75 backdrop-blur-xl dark:border-white/10 dark:bg-[#1F201E]/75 hover:border-[#0B1F3A]/50 dark:hover:border-[#B5C7EA]/50 overflow-hidden shadow-[0_12px_40px_rgba(11,31,58,0.08)] hover:shadow-[0_18px_48px_rgba(11,31,58,0.14)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.4)] transition-colors duration-200 flex flex-col"
+                className="rounded-2xl border border-white/75 bg-white/75 backdrop-blur-xl dark:border-white/15 dark:bg-[#1A162D]/75 hover:border-[#6366F1]/60 dark:hover:border-[#A78BFA]/60 overflow-hidden shadow-[0_12px_40px_rgba(79,70,229,0.12)] hover:shadow-[0_18px_48px_rgba(99,102,241,0.22)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.45)] transition-colors duration-200 flex flex-col"
               >
-                <div className="h-1.5 w-full bg-gradient-to-r from-[#0B1F3A] to-[#1F314D] dark:from-[#B5C7EA] dark:to-[#4D5F7D]" />
+                <div className="h-1.5 w-full bg-gradient-to-r from-[#06B6D4] via-[#6366F1] to-[#EC4899]" />
 
                 <button
                   type="button"
                   aria-expanded={openPortal === 'student'}
                   onClick={() => togglePortalCard('student')}
-                  className="w-full text-left p-6 lg:p-7 flex items-center justify-between gap-4 hover:bg-[#F5F3F0]/60 dark:hover:bg-[#2A2A28]/60 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0B1F3A]"
+                  className="w-full text-left p-6 lg:p-7 flex items-center justify-between gap-4 hover:bg-[#F5F3FF]/70 dark:hover:bg-white/5 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#6366F1]"
                 >
                   <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-lg bg-[#0B1F3A] text-white dark:bg-[#B5C7EA] dark:text-[#0B1F3A] shadow-sm flex items-center justify-center shrink-0">
+                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#06B6D4] via-[#4F46E5] to-[#7C3AED] text-white shadow-md flex items-center justify-center shrink-0">
                       <GraduationCap className="w-6 h-6" aria-hidden="true" />
                     </div>
                     <div className="flex flex-col gap-1">
@@ -277,7 +302,7 @@ export default function Landing() {
                           <button
                             type="submit"
                             disabled={studentLoading}
-                            className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#0B1F3A] text-white hover:bg-[#1F314D] dark:bg-[#B5C7EA] dark:text-[#0B1F3A] dark:hover:bg-[#cddbf2] shadow-sm hover:shadow-md active:scale-[0.99] transition-all text-sm font-semibold disabled:opacity-60"
+                            className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-gradient-to-r from-[#4F46E5] via-[#7C3AED] to-[#EC4899] text-white hover:opacity-95 shadow-md hover:shadow-lg active:scale-[0.99] transition-all text-sm font-semibold disabled:opacity-60"
                           >
                             <LogIn className="w-4 h-4" aria-hidden="true" />
                             <span>{studentLoading ? 'Signing in...' : 'Sign in to Student Portal'}</span>
@@ -303,18 +328,18 @@ export default function Landing() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: 0.16, ease: easeSmooth }}
                 whileHover={{ y: -3 }}
-                className="rounded-2xl border border-white/70 bg-white/75 backdrop-blur-xl dark:border-white/10 dark:bg-[#1F201E]/75 hover:border-[#805600]/60 dark:hover:border-[#F7BC62]/60 overflow-hidden shadow-[0_12px_40px_rgba(11,31,58,0.08)] hover:shadow-[0_18px_48px_rgba(128,86,0,0.14)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.4)] transition-colors duration-200 flex flex-col"
+                className="rounded-2xl border border-white/75 bg-white/75 backdrop-blur-xl dark:border-white/15 dark:bg-[#1A162D]/75 hover:border-[#EC4899]/60 dark:hover:border-[#F472B6]/60 overflow-hidden shadow-[0_12px_40px_rgba(236,72,153,0.10)] hover:shadow-[0_18px_48px_rgba(245,158,11,0.20)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.45)] transition-colors duration-200 flex flex-col"
               >
-                <div className="h-1.5 w-full bg-gradient-to-r from-[#805600] to-[#0B1F3A] dark:from-[#F7BC62] dark:to-[#B5C7EA]" />
+                <div className="h-1.5 w-full bg-gradient-to-r from-[#F59E0B] via-[#EC4899] to-[#8B5CF6]" />
 
                 <button
                   type="button"
                   aria-expanded={openPortal === 'admin'}
                   onClick={() => togglePortalCard('admin')}
-                  className="w-full text-left p-6 lg:p-7 flex items-center justify-between gap-4 hover:bg-[#F5F3F0]/60 dark:hover:bg-[#2A2A28]/60 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#805600]"
+                  className="w-full text-left p-6 lg:p-7 flex items-center justify-between gap-4 hover:bg-[#FDF2F8]/70 dark:hover:bg-white/5 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#EC4899]"
                 >
                   <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-lg bg-[#FFEEDB] text-[#442C00] border border-[#805600]/30 dark:bg-[#875A00]/40 dark:text-[#FFDBA9] dark:border-[#F7BC62]/30 shadow-sm flex items-center justify-center shrink-0">
+                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#F59E0B] via-[#F97316] to-[#EC4899] text-white shadow-md flex items-center justify-center shrink-0">
                       <Building2 className="w-6 h-6" aria-hidden="true" />
                     </div>
                     <div className="flex flex-col gap-1">
@@ -396,7 +421,7 @@ export default function Landing() {
                           <button
                             type="submit"
                             disabled={adminLoading}
-                            className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#0B1F3A] text-white hover:bg-[#1F314D] dark:bg-[#F7BC62] dark:text-[#442C00] dark:hover:bg-[#f9ca80] shadow-sm hover:shadow-md active:scale-[0.99] transition-all text-sm font-semibold disabled:opacity-60"
+                            className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-gradient-to-r from-[#F59E0B] via-[#F97316] to-[#EC4899] text-white hover:opacity-95 shadow-md hover:shadow-lg active:scale-[0.99] transition-all text-sm font-semibold disabled:opacity-60"
                           >
                             <LogIn className="w-4 h-4" aria-hidden="true" />
                             <span>{adminLoading ? 'Signing in...' : 'Sign in to Department Portal'}</span>
@@ -449,7 +474,7 @@ export default function Landing() {
                   whileHover={{ y: -5, transition: { duration: 0.2 } }}
                   className="glass-box-hover p-5"
                 >
-                  <div className="w-11 h-11 rounded-xl bg-[#0B1F3A] text-white dark:bg-[#B5C7EA] dark:text-[#0B1F3A] flex items-center justify-center shadow-sm">
+                  <div className={`w-11 h-11 rounded-xl bg-gradient-to-br ${f.gradient} text-white flex items-center justify-center shadow-md`}>
                     <f.icon className="h-5 w-5" />
                   </div>
                   <h3 className="mt-4 font-semibold text-[#1B1C1A] dark:text-[#E4E2DF]">{f.title}</h3>

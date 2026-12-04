@@ -48,7 +48,7 @@ export default function ForgotPassword() {
         className="w-full max-w-md"
       >
         <Card className="overflow-hidden">
-          <div className="h-1.5 bg-gradient-to-r from-[#0B1F3A] to-[#805600] dark:from-[#B5C7EA] dark:to-[#F7BC62]" />
+          <div className="h-1.5 bg-gradient-to-r from-[#06B6D4] via-[#8B5CF6] to-[#EC4899]" />
           <CardHeader>
             <CardTitle className="font-heading text-2xl">Forgot Password</CardTitle>
             <p className="text-sm text-slate-600 dark:text-slate-400">

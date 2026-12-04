@@ -90,7 +90,7 @@ export default function AdminLogin() {
         className="w-full max-w-md"
       >
         <Card className="overflow-hidden">
-          <div className="h-1.5 bg-gradient-to-r from-[#805600] to-[#0B1F3A] dark:from-[#F7BC62] dark:to-[#B5C7EA]" />
+          <div className="h-1.5 bg-gradient-to-r from-[#F59E0B] via-[#EC4899] to-[#8B5CF6]" />
           <CardHeader className="text-center pb-2">
             <div className="mx-auto w-14 h-14 rounded-lg bg-[#FFEEDB] text-[#442C00] border border-[#805600]/30 dark:bg-[#875A00]/40 dark:text-[#FFDBA9] dark:border-[#F7BC62]/30 flex items-center justify-center mb-3 shadow-sm">
               <Building2 className="h-8 w-8" />

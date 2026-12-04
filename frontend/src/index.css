@@ -4,22 +4,22 @@
 
 @layer base {
   :root {
-    --primary: #0B1F3A;
-    --accent: #805600;
-    --success: #146C43;
-    --warning: #8C5000;
-    --destructive: #BA1A1A;
-    --background: #FBF9F6;
-    --foreground: #1B1C1A;
+    --primary: #4F46E5;
+    --accent: #EC4899;
+    --success: #10B981;
+    --warning: #F59E0B;
+    --destructive: #EF4444;
+    --background: #FAF5FF;
+    --foreground: #1E1B4B;
   }
   .dark {
-    --primary: #B5C7EA;
-    --accent: #F7BC62;
-    --background: #131412;
-    --foreground: #E4E2DF;
+    --primary: #A78BFA;
+    --accent: #F472B6;
+    --background: #0D0B1A;
+    --foreground: #F3E8FF;
   }
   body {
-    @apply font-body bg-[#FBF9F6] text-[#1B1C1A] dark:bg-[#131412] dark:text-[#E4E2DF] antialiased transition-colors duration-200;
+    @apply font-body bg-gradient-to-br from-[#FDF4FF] via-[#EFF6FF] to-[#ECFDF5] text-[#1E1B4B] dark:from-[#0D0B1A] dark:via-[#111827] dark:to-[#09151A] dark:text-[#F3E8FF] antialiased transition-colors duration-200;
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-heading font-semibold;
@@ -28,13 +28,13 @@
 
 @layer components {
   .glass-box {
-    @apply rounded-2xl border border-white/60 bg-white/70 backdrop-blur-md shadow-[0_8px_32px_rgba(11,31,58,0.07)] transition-all duration-300 dark:border-white/10 dark:bg-[#1F201E]/70 dark:shadow-[0_8px_32px_rgba(0,0,0,0.35)];
+    @apply rounded-2xl border border-white/75 bg-white/70 backdrop-blur-md shadow-[0_8px_32px_rgba(79,70,229,0.10)] transition-all duration-300 dark:border-white/15 dark:bg-[#1A162D]/70 dark:shadow-[0_8px_32px_rgba(0,0,0,0.45)];
   }
   .glass-box-hover {
-    @apply glass-box hover:bg-white/85 hover:border-[#805600]/35 hover:shadow-[0_14px_38px_rgba(11,31,58,0.12)] hover:-translate-y-0.5 dark:hover:bg-[#262724]/85 dark:hover:border-[#F7BC62]/35 dark:hover:shadow-[0_14px_38px_rgba(0,0,0,0.48)];
+    @apply glass-box hover:bg-white/85 hover:border-[#8B5CF6]/50 hover:shadow-[0_14px_40px_rgba(139,92,246,0.20)] hover:-translate-y-0.5 dark:hover:bg-[#231D3D]/85 dark:hover:border-[#F472B6]/45 dark:hover:shadow-[0_14px_40px_rgba(236,72,153,0.22)];
   }
   .glass-subtle {
-    @apply rounded-xl border border-[#C4C6CE]/50 bg-white/55 backdrop-blur-sm transition-colors duration-200 dark:border-white/10 dark:bg-[#1B1C1A]/60;
+    @apply rounded-xl border border-[#C4B5FD]/50 bg-white/60 backdrop-blur-sm transition-colors duration-200 dark:border-white/15 dark:bg-[#1E1933]/65;
   }
   .animate-gradient-text {
     background-size: 220% 220%;

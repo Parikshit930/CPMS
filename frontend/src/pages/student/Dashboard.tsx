@@ -62,65 +62,65 @@ export default function StudentDashboard() {
 
       <StaggerGrid className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StaggerItem hoverLift>
-          <Card className="border-l-4 border-l-[#0B1F3A] dark:border-l-[#B5C7EA]">
+          <Card className="border-l-4 border-l-[#6366F1]">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-[#44474D] dark:text-[#C4C6CE]">Total Complaints</CardTitle>
-              <div className="h-8 w-8 rounded-lg bg-[#0B1F3A]/10 dark:bg-[#B5C7EA]/15 flex items-center justify-center">
-                <FileText className="h-4 w-4 text-[#0B1F3A] dark:text-[#B5C7EA]" />
+              <CardTitle className="text-sm font-medium text-[#4C1D95]/80 dark:text-[#C4B5FD]">Total Complaints</CardTitle>
+              <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-[#6366F1] to-[#8B5CF6] text-white shadow-sm flex items-center justify-center">
+                <FileText className="h-4 w-4" />
               </div>
             </CardHeader>
             <CardContent>
-              <p className="text-3xl font-bold text-[#1B1C1A] dark:text-[#E4E2DF]">{stats?.total ?? 0}</p>
+              <p className="text-3xl font-bold text-[#4F46E5] dark:text-[#A78BFA]">{stats?.total ?? 0}</p>
             </CardContent>
           </Card>
         </StaggerItem>
 
         <StaggerItem hoverLift>
-          <Card className="border-l-4 border-l-[#805600] dark:border-l-[#F7BC62]">
+          <Card className="border-l-4 border-l-[#F59E0B]">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-[#44474D] dark:text-[#C4C6CE]">Pending</CardTitle>
-              <div className="h-8 w-8 rounded-lg bg-[#FFEEDB]/80 dark:bg-[#875A00]/30 flex items-center justify-center">
-                <Clock className="h-4 w-4 text-[#805600] dark:text-[#F7BC62]" />
+              <CardTitle className="text-sm font-medium text-[#92400E] dark:text-[#FCD34D]">Pending</CardTitle>
+              <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-[#F59E0B] to-[#EC4899] text-white shadow-sm flex items-center justify-center">
+                <Clock className="h-4 w-4" />
               </div>
             </CardHeader>
             <CardContent>
-              <p className="text-3xl font-bold text-[#805600] dark:text-[#F7BC62]">{pending}</p>
+              <p className="text-3xl font-bold text-[#D97706] dark:text-[#FBBF24]">{pending}</p>
             </CardContent>
           </Card>
         </StaggerItem>
 
         <StaggerItem hoverLift>
-          <Card className="border-l-4 border-l-blue-600 dark:border-l-blue-400">
+          <Card className="border-l-4 border-l-[#06B6D4]">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-[#44474D] dark:text-[#C4C6CE]">In Progress</CardTitle>
-              <div className="h-8 w-8 rounded-lg bg-blue-100/80 dark:bg-blue-950/50 flex items-center justify-center">
-                <TrendingUp className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+              <CardTitle className="text-sm font-medium text-[#155E75] dark:text-[#67E8F9]">In Progress</CardTitle>
+              <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-[#06B6D4] to-[#3B82F6] text-white shadow-sm flex items-center justify-center">
+                <TrendingUp className="h-4 w-4" />
               </div>
             </CardHeader>
             <CardContent>
-              <p className="text-3xl font-bold text-blue-600 dark:text-blue-400">{inProgress}</p>
+              <p className="text-3xl font-bold text-[#0891B2] dark:text-[#22D3EE]">{inProgress}</p>
             </CardContent>
           </Card>
         </StaggerItem>
 
         <StaggerItem hoverLift>
-          <Card className="border-l-4 border-l-[#146C43] dark:border-l-emerald-400">
+          <Card className="border-l-4 border-l-[#10B981]">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-[#44474D] dark:text-[#C4C6CE]">Resolved</CardTitle>
-              <div className="h-8 w-8 rounded-lg bg-[#D1F2E1]/80 dark:bg-emerald-950/50 flex items-center justify-center">
-                <CheckCircle2 className="h-4 w-4 text-[#146C43] dark:text-emerald-400" />
+              <CardTitle className="text-sm font-medium text-[#065F46] dark:text-[#6EE7B7]">Resolved</CardTitle>
+              <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-[#10B981] to-[#14B8A6] text-white shadow-sm flex items-center justify-center">
+                <CheckCircle2 className="h-4 w-4" />
               </div>
             </CardHeader>
             <CardContent>
-              <p className="text-3xl font-bold text-[#146C43] dark:text-emerald-400">{resolved}</p>
+              <p className="text-3xl font-bold text-[#059669] dark:text-[#34D399]">{resolved}</p>
             </CardContent>
           </Card>
         </StaggerItem>
       </StaggerGrid>
 
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-        <Card className="overflow-hidden bg-gradient-to-br from-[#F5F3F0]/80 to-white/75 dark:from-[#1F201E]/80 dark:to-[#1B1C1A]/75">
-          <div className="h-1 bg-gradient-to-r from-[#0B1F3A] to-[#805600] dark:from-[#B5C7EA] dark:to-[#F7BC62]" />
+        <Card className="overflow-hidden bg-gradient-to-br from-[#F5F3FF]/80 via-white/75 to-[#ECFEFF]/80 dark:from-[#1E1933]/80 dark:to-[#161229]/75">
+          <div className="h-1.5 bg-gradient-to-r from-[#06B6D4] via-[#8B5CF6] to-[#EC4899]" />
           <CardHeader>
             <CardTitle className="font-headline text-xl text-[#1B1C1A] dark:text-[#E4E2DF]">Quick Actions</CardTitle>
             <p className="text-sm text-[#44474D] dark:text-[#C4C6CE]">

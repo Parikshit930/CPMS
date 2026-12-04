@@ -8,7 +8,7 @@ export default function Privacy() {
   return (
     <div className="relative min-h-screen bg-[#FBF9F6]/85 text-[#1B1C1A] dark:bg-[#131412]/90 dark:text-[#E4E2DF]">
       <AmbientBackdrop />
-      <header className="sticky top-0 z-40 border-b-2 border-[#805600] bg-[#0B1F3A]/90 backdrop-blur-xl text-white dark:bg-[#0E0E0D]/85">
+      <header className="sticky top-0 z-40 border-b-2 border-[#F59E0B] bg-gradient-to-r from-[#4338CA]/95 via-[#6D28D9]/95 to-[#DB2777]/90 backdrop-blur-xl text-white dark:from-[#1E1B4B]/95 dark:via-[#4C1D95]/90 dark:to-[#831843]/85">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
           <Link to="/" className="font-headline text-xl font-semibold text-white">
             KRMU Problem Management System

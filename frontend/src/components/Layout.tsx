@@ -68,9 +68,9 @@ export default function Layout() {
   const nav = isStudent ? studentNav : isDeptAdmin ? adminNavDept : adminNavFull;
 
   return (
-    <div className="relative min-h-screen bg-[#FBF9F6]/85 text-[#1B1C1A] dark:bg-[#131412]/90 dark:text-[#E4E2DF]">
+    <div className="relative min-h-screen bg-gradient-to-br from-[#FDF4FF]/80 via-[#EFF6FF]/75 to-[#ECFDF5]/80 text-[#1E1B4B] dark:from-[#0D0B1A]/90 dark:via-[#111827]/90 dark:to-[#09151A]/90 dark:text-[#F3E8FF]">
       <AmbientBackdrop variant="portal" />
-      <header className="sticky top-0 z-40 border-b-2 border-[#805600] bg-[#0B1F3A]/90 backdrop-blur-xl text-white shadow-sm dark:bg-[#0E0E0D]/85">
+      <header className="sticky top-0 z-40 border-b-2 border-[#F59E0B] bg-gradient-to-r from-[#4338CA]/95 via-[#6D28D9]/95 to-[#DB2777]/90 backdrop-blur-xl text-white shadow-md dark:from-[#1E1B4B]/95 dark:via-[#4C1D95]/90 dark:to-[#831843]/85">
         <div className="flex h-16 items-center justify-between gap-2 px-3 sm:px-5">
           <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
             <Button
@@ -154,19 +154,19 @@ export default function Layout() {
       <div className="flex">
         <aside
           className={cn(
-            'fixed inset-y-0 left-0 z-30 w-64 lg:w-60 border-r border-white/60 bg-white/75 backdrop-blur-xl pt-16 transition-transform duration-300 dark:border-white/10 dark:bg-[#1B1C1A]/75 lg:translate-x-0 overflow-y-auto',
+            'fixed inset-y-0 left-0 z-30 w-64 lg:w-60 border-r border-white/70 bg-white/70 backdrop-blur-xl pt-16 transition-transform duration-300 dark:border-white/10 dark:bg-[#161229]/75 lg:translate-x-0 overflow-y-auto',
             sidebarOpen ? 'translate-x-0' : '-translate-x-full'
           )}
         >
-          <div className="p-4 border-b border-[#C4C6CE]/40 dark:border-white/10">
-            <div className="rounded-xl bg-[#F5F3F0]/80 backdrop-blur-md dark:bg-[#1F201E]/75 p-3 border border-white/60 dark:border-white/10 shadow-sm">
-              <p className="text-xs font-semibold text-[#1B1C1A] dark:text-[#E4E2DF] truncate">
+          <div className="p-4 border-b border-[#C4B5FD]/40 dark:border-white/10">
+            <div className="rounded-xl bg-gradient-to-br from-[#F5F3FF]/85 via-white/80 to-[#ECFEFF]/85 backdrop-blur-md dark:from-[#241E42]/80 dark:to-[#1A162D]/80 p-3 border border-[#C4B5FD]/50 dark:border-white/10 shadow-sm">
+              <p className="text-xs font-semibold text-[#1E1B4B] dark:text-[#F3E8FF] truncate">
                 {user?.full_name}
               </p>
-              <p className="text-[11px] text-[#44474D] dark:text-[#C4C6CE] truncate mt-0.5">
+              <p className="text-[11px] text-[#4C1D95]/80 dark:text-[#C4B5FD] truncate mt-0.5">
                 {user?.email}
               </p>
-              <span className="mt-2 inline-flex items-center rounded-full bg-[#FFEEDB]/90 text-[#442C00] dark:bg-[#875A00]/40 dark:text-[#FFDBA9] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide">
+              <span className="mt-2 inline-flex items-center rounded-full bg-gradient-to-r from-[#FCE7F3] to-[#EDE9FE] text-[#6D28D9] dark:from-[#4C1D95]/60 dark:to-[#831843]/60 dark:text-[#F5D0FE] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide">
                 {isStudent ? 'Student' : isDeptAdmin ? (user?.department_name || 'Department Admin') : 'Super Admin'}
               </span>
             </div>
@@ -187,10 +187,8 @@ export default function Layout() {
                   className={cn(
                     'relative flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors duration-200',
                     active
-                      ? isStudent
-                        ? 'text-white dark:text-[#0B1F3A]'
-                        : 'text-white dark:text-[#442C00]'
-                      : 'text-[#44474D] hover:bg-white/60 hover:text-[#1B1C1A] dark:text-[#C4C6CE] dark:hover:bg-white/10 dark:hover:text-white'
+                      ? 'text-white'
+                      : 'text-[#4C1D95]/80 hover:bg-white/70 hover:text-[#1E1B4B] dark:text-[#C4B5FD] dark:hover:bg-white/10 dark:hover:text-white'
                   )}
                 >
                   {active && (
@@ -198,10 +196,10 @@ export default function Layout() {
                       layoutId="portal-sidebar-active"
                       transition={{ type: 'spring', stiffness: 380, damping: 32 }}
                       className={cn(
-                        'absolute inset-0 rounded-xl shadow-sm',
+                        'absolute inset-0 rounded-xl shadow-md',
                         isStudent
-                          ? 'bg-[#0B1F3A] dark:bg-[#B5C7EA]'
-                          : 'bg-[#805600] dark:bg-[#F7BC62]'
+                          ? 'bg-gradient-to-r from-[#4F46E5] via-[#7C3AED] to-[#EC4899]'
+                          : 'bg-gradient-to-r from-[#F59E0B] via-[#F97316] to-[#EC4899]'
                       )}
                     />
                   )}

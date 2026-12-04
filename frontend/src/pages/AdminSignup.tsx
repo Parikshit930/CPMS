@@ -127,7 +127,7 @@ export default function AdminSignup() {
         className="w-full max-w-md"
       >
         <Card className="overflow-hidden">
-          <div className="h-1.5 bg-gradient-to-r from-[#805600] to-[#0B1F3A] dark:from-[#F7BC62] dark:to-[#B5C7EA]" />
+          <div className="h-1.5 bg-gradient-to-r from-[#F59E0B] via-[#EC4899] to-[#8B5CF6]" />
           <CardHeader>
             <div className="mx-auto w-14 h-14 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center mb-3">
               <Building2 className="h-8 w-8 text-amber-600 dark:text-amber-400" />

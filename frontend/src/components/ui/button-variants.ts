@@ -6,15 +6,15 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          'bg-[#0B1F3A] text-white shadow hover:bg-[#1F314D] dark:bg-[#B5C7EA] dark:text-[#0B1F3A] dark:hover:bg-[#cddbf2]',
+          'bg-gradient-to-r from-[#4F46E5] via-[#7C3AED] to-[#EC4899] text-white shadow-md hover:opacity-95 hover:shadow-lg dark:from-[#6366F1] dark:via-[#8B5CF6] dark:to-[#EC4899]',
         accent:
-          'bg-[#805600] text-white shadow hover:bg-[#6b4700] dark:bg-[#F7BC62] dark:text-[#442C00] dark:hover:bg-[#f9ca80]',
-        destructive: 'bg-destructive text-white shadow hover:opacity-90',
+          'bg-gradient-to-r from-[#F59E0B] via-[#F97316] to-[#EC4899] text-white shadow-md hover:opacity-95 hover:shadow-lg',
+        destructive: 'bg-gradient-to-r from-[#EF4444] to-[#EC4899] text-white shadow hover:opacity-90',
         outline:
-          'border-2 border-[#0B1F3A] bg-transparent text-[#0B1F3A] hover:bg-[#0B1F3A]/10 dark:border-[#B5C7EA] dark:text-[#B5C7EA] dark:hover:bg-[#B5C7EA]/10',
+          'border-2 border-[#7C3AED]/60 bg-white/50 backdrop-blur-sm text-[#4F46E5] hover:bg-[#7C3AED]/10 dark:border-[#A78BFA]/60 dark:bg-white/5 dark:text-[#C4B5FD] dark:hover:bg-[#A78BFA]/15',
         ghost:
-          'text-[#1B1C1A] hover:bg-[#EFEEEB] dark:text-[#E4E2DF] dark:hover:bg-[#2A2A28]',
-        link: 'text-[#805600] dark:text-[#F7BC62] underline-offset-4 hover:underline',
+          'text-[#1E1B4B] hover:bg-[#8B5CF6]/10 dark:text-[#F3E8FF] dark:hover:bg-white/10',
+        link: 'text-[#7C3AED] dark:text-[#F472B6] underline-offset-4 hover:underline',
       },
       size: {
         sm: 'h-9 px-3 text-sm',

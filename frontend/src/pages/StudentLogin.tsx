@@ -90,7 +90,7 @@ export default function StudentLogin() {
         className="w-full max-w-md"
       >
         <Card className="overflow-hidden">
-          <div className="h-1.5 bg-gradient-to-r from-[#0B1F3A] to-[#1F314D] dark:from-[#B5C7EA] dark:to-[#4D5F7D]" />
+          <div className="h-1.5 bg-gradient-to-r from-[#06B6D4] via-[#6366F1] to-[#EC4899]" />
           <CardHeader className="text-center pb-2">
             <div className="mx-auto w-14 h-14 rounded-lg bg-[#0B1F3A] text-white dark:bg-[#B5C7EA] dark:text-[#0B1F3A] flex items-center justify-center mb-3 shadow-sm">
               <GraduationCap className="h-8 w-8" />

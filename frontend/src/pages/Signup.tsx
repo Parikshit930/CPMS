@@ -100,7 +100,7 @@ export default function Signup() {
         className="w-full max-w-md"
       >
         <Card className="overflow-hidden">
-          <div className="h-1.5 bg-gradient-to-r from-[#0B1F3A] to-[#1F314D] dark:from-[#B5C7EA] dark:to-[#4D5F7D]" />
+          <div className="h-1.5 bg-gradient-to-r from-[#06B6D4] via-[#6366F1] to-[#EC4899]" />
           <CardHeader>
             <CardTitle className="font-heading text-2xl">Student Sign Up</CardTitle>
             <p className="text-sm text-slate-600 dark:text-slate-400">
