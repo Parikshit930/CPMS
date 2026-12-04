@@ -3,6 +3,7 @@ import { MotionConfig } from 'framer-motion';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ToastProvider } from './components/Toast';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { EntranceIntro } from './components/EntranceIntro';
 import Layout from './components/Layout';
 import Landing from './pages/Landing';
 import About from './pages/About';
@@ -151,6 +152,7 @@ export default function App() {
         <ErrorBoundary>
           <AuthProvider>
             <ToastProvider>
+              <EntranceIntro />
               <AppRoutes />
             </ToastProvider>
           </AuthProvider>

@@ -25,6 +25,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../hooks/useTheme';
 import { useToast } from '../components/Toast';
 import GoogleSignInButton from '../components/GoogleSignInButton';
+import { KineticHeadline } from '../components/EntranceIntro';
 
 const features = [
   { icon: Brain, title: 'ML Auto-Triage', desc: 'NLP classification routes submitted complaints to the right department and category.' },
@@ -165,9 +166,10 @@ export default function Landing() {
                 <ShieldCheck className="w-4 h-4" aria-hidden="true" />
                 <span>Official University Portal</span>
               </span>
-              <h1 className="font-headline text-3xl sm:text-5xl font-semibold tracking-tight text-[#1B1C1A] dark:text-[#E4E2DF] text-balance">
-                Problem Management System
-              </h1>
+              <KineticHeadline
+                text="Problem Management System"
+                className="font-headline text-3xl sm:text-5xl font-semibold tracking-tight text-balance"
+              />
               <p className="text-base text-[#44474D] dark:text-[#C4C6CE] max-w-prose text-pretty">
                 Select your portal below to submit, track, or resolve campus and academic issues.
               </p>

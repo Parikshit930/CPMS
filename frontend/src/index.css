@@ -36,4 +36,17 @@
   .glass-subtle {
     @apply rounded-xl border border-[#C4C6CE]/50 bg-white/55 backdrop-blur-sm transition-colors duration-200 dark:border-white/10 dark:bg-[#1B1C1A]/60;
   }
+  .animate-gradient-text {
+    background-size: 220% 220%;
+    animation: krmu-gradient-flow 6s ease infinite;
+  }
+}
+
+@keyframes krmu-gradient-flow {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
 }
