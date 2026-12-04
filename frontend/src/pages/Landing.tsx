@@ -19,16 +19,12 @@ import {
   LogIn,
   Moon,
   Sun,
-  Volume2,
-  VolumeX,
 } from 'lucide-react';
 import api, { authApi } from '../lib/api';
 import {
   disposeLandingAudio,
-  isLandingSoundEnabled,
   playLandingWelcomeChime,
   playSoftPop,
-  setLandingSoundEnabled,
 } from '../lib/sound';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../hooks/useTheme';
@@ -76,7 +72,6 @@ export default function Landing() {
   const { addToast } = useToast();
 
   const [openPortal, setOpenPortal] = useState<'student' | 'admin' | null>(null);
-  const [soundOn, setSoundOn] = useState(() => isLandingSoundEnabled());
 
   const [studentEmail, setStudentEmail] = useState('');
   const [studentPassword, setStudentPassword] = useState('');
@@ -125,15 +120,6 @@ export default function Landing() {
   const togglePortalCard = (portal: 'student' | 'admin') => {
     playSoftPop();
     setOpenPortal((prev) => (prev === portal ? null : portal));
-  };
-
-  const toggleSound = () => {
-    const next = !soundOn;
-    setSoundOn(next);
-    setLandingSoundEnabled(next);
-    if (next) {
-      playLandingWelcomeChime();
-    }
   };
 
   const handlePortalLogin = async (e: React.FormEvent, portal: 'student' | 'admin') => {
@@ -202,16 +188,6 @@ export default function Landing() {
               <Link to="/help" className="hover:text-white transition-colors">Help</Link>
               <Link to="/contact" className="hover:text-white transition-colors">Contact</Link>
             </nav>
-
-            <button
-              type="button"
-              onClick={toggleSound}
-              aria-label={soundOn ? 'Mute landing sound' : 'Enable landing sound'}
-              title={soundOn ? 'Mute landing sound' : 'Enable landing sound'}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/15 border border-white/25 text-white hover:bg-white/25 transition-colors"
-            >
-              {soundOn ? <Volume2 className="w-4 h-4 text-[#FDE68A]" /> : <VolumeX className="w-4 h-4 text-white/70" />}
-            </button>
 
             <button
               type="button"

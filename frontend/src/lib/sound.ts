@@ -1,33 +1,15 @@
 /**
  * Lightweight Web Audio synthesizer scoped strictly to the Landing page.
- * Produces soft, adorable chimes with zero external audio asset latency.
+ * Plays automatically with the landing animation without UI controls.
  */
 
-const SOUND_PREF_KEY = 'krmu_landing_sound';
 let sharedCtx: AudioContext | null = null;
-
-export function isLandingSoundEnabled(): boolean {
-  try {
-    return localStorage.getItem(SOUND_PREF_KEY) !== 'off';
-  } catch {
-    return true;
-  }
-}
-
-export function setLandingSoundEnabled(enabled: boolean): void {
-  try {
-    localStorage.setItem(SOUND_PREF_KEY, enabled ? 'on' : 'off');
-  } catch {
-    // Ignore storage errors
-  }
-  if (!enabled) {
-    disposeLandingAudio();
-  }
-}
 
 function getAudioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
-  const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  const AudioCtx =
+    window.AudioContext ||
+    (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!AudioCtx) return null;
   if (!sharedCtx || sharedCtx.state === 'closed') {
     sharedCtx = new AudioCtx();
@@ -36,7 +18,6 @@ function getAudioContext(): AudioContext | null {
 }
 
 export async function playLandingWelcomeChime(): Promise<boolean> {
-  if (!isLandingSoundEnabled()) return false;
   const ctx = getAudioContext();
   if (!ctx) return false;
   if (ctx.state === 'suspended') {
@@ -48,7 +29,6 @@ export async function playLandingWelcomeChime(): Promise<boolean> {
   }
   if (ctx.state !== 'running') return false;
 
-  // Warm ascending major-7th chime: C5, E5, G5, B5, C6
   const notes = [523.25, 659.25, 783.99, 987.77, 1046.5];
   const now = ctx.currentTime;
 
@@ -73,7 +53,6 @@ export async function playLandingWelcomeChime(): Promise<boolean> {
 }
 
 export function playSoftPop(): void {
-  if (!isLandingSoundEnabled()) return;
   const ctx = getAudioContext();
   if (!ctx) return;
   if (ctx.state === 'suspended') {
