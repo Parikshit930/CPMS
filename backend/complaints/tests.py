@@ -221,7 +221,7 @@ class CpmsSecurityAndMlTests(APITestCase):
         self.assertEqual(cfg.status_code, status.HTTP_200_OK)
         self.assertTrue(cfg.data['enabled'])
 
-        # 2. Unregistered Gmail is blocked on BOTH admin and student portals (no login without signup)
+        # 2. Unregistered Gmail is blocked on admin portal, but auto-registers on student portal
         admin_attempt = self.client.post(
             '/api/auth/google/',
             {'credential': 'fake-jwt-token', 'portal': 'admin'},
@@ -230,14 +230,18 @@ class CpmsSecurityAndMlTests(APITestCase):
         self.assertEqual(admin_attempt.status_code, status.HTTP_403_FORBIDDEN)
         self.assertTrue(admin_attempt.data.get('requires_signup'))
 
-        student_unreg = self.client.post(
+        student_auto_signup = self.client.post(
             '/api/auth/google/',
             {'credential': 'fake-jwt-token', 'portal': 'student'},
             format='json',
         )
-        self.assertEqual(student_unreg.status_code, status.HTTP_403_FORBIDDEN)
-        self.assertTrue(student_unreg.data.get('requires_signup'))
-        self.assertFalse(User.objects.filter(email='newstudent@gmail.com').exists())
+        self.assertEqual(student_auto_signup.status_code, status.HTTP_201_CREATED)
+        self.assertTrue(student_auto_signup.data.get('is_new_user'))
+        self.assertIn('access', student_auto_signup.data)
+        self.assertTrue(User.objects.filter(email='newstudent@gmail.com', role=User.Role.STUDENT).exists())
+
+        # Clean up auto-created Google user to also test password-protected account linking
+        User.objects.filter(email='newstudent@gmail.com').delete()
 
         # 3. Student signs up with valid password and gets immediate JWT
         reg = self.client.post(

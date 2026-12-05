@@ -201,17 +201,30 @@ def google_login(request):
     if portal not in ('student', 'admin'):
         return Response({'detail': 'Invalid portal specified.'}, status=status.HTTP_400_BAD_REQUEST)
 
+    is_new_user = False
     if not user:
-        detail = (
-            'No authorized department staff account exists for this Google email. '
-            'Please sign up with your staff code or contact your Super Admin.'
-            if portal == 'admin'
-            else 'No registered account found for this email. Please create a student account first.'
-        )
-        return Response(
-            {'detail': detail, 'requires_signup': True},
-            status=status.HTTP_403_FORBIDDEN,
-        )
+        if portal == 'admin':
+            return Response(
+                {
+                    'detail': (
+                        'No authorized department staff account exists for this Google email. '
+                        'Please sign up with your staff code or contact your Super Admin.'
+                    ),
+                    'requires_signup': True,
+                },
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        with transaction.atomic():
+            user = User.objects.create_user(
+                email=email,
+                full_name=(info.get('full_name') or email.split('@')[0]).strip()[:255],
+                role=User.Role.STUDENT,
+                auth_provider=User.AuthProvider.GOOGLE,
+                google_id=google_id,
+                avatar_url=info.get('avatar_url') or '',
+                is_email_verified=True,
+            )
+            is_new_user = True
 
     portal_err = _validate_portal_role(user, portal)
     if portal_err is not None:
@@ -268,8 +281,9 @@ def google_login(request):
             'refresh': str(refresh),
             'user': UserSerializer(user).data,
             'role': user.role,
+            'is_new_user': is_new_user,
         },
-        status=status.HTTP_200_OK,
+        status=status.HTTP_201_CREATED if is_new_user else status.HTTP_200_OK,
     )
 
 

@@ -6,6 +6,14 @@ import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/ca
 import { Button } from '../../components/ui/button';
 import { StaggerGrid, StaggerItem, AnimatedNumber } from '../../components/ui/motion';
 import { dashboardApi } from '../../lib/api';
+import { useAuth } from '../../contexts/AuthContext';
+
+function getGreeting(): string {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Good morning';
+  if (hour < 17) return 'Good afternoon';
+  return 'Good evening';
+}
 
 type Stats = {
   total: number;
@@ -19,6 +27,7 @@ type Stats = {
 };
 
 export default function StudentDashboard() {
+  const { user } = useAuth();
   const [stats, setStats] = useState<Stats | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -42,14 +51,19 @@ export default function StudentDashboard() {
   const inProgress = statusCounts.in_progress ?? 0;
   const resolved = statusCounts.resolved ?? 0;
 
+  const displayName = user?.full_name?.trim() || user?.email?.split('@')[0] || 'Student';
+
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#C4C6CE]/60 dark:border-[#44474D] pb-5">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/40 dark:border-white/15 pb-5">
         <div>
-          <h1 className="font-headline text-2xl sm:text-3xl font-semibold text-[#1B1C1A] dark:text-[#E4E2DF]">
-            Student Dashboard
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#5C162E] dark:text-[#DFC1B7] mb-1">
+            Student Portal
+          </p>
+          <h1 className="font-headline text-2xl sm:text-3xl font-semibold text-[#1F1A1C] dark:text-[#F7F2F0]">
+            {getGreeting()}, {displayName}
           </h1>
-          <p className="text-sm text-[#44474D] dark:text-[#C4C6CE] mt-1">
+          <p className="text-sm text-[#6E6266] dark:text-[#C4B2B8] mt-1">
             Track your submitted campus grievances and resolution updates
           </p>
         </div>

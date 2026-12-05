@@ -6,7 +6,15 @@ import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/ca
 import { Button } from '../../components/ui/button';
 import { StaggerGrid, StaggerItem, AnimatedNumber } from '../../components/ui/motion';
 import { dashboardApi } from '../../lib/api';
+import { useAuth } from '../../contexts/AuthContext';
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from 'recharts';
+
+function getGreeting(): string {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Good morning';
+  if (hour < 17) return 'Good afternoon';
+  return 'Good evening';
+}
 
 type Stats = { total: number; by_status: Record<string, number>; ml_high_risk_open?: number };
 const STATUS_COLORS: Record<string, string> = {
@@ -18,6 +26,7 @@ const STATUS_COLORS: Record<string, string> = {
 };
 
 export default function AdminDashboard() {
+  const { user } = useAuth();
   const [stats, setStats] = useState<Stats | null>(null);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
@@ -35,14 +44,19 @@ export default function AdminDashboard() {
   const pieEntries = Object.entries(byStatus).filter(([, value]) => value > 0);
   const pieData = pieEntries.map(([key, value]) => ({ key, name: key.replace('_', ' '), value }));
 
+  const displayName = user?.full_name?.trim() || user?.email?.split('@')[0] || 'Coordinator';
+
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#C4C6CE]/60 dark:border-[#44474D] pb-5">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/40 dark:border-white/15 pb-5">
         <div>
-          <h1 className="font-headline text-2xl sm:text-3xl font-semibold text-[#1B1C1A] dark:text-[#E4E2DF]">
-            Department Dashboard
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#5C162E] dark:text-[#DFC1B7] mb-1">
+            Department Portal
+          </p>
+          <h1 className="font-headline text-2xl sm:text-3xl font-semibold text-[#1F1A1C] dark:text-[#F7F2F0]">
+            {getGreeting()}, {displayName}
           </h1>
-          <p className="text-sm text-[#44474D] dark:text-[#C4C6CE] mt-1">
+          <p className="text-sm text-[#6E6266] dark:text-[#C4B2B8] mt-1">
             Overview of complaints, SLA status &amp; ML risk alerts
           </p>
         </div>

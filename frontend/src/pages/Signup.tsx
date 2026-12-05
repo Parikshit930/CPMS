@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ChevronDown } from 'lucide-react';
 import { AmbientBackdrop } from '../components/ui/motion';
 import { easeSmooth } from '../lib/motion';
 import { authApi, departmentsApi } from '../lib/api';
@@ -37,6 +38,7 @@ export default function Signup() {
   const { setUser } = useAuth();
   const { addToast } = useToast();
   const [loading, setLoading] = useState(false);
+  const [showDetails, setShowDetails] = useState(false);
   const [depts, setDepts] = useState<{ id: number; name: string }[]>([]);
 
   useEffect(() => {
@@ -107,61 +109,93 @@ export default function Signup() {
               Create your account to raise complaints
             </p>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-4">
+            <GoogleSignInButton portal="student" />
+            <div className="relative flex items-center py-1">
+              <div className="flex-grow border-t border-white/40 dark:border-white/15" />
+              <span className="mx-3 flex-shrink text-xs uppercase tracking-wider text-[#6E6266] dark:text-[#C4B2B8]">
+                or register with email
+              </span>
+              <div className="flex-grow border-t border-white/40 dark:border-white/15" />
+            </div>
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               <div>
-                <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" {...register('email')} className="mt-1" />
-                {errors.email && <p className="text-sm text-destructive mt-1">{errors.email.message}</p>}
-              </div>
-              <div>
                 <Label htmlFor="full_name">Full Name</Label>
-                <Input id="full_name" {...register('full_name')} className="mt-1" />
+                <Input id="full_name" placeholder="Your full name" {...register('full_name')} className="mt-1" />
                 {errors.full_name && <p className="text-sm text-destructive mt-1">{errors.full_name.message}</p>}
               </div>
               <div>
+                <Label htmlFor="email">Email</Label>
+                <Input id="email" type="email" placeholder="you@krmu.edu.in" {...register('email')} className="mt-1" />
+                {errors.email && <p className="text-sm text-destructive mt-1">{errors.email.message}</p>}
+              </div>
+              <div>
                 <Label htmlFor="password">Password</Label>
-                <Input id="password" type="password" {...register('password')} className="mt-1" />
+                <Input id="password" type="password" placeholder="At least 8 characters" {...register('password')} className="mt-1" />
                 {errors.password && <p className="text-sm text-destructive mt-1">{errors.password.message}</p>}
               </div>
               <div>
                 <Label htmlFor="password_confirm">Confirm Password</Label>
-                <Input id="password_confirm" type="password" {...register('password_confirm')} className="mt-1" />
+                <Input id="password_confirm" type="password" placeholder="Re-enter password" {...register('password_confirm')} className="mt-1" />
                 {errors.password_confirm && <p className="text-sm text-destructive mt-1">{errors.password_confirm.message}</p>}
               </div>
-              <div>
-                <Label htmlFor="student_id">Student ID (optional)</Label>
-                <Input id="student_id" {...register('student_id')} className="mt-1" />
-              </div>
-              <div>
-                <Label htmlFor="course">Course (optional)</Label>
-                <Input id="course" {...register('course')} className="mt-1" />
-              </div>
-              <div>
-                <Label htmlFor="year">Year (optional)</Label>
-                <Input id="year" {...register('year')} className="mt-1" />
-              </div>
-              <div>
-                <Label htmlFor="department">Department (optional)</Label>
-                <Select id="department" {...register('department')} className="mt-1">
-                  <option value="">Select</option>
-                  {depts.map((d) => (
-                    <option key={d.id} value={d.id}>{d.name}</option>
-                  ))}
-                </Select>
-              </div>
-              <Button type="submit" className="w-full bg-emerald-600 hover:bg-emerald-700" disabled={loading}>
+
+              <button
+                type="button"
+                onClick={() => setShowDetails((prev) => !prev)}
+                className="flex w-full items-center justify-between rounded-xl border border-white/45 dark:border-white/15 bg-white/30 dark:bg-white/5 px-3.5 py-2.5 text-xs font-medium text-[#1F1A1C] dark:text-[#F7F2F0] transition hover:bg-white/45 dark:hover:bg-white/10"
+              >
+                <span>Add college details (optional)</span>
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform duration-200 ${showDetails ? 'rotate-180' : ''}`}
+                />
+              </button>
+
+              <AnimatePresence initial={false}>
+                {showDetails && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.22, ease: easeSmooth }}
+                    className="space-y-3 overflow-hidden"
+                  >
+                    <div>
+                      <Label htmlFor="student_id">Student ID</Label>
+                      <Input id="student_id" {...register('student_id')} className="mt-1" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <Label htmlFor="course">Course</Label>
+                        <Input id="course" {...register('course')} className="mt-1" />
+                      </div>
+                      <div>
+                        <Label htmlFor="year">Year</Label>
+                        <Input id="year" {...register('year')} className="mt-1" />
+                      </div>
+                    </div>
+                    <div>
+                      <Label htmlFor="department">Department</Label>
+                      <Select id="department" {...register('department')} className="mt-1">
+                        <option value="">Select</option>
+                        {depts.map((d) => (
+                          <option key={d.id} value={d.id}>{d.name}</option>
+                        ))}
+                      </Select>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              <Button type="submit" className="w-full bg-[#5C162E] hover:bg-[#8C2345] text-white" disabled={loading}>
                 {loading ? 'Creating account...' : 'Sign Up'}
               </Button>
             </form>
-            <div className="mt-4">
-              <GoogleSignInButton portal="student" />
-            </div>
-            <p className="mt-4 text-center text-sm text-slate-600 dark:text-slate-400">
-              Already have an account? <Link to="/login/student" className="text-emerald-600 font-semibold hover:underline">Sign In</Link>
+            <p className="mt-4 text-center text-sm text-[#6E6266] dark:text-[#C4B2B8]">
+              Already have an account? <Link to="/login/student" className="text-[#5C162E] dark:text-[#DFC1B7] font-semibold hover:underline">Sign In</Link>
             </p>
             <p className="mt-2 text-center">
-              <Link to="/" className="text-xs text-slate-500 hover:text-slate-700">← Back to Home</Link>
+              <Link to="/" className="text-xs text-[#6E6266] dark:text-[#C4B2B8] hover:underline">← Back to Home</Link>
             </p>
           </CardContent>
         </Card>

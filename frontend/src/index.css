@@ -31,13 +31,13 @@
 
 @layer components {
   .glass-box {
-    @apply rounded-2xl sm:rounded-3xl border border-white/75 bg-[#FBF7F5]/90 md:bg-[#FBF7F5]/80 md:backdrop-blur-md shadow-[inset_0_1px_0_0_rgba(255,255,255,0.9),0_14px_34px_-12px_rgba(92,22,46,0.12)] transition-[transform,box-shadow,border-color] duration-200 ease-out dark:border-white/[0.12] dark:bg-[#24161B]/90 md:dark:bg-[#24161B]/80 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.10),0_16px_36px_-12px_rgba(0,0,0,0.55)];
+    @apply rounded-2xl sm:rounded-3xl border border-white/55 bg-white/40 md:bg-white/30 backdrop-blur-md shadow-[inset_0_1px_0_0_rgba(255,255,255,0.75),0_16px_38px_-12px_rgba(92,22,46,0.14)] transition-[transform,box-shadow,border-color,background-color] duration-200 ease-out transform-gpu dark:border-white/20 dark:bg-[#5C162E]/25 md:dark:bg-[#5C162E]/20 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.15),0_16px_38px_-12px_rgba(0,0,0,0.45)];
   }
   .glass-box-hover {
-    @apply glass-box md:hover:-translate-y-1 md:hover:bg-[#FFFDFC]/95 md:hover:border-[#8C2345]/35 md:hover:shadow-[inset_0_1px_0_0_rgba(255,255,255,1),0_20px_44px_-12px_rgba(92,22,46,0.20)] md:dark:hover:bg-[#2E1C22]/90 md:dark:hover:border-[#E06C75]/40;
+    @apply glass-box md:hover:-translate-y-1 md:hover:bg-white/55 md:hover:border-white/80 md:hover:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.9),0_22px_46px_-12px_rgba(92,22,46,0.22)] md:dark:hover:bg-[#751C3A]/35 md:dark:hover:border-white/30;
   }
   .glass-subtle {
-    @apply rounded-2xl border border-[#8C2345]/15 bg-white/80 md:bg-white/65 md:backdrop-blur-sm shadow-[inset_0_1px_0_0_rgba(255,255,255,0.85),0_4px_14px_-4px_rgba(92,22,46,0.07)] transition-[border-color,background-color] duration-150 ease-out dark:border-white/[0.12] dark:bg-[#2C1B21]/80 md:dark:bg-[#2C1B21]/65;
+    @apply rounded-2xl border border-white/45 bg-white/30 backdrop-blur-sm shadow-[inset_0_1px_0_0_rgba(255,255,255,0.65),0_4px_14px_-4px_rgba(92,22,46,0.08)] transition-[border-color,background-color] duration-150 ease-out dark:border-white/15 dark:bg-white/[0.08] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)];
   }
 }
 
