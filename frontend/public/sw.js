@@ -1,5 +1,5 @@
-const CACHE_NAME = 'krmu-cpms-v2';
-const SHELL_ASSETS = ['/', '/index.html', '/manifest.webmanifest', '/krmu-logo.png', '/icons/icon-192.png'];
+const CACHE_NAME = 'cpms-shell-v3';
+const SHELL_ASSETS = ['/manifest.webmanifest', '/krmu-logo.png', '/icons/icon-192.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -17,6 +17,12 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
@@ -24,6 +30,8 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   if (
+    url.pathname === '/version.json' ||
+    url.pathname === '/sw.js' ||
     url.pathname.startsWith('/api/') ||
     url.pathname.startsWith('/admin/') ||
     url.pathname.startsWith('/media/')
@@ -33,7 +41,7 @@ self.addEventListener('fetch', (event) => {
 
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request).catch(() => caches.match('/index.html'))
+      fetch(request, { cache: 'no-cache' }).catch(() => caches.match('/index.html'))
     );
     return;
   }

@@ -1,6 +1,6 @@
 {
-  "name": "K.R. Mangalam University — Problem Management System",
-  "short_name": "KRMU CPMS",
+  "name": "CPMS",
+  "short_name": "CPMS",
   "description": "Smart Campus Problem Management System for Students and Department Staff",
   "start_url": "/",
   "scope": "/",

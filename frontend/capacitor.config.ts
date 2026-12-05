@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'edu.krmu.cpms',
-  appName: 'KRMU CPMS',
+  appName: 'CPMS',
   webDir: 'dist',
   server: {
     androidScheme: 'https',

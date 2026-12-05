@@ -1,0 +1,9 @@
+/*
+  Access-Control-Allow-Origin: *
+
+/version.json
+  Cache-Control: no-store, no-cache, must-revalidate
+  Access-Control-Allow-Origin: *
+
+/sw.js
+  Cache-Control: no-store, no-cache, must-revalidate

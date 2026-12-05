@@ -72,7 +72,7 @@ export function AppInstallPrompt() {
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="font-heading text-sm font-bold text-[#1E1B4B] dark:text-[#F3E8FF]">
-                    Get the KRMU CPMS App
+                    Get the CPMS App
                   </h3>
                   <button
                     type="button"
