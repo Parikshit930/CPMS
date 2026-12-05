@@ -1,9 +1,13 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
+import { Capacitor } from '@capacitor/core';
+import { App as CapApp } from '@capacitor/app';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ToastProvider } from './components/Toast';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { EntranceIntro } from './components/EntranceIntro';
+import { AppInstallPrompt } from './components/AppInstallPrompt';
 import Layout from './components/Layout';
 import Landing from './pages/Landing';
 import About from './pages/About';
@@ -145,6 +149,26 @@ function AppRoutes() {
   );
 }
 
+function NativeBackHandler() {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    const listener = CapApp.addListener('backButton', ({ canGoBack }) => {
+      if (canGoBack) {
+        navigate(-1);
+      } else {
+        CapApp.exitApp();
+      }
+    });
+    return () => {
+      listener.then((handle) => handle.remove()).catch(() => {});
+    };
+  }, [navigate]);
+
+  return null;
+}
+
 export default function App() {
   return (
     <MotionConfig reducedMotion="user">
@@ -152,8 +176,10 @@ export default function App() {
         <ErrorBoundary>
           <AuthProvider>
             <ToastProvider>
+              <NativeBackHandler />
               <EntranceIntro />
               <AppRoutes />
+              <AppInstallPrompt />
             </ToastProvider>
           </AuthProvider>
         </ErrorBoundary>

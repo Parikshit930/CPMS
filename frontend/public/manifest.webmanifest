@@ -1,0 +1,19 @@
+{
+  "name": "K.R. Mangalam University — Problem Management System",
+  "short_name": "KRMU CPMS",
+  "description": "Smart Campus Problem Management System for Students and Department Staff",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FDF4FF",
+  "theme_color": "#4F46E5",
+  "icons": [
+    {
+      "src": "/krmu-emblem.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
