@@ -320,7 +320,7 @@ export default function Landing() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             onClick={() => setActiveModal(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#EFE4E0]/80 dark:bg-[#0D0407]/85 backdrop-blur-3xl p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overflow-x-hidden bg-[#EFE4E0]/80 dark:bg-[#0D0407]/85 backdrop-blur-3xl p-4 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]"
           >
             {/* Animated Burgundy & Champagne Ambient Theme Orbs */}
             <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
@@ -345,7 +345,7 @@ export default function Landing() {
               exit={{ opacity: 0, scale: 0.95, y: 12 }}
               transition={{ type: 'spring', stiffness: 360, damping: 28 }}
               onClick={(e) => e.stopPropagation()}
-              className="glass-box relative z-10 w-full max-w-md overflow-hidden border-white/60 dark:border-white/20 shadow-[0_24px_80px_rgba(92,22,46,0.28)] dark:shadow-[0_24px_80px_rgba(0,0,0,0.6)] transform-gpu"
+              className="glass-box relative z-10 my-auto max-h-[92dvh] w-full max-w-md overflow-y-auto border-white/60 dark:border-white/20 shadow-[0_24px_80px_rgba(92,22,46,0.28)] dark:shadow-[0_24px_80px_rgba(0,0,0,0.6)] transform-gpu"
             >
               <div
                 className={

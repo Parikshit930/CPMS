@@ -1,14 +1,25 @@
-# KRMU Smart College Problem Management System (ML-Powered)
+# KRMU Smart College Problem Management System (CPMS)
 
 **Tagline:** Report. Track. Resolve. Making Campus Life Better.
 
-Full-stack AI/ML-enabled campus grievance management platform built with **Django REST Framework**, **Scikit-Learn**, and **React (Vite + TypeScript + Tailwind CSS)**.
+Full-stack AI/ML-enabled campus grievance management platform built with **Django REST Framework**, **Scikit-Learn**, **React (Vite + TypeScript + Tailwind CSS + Framer Motion)**, and **Capacitor 8** (Web, PWA, Android & iOS).
 
 ---
 
-## Machine Learning Highlights (ML Capstone Ready)
+## Key Features
 
-1. **Automated Category & Department Routing (NLP Multi-Class Classification)** — Benchmarks `LinearSVC (Calibrated)`, `Logistic Regression`, `Complement Naive Bayes`, and `Random Forest` over TF-IDF (1,2)-grams across 24 campus categories & 9 departments.
+- **Frosted Glass UI & Adaptive Theme**: Translucent Burgundy & Champagne glassmorphism (`backdrop-blur`), adaptive light/dark mode, and GPU-accelerated animations (`transform-gpu`).
+- **Real-Time Cross-Device Live Sync**: Changes made on one device (raising a complaint, updating status, reassigning departments, or adding timeline notes) automatically appear on connected Student and Department portals without manual refreshing via `GET /api/complaints/sync-state/`, `useLiveSync`, and `BroadcastChannel`.
+- **India Time (IST) Digital Watch & Time-Based Greetings**: Live `Asia/Kolkata` digital clock and time-of-day greeting on the home page and dashboards, plus personalized profile-name greetings inside Student and Department portals.
+- **Daily Thought of the Day**: Displays one curated thought per day from 382 unique entries, rotating automatically at **12:00 AM IST**.
+- **Glass Portal Modals & Google Sign-Up / Sign-In**: Dedicated **Student Portal** and **Department Portal** buttons open a heavily blurred animated glass login modal supporting email/password as well as one-tap Google Sign-In / Student Auto-Sign-Up.
+- **Mobile-First & Auto-Rotate Ready**: Full portrait and landscape auto-rotate support across Android (`fullUser`), iOS (`Info.plist`), and installed PWAs (`manifest.webmanifest` `"orientation": "any"`), plus automatic in-app update notifications when new commits ship.
+
+---
+
+## Machine Learning Highlights
+
+1. **Automated Category & Department Routing (NLP Multi-Class Classification)** — Benchmarks `LinearSVC (Calibrated)`, `Logistic Regression`, `Complement Naive Bayes`, and `Random Forest` over TF-IDF `(1,2)`-grams across campus categories & departments.
 2. **Priority / Urgency Predictor** — `FeatureUnion` combining TF-IDF n-grams with scaled domain urgency & sentiment signals (`UrgencySignalExtractor`).
 3. **Resolution Time (SLA) Regression Model** — `ColumnTransformer` (TF-IDF + TruncatedSVD + Urgency Signals + Category/Dept/Priority OneHot) predicting resolution hours and SLA breach risk.
 4. **Explainable AI (XAI) & Duplicate Detection** — Local TF-IDF coefficient feature attributions + cosine similarity retrieval for related complaints.
@@ -18,7 +29,7 @@ Full-stack AI/ML-enabled campus grievance management platform built with **Djang
 
 ## Quick Start (Local Development)
 
-### 1. Backend
+### 1. Backend (Django + DRF)
 
 ```bash
 cd backend
@@ -34,7 +45,7 @@ python manage.py runserver
 - Health Check: `http://localhost:8000/api/health/`
 - Django Admin: `http://localhost:8000/admin/`
 
-### 2. Frontend
+### 2. Frontend (React + Vite + Capacitor)
 
 ```bash
 cd frontend
@@ -44,6 +55,33 @@ npm run dev
 
 - App: `http://localhost:5173/`
 
+### 3. Mobile Build & Sync (Android / iOS)
+
+Requires **Node.js >= 22.0.0** for Capacitor 8 CLI:
+
+```bash
+cd frontend
+npm run build
+npx cap sync
+```
+
+---
+
+## Verification & Testing
+
+```bash
+# Backend checks & unit tests
+cd backend
+python manage.py check
+python manage.py test
+
+# Frontend lint, typecheck, build & Capacitor sync
+cd frontend
+npm run lint
+npm run build
+npx cap sync
+```
+
 ---
 
 ## Security & Role-Based Access Control
@@ -51,27 +89,27 @@ npm run dev
 - **JWT Authentication** with short-lived access tokens (`60m`), rotating refresh tokens (`7d`), and token blacklisting on logout (`POST /api/auth/logout/`).
 - **Rate Limiting** via DRF scoped throttles on login, registration, password reset, and ML inference.
 - **Strict Authorization**:
-  - **Student**: Raise/view own complaints, attach validated files (`.jpg/.png/.webp/.pdf/.txt/.doc/.docx`, max 5MB), receive notifications, submit feedback.
+  - **Student**: Raise/view own complaints, attach validated files (`.jpg/.png/.webp/.pdf/.txt/.doc/.docx`, max 5MB), receive live notifications, submit feedback.
   - **Department Admin**: View & manage complaints scoped strictly to their assigned department; access ML Studio insights.
   - **Super Admin**: Full system governance (departments, categories, user activation, admin creation, ML model retraining).
 - **Email OTP Verification & Optional 2FA**: New email registrations require a 6-digit email OTP verification code before signing in; users can also enable Two-Factor Email OTP (`two_factor_enabled`) from their profile and reset forgotten passwords via 6-digit OTP.
 - **Hardened Profile & Password Reset**: Role/department fields cannot be escalated via `/api/auth/me/update/`, and password reset OTPs/links are dispatched via email without leaking tokens in HTTP responses.
-- **Google Gmail OAuth2 Sign-In with Password Link Protection**: Verifies Google Identity Services tokens cryptographically, stores `google_id`, `auth_provider`, `avatar_url`, and `is_email_verified`, and requires account password verification before linking Google Sign-In to an existing password-protected account.
+- **Google Gmail OAuth2 Sign-In & Student Auto-Sign-Up**: Verifies Google Identity Services tokens cryptographically, auto-provisions new Student accounts on `portal="student"`, enforces pre-approved staff accounts on `portal="admin"`, and requires password verification before linking Google Sign-In to an existing password-protected account.
 
 ---
 
 ## Free Email OTP Delivery Setup (Render / Production)
 
-Render free web services may restrict outbound SMTP ports (`587`/`465`). CPMS supports free HTTPS email APIs out of the box (no credit card or custom domain required):
+Render free web services may restrict outbound SMTP ports (`587`/`465`). CPMS supports free HTTPS email APIs out of the box:
 
 1. **Brevo Free Tier (Recommended — 300 emails/day over HTTPS)**:
    - Create a free account at [Brevo](https://www.brevo.com/) and verify your Gmail sender address under **Senders & Domains**.
    - Create an API key under **SMTP & API -> API Keys**.
-   - Add two environment variables in Render (`krmu-cpms-api`):
+   - Add two environment variables in Render:
      - `BREVO_API_KEY=<your-brevo-api-key>`
      - `DEFAULT_FROM_EMAIL=<your-verified-gmail>`
 2. **Or Google Apps Script Free Gmail Webhook**:
-   - Deploy a Google Apps Script web app bound to your Gmail account (`GmailApp.sendEmail`) and set `GMAIL_WEBHOOK_URL` (and optional `GMAIL_WEBHOOK_SECRET`) in Render.
+   - Deploy a Google Apps Script web app bound to your Gmail account (`GmailApp.sendEmail`) and set `GMAIL_WEBHOOK_URL` (and optional `GMAIL_WEBHOOK_SECRET`).
 3. **Or Gmail SMTP (Local / Unblocked Hosts)**:
    - Set `EMAIL_HOST_USER=<your-gmail>`, `EMAIL_HOST_PASSWORD=<16-char-app-password>`, and `DEFAULT_FROM_EMAIL=<your-gmail>`.
 
