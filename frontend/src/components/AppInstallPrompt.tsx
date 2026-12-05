@@ -1,82 +1,38 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Capacitor } from '@capacitor/core';
 import { Download, Smartphone, Share, X } from 'lucide-react';
 import { Button } from './ui/button';
 import { easeSmooth } from '../lib/motion';
-
-interface BeforeInstallPromptEvent extends Event {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
-}
+import { useAppInstall } from '../lib/appInstall';
 
 const DISMISS_KEY = 'krmu_app_prompt_dismissed_at';
 const DISMISS_TTL_MS = 7 * 24 * 60 * 60 * 1000;
-const APK_DOWNLOAD_URL =
-  import.meta.env.VITE_ANDROID_APK_URL ||
-  'https://github.com/Parikshit930/CPMS/releases/latest/download/krmu-cpms.apk';
-
-function isStandaloneMode(): boolean {
-  if (typeof window === 'undefined') return false;
-  return (
-    window.matchMedia('(display-mode: standalone)').matches ||
-    Boolean((window.navigator as unknown as { standalone?: boolean }).standalone)
-  );
-}
-
-function isIosDevice(): boolean {
-  if (typeof navigator === 'undefined') return false;
-  return /iphone|ipad|ipod/i.test(navigator.userAgent);
-}
-
-function isAndroidDevice(): boolean {
-  if (typeof navigator === 'undefined') return false;
-  return /android/i.test(navigator.userAgent);
-}
 
 export function AppInstallPrompt() {
-  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [visible, setVisible] = useState(false);
-
-  const isNative = Capacitor.isNativePlatform();
-  const isStandalone = isStandaloneMode();
-  const ios = isIosDevice();
-  const android = isAndroidDevice();
-
-  useEffect(() => {
-    if (isNative || isStandalone) return;
-
+  const { isNative, isStandalone, ios, android, canPromptPwa, triggerPwaInstall, apkUrl } =
+    useAppInstall();
+  const [dismissed, setDismissed] = useState(() => {
     try {
       const dismissedAt = Number(localStorage.getItem(DISMISS_KEY) || '0');
-      if (dismissedAt && Date.now() - dismissedAt < DISMISS_TTL_MS) {
-        return;
-      }
+      return Boolean(dismissedAt && Date.now() - dismissedAt < DISMISS_TTL_MS);
     } catch {
-      // Ignore storage errors
+      return false;
     }
+  });
+  const [mobileReady, setMobileReady] = useState(false);
 
-    const onBeforeInstall = (e: Event) => {
-      e.preventDefault();
-      setDeferredPrompt(e as BeforeInstallPromptEvent);
-      setVisible(true);
-    };
-    window.addEventListener('beforeinstallprompt', onBeforeInstall);
-
-    // Show on mobile (Android/iOS) shortly after landing even before beforeinstallprompt fires
+  useEffect(() => {
+    if (isNative || isStandalone || dismissed || !(android || ios)) return;
     const timer = setTimeout(() => {
-      if (android || ios) {
-        setVisible(true);
-      }
+      setMobileReady(true);
     }, 1800);
+    return () => clearTimeout(timer);
+  }, [isNative, isStandalone, dismissed, android, ios]);
 
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
-    };
-  }, [isNative, isStandalone, android, ios]);
+  const visible = !isNative && !isStandalone && !dismissed && (canPromptPwa || mobileReady);
 
   const dismiss = () => {
-    setVisible(false);
+    setDismissed(true);
     try {
       localStorage.setItem(DISMISS_KEY, String(Date.now()));
     } catch {
@@ -85,12 +41,9 @@ export function AppInstallPrompt() {
   };
 
   const handlePwaInstall = async () => {
-    if (!deferredPrompt) return;
-    await deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    setDeferredPrompt(null);
-    if (outcome === 'accepted') {
-      setVisible(false);
+    const accepted = await triggerPwaInstall();
+    if (accepted) {
+      setDismissed(true);
     }
   };
 
@@ -143,7 +96,7 @@ export function AppInstallPrompt() {
                     <div className="mt-3 flex flex-wrap items-center gap-2">
                       {android && (
                         <a
-                          href={APK_DOWNLOAD_URL}
+                          href={apkUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#4F46E5] via-[#7C3AED] to-[#EC4899] px-3.5 py-2 text-xs font-semibold text-white shadow-md hover:opacity-95 transition-opacity"
@@ -152,7 +105,7 @@ export function AppInstallPrompt() {
                           Download Android App (.apk)
                         </a>
                       )}
-                      {deferredPrompt && (
+                      {canPromptPwa && (
                         <Button
                           type="button"
                           size="sm"
@@ -164,9 +117,9 @@ export function AppInstallPrompt() {
                           {android ? 'Quick Install' : 'Install App'}
                         </Button>
                       )}
-                      {!android && !deferredPrompt && (
+                      {!android && !canPromptPwa && (
                         <a
-                          href={APK_DOWNLOAD_URL}
+                          href={apkUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#4F46E5] via-[#7C3AED] to-[#EC4899] px-3.5 py-2 text-xs font-semibold text-white shadow-md hover:opacity-95 transition-opacity"

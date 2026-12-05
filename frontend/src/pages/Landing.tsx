@@ -19,8 +19,11 @@ import {
   LogIn,
   Moon,
   Sun,
+  Download,
+  Smartphone,
 } from 'lucide-react';
 import api, { authApi } from '../lib/api';
+import { useAppInstall } from '../lib/appInstall';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../hooks/useTheme';
 import { useToast } from '../components/Toast';
@@ -65,6 +68,7 @@ export default function Landing() {
   const { user, setUser } = useAuth();
   const { dark, toggleDark } = useTheme();
   const { addToast } = useToast();
+  const { isNative, isStandalone, ios, canPromptPwa, triggerPwaInstall, apkUrl } = useAppInstall();
 
   const [openPortal, setOpenPortal] = useState<'student' | 'admin' | null>(null);
 
@@ -202,6 +206,44 @@ export default function Landing() {
               <p className="text-base text-[#44474D] dark:text-[#C4C6CE] max-w-prose text-pretty">
                 Select your portal below to submit, track, or resolve campus and academic issues.
               </p>
+              {!isNative && !isStandalone && (
+                <div className="pt-1 flex flex-wrap items-center justify-center gap-2.5">
+                  {canPromptPwa ? (
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const ok = await triggerPwaInstall();
+                        if (ok) addToast('Installing KRMU CPMS App...', 'success');
+                      }}
+                      className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#4F46E5] via-[#7C3AED] to-[#EC4899] px-5 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-md hover:opacity-95 active:scale-[0.98] transition-all"
+                    >
+                      <Download className="w-4 h-4" />
+                      <span>Install App</span>
+                    </button>
+                  ) : ios ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        addToast('In Safari, tap the Share button and choose "Add to Home Screen".', 'info')
+                      }
+                      className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#4F46E5] via-[#7C3AED] to-[#EC4899] px-5 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-md hover:opacity-95 active:scale-[0.98] transition-all"
+                    >
+                      <Smartphone className="w-4 h-4" />
+                      <span>Install App</span>
+                    </button>
+                  ) : (
+                    <a
+                      href={apkUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#4F46E5] via-[#7C3AED] to-[#EC4899] px-5 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-md hover:opacity-95 active:scale-[0.98] transition-all"
+                    >
+                      <Download className="w-4 h-4" />
+                      <span>Install App (.apk)</span>
+                    </a>
+                  )}
+                </div>
+              )}
             </motion.div>
 
             {/* Exactly Two Portals: Collapsed by default, tap a card to reveal its login form */}

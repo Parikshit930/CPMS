@@ -20,6 +20,9 @@
   }
   body {
     @apply font-body bg-gradient-to-br from-[#FDF4FF] via-[#EFF6FF] to-[#ECFDF5] text-[#1E1B4B] dark:from-[#0D0B1A] dark:via-[#111827] dark:to-[#09151A] dark:text-[#F3E8FF] antialiased transition-colors duration-200;
+    touch-action: manipulation;
+    overscroll-behavior-y: contain;
+    -webkit-tap-highlight-color: transparent;
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-heading font-semibold;
@@ -36,4 +39,10 @@
   .glass-subtle {
     @apply rounded-2xl border border-[#DDD6FE]/70 bg-white/85 md:bg-white/65 md:backdrop-blur-sm shadow-[inset_0_1px_0_0_rgba(255,255,255,0.8),0_4px_14px_-4px_rgba(79,70,229,0.08)] transition-[border-color,background-color] duration-150 ease-out dark:border-white/[0.12] dark:bg-[#1E1933]/85 md:dark:bg-[#1E1933]/65;
   }
+}
+
+/* Auto-downgrade heavy effects on low-end / battery-saver devices */
+[data-perf-tier='lite'] * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }

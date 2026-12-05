@@ -108,18 +108,6 @@ export function EntranceIntro() {
             className="pointer-events-none absolute h-[24rem] w-[24rem] rounded-full transform-gpu"
           />
 
-          {/* Skip Button */}
-          <motion.button
-            type="button"
-            onClick={dismiss}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.35 }}
-            className="absolute top-5 right-5 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold text-white/85 backdrop-blur-md hover:bg-white/20 hover:text-white transition-colors"
-          >
-            Skip Intro
-          </motion.button>
-
           {/* Center Motion Graphics Stage */}
           <div className="relative z-10 flex flex-col items-center text-center max-w-4xl">
             {/* Emblem Badge */}
