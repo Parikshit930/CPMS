@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { motion } from 'framer-motion';
+import { AmbientBackdrop } from '../components/ui/motion';
 import api from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../components/Toast';
@@ -57,20 +58,22 @@ export default function Login() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-100 dark:bg-slate-900">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+      <div className="min-h-screen flex items-center justify-center bg-[#F7F2F0] dark:bg-[#170A0F]">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#5C162E] dark:border-[#DFC1B7] border-t-transparent" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-100 dark:bg-slate-900 px-4">
+    <div className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-[#F7F2F0] via-[#F2E6E2] to-[#EBD8D2] dark:from-[#170A0F] dark:via-[#221017] dark:to-[#13080C] px-4 overflow-hidden">
+      <AmbientBackdrop />
       <motion.div
-        initial={{ opacity: 0, y: 10 }}
+        initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-md"
+        className="relative z-10 w-full max-w-md"
       >
-        <Card>
+        <Card className="overflow-hidden bg-white/80 dark:bg-[#231118]/85 backdrop-blur-2xl">
+          <div className="h-1.5 bg-gradient-to-r from-[#5C162E] via-[#8C2345] to-[#DFC1B7]" />
           <CardHeader>
             <CardTitle className="font-heading text-2xl">Student / Admin Login</CardTitle>
             <p className="text-sm text-slate-600 dark:text-slate-400">Use your email and password</p>

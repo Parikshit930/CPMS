@@ -365,10 +365,24 @@ export default function Landing() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
+            transition={{ duration: 0.2 }}
             onClick={() => setActiveModal(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#16090D]/55 backdrop-blur-sm p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#16090D]/70 dark:bg-[#0D0407]/82 backdrop-blur-2xl p-4"
           >
+            {/* Animated Burgundy & Champagne Ambient Theme Orbs */}
+            <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
+              <motion.div
+                animate={{ scale: [1, 1.14, 1], x: [0, 24, 0], y: [0, -18, 0] }}
+                transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
+                className="absolute -top-24 -left-24 h-80 w-80 rounded-full bg-[#8C2345]/45 blur-3xl transform-gpu"
+              />
+              <motion.div
+                animate={{ scale: [1, 1.18, 1], x: [0, -24, 0], y: [0, 20, 0] }}
+                transition={{ duration: 11, repeat: Infinity, ease: 'easeInOut' }}
+                className="absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-[#DFC1B7]/30 blur-3xl transform-gpu"
+              />
+            </div>
+
             <motion.div
               role="dialog"
               aria-modal="true"
@@ -378,7 +392,7 @@ export default function Landing() {
               exit={{ opacity: 0, scale: 0.95, y: 12 }}
               transition={{ type: 'spring', stiffness: 360, damping: 28 }}
               onClick={(e) => e.stopPropagation()}
-              className="glass-box w-full max-w-md overflow-hidden transform-gpu border-white/65 dark:border-white/25 shadow-2xl"
+              className="relative z-10 w-full max-w-md overflow-hidden rounded-[24px] border border-white/75 dark:border-white/20 bg-white/82 dark:bg-[#231118]/88 backdrop-blur-2xl shadow-[0_24px_80px_rgba(22,9,13,0.45)] transform-gpu"
             >
               <div
                 className={
