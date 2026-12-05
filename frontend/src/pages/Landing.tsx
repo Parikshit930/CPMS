@@ -58,6 +58,13 @@ const features = [
   },
 ];
 
+function getGreeting(): string {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Good morning';
+  if (hour < 17) return 'Good afternoon';
+  return 'Good evening';
+}
+
 export default function Landing() {
   const navigate = useNavigate();
   const { user, setUser } = useAuth();
@@ -211,7 +218,7 @@ export default function Landing() {
                 <div className="space-y-4 max-w-2xl">
                   <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-semibold text-[#F2C6D2]">
                     <ShieldCheck className="w-3.5 h-3.5 text-[#E5A952]" aria-hidden="true" />
-                    <span>Official University Workspace</span>
+                    <span>{getGreeting()} · KRMU Campus Portal</span>
                   </span>
 
                   <h1 className="font-heading text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.12] text-white">
@@ -367,19 +374,19 @@ export default function Landing() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             onClick={() => setActiveModal(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#16090D]/70 dark:bg-[#0D0407]/82 backdrop-blur-2xl p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#EFE4E0]/80 dark:bg-[#0D0407]/85 backdrop-blur-3xl p-4"
           >
             {/* Animated Burgundy & Champagne Ambient Theme Orbs */}
             <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
               <motion.div
-                animate={{ scale: [1, 1.14, 1], x: [0, 24, 0], y: [0, -18, 0] }}
+                animate={{ scale: [1, 1.16, 1], x: [0, 28, 0], y: [0, -20, 0] }}
                 transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
-                className="absolute -top-24 -left-24 h-80 w-80 rounded-full bg-[#8C2345]/45 blur-3xl transform-gpu"
+                className="absolute -top-24 -left-24 h-80 w-80 rounded-full bg-[#8C2345]/35 dark:bg-[#8C2345]/50 blur-3xl transform-gpu"
               />
               <motion.div
-                animate={{ scale: [1, 1.18, 1], x: [0, -24, 0], y: [0, 20, 0] }}
+                animate={{ scale: [1, 1.2, 1], x: [0, -26, 0], y: [0, 22, 0] }}
                 transition={{ duration: 11, repeat: Infinity, ease: 'easeInOut' }}
-                className="absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-[#DFC1B7]/30 blur-3xl transform-gpu"
+                className="absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-[#DFC1B7]/65 dark:bg-[#DFC1B7]/25 blur-3xl transform-gpu"
               />
             </div>
 
@@ -392,7 +399,7 @@ export default function Landing() {
               exit={{ opacity: 0, scale: 0.95, y: 12 }}
               transition={{ type: 'spring', stiffness: 360, damping: 28 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative z-10 w-full max-w-md overflow-hidden rounded-[24px] border border-white/75 dark:border-white/20 bg-white/82 dark:bg-[#231118]/88 backdrop-blur-2xl shadow-[0_24px_80px_rgba(22,9,13,0.45)] transform-gpu"
+              className="glass-box relative z-10 w-full max-w-md overflow-hidden border-white/60 dark:border-white/20 shadow-[0_24px_80px_rgba(92,22,46,0.28)] dark:shadow-[0_24px_80px_rgba(0,0,0,0.6)] transform-gpu"
             >
               <div
                 className={
@@ -422,9 +429,9 @@ export default function Landing() {
                       <h2 className="font-heading text-xl font-bold text-[#1F1A1C] dark:text-[#F7F2F0]">
                         {activeModal === 'student' ? 'Student Portal' : 'Department Portal'}
                       </h2>
-                      <p className="text-xs text-[#6E6266] dark:text-[#C4B2B8]">
+                      <p className="text-xs text-[#4A3B40] dark:text-[#E5D3CE]">
                         {activeModal === 'student'
-                          ? 'Sign in or create an account with Google or Email'
+                          ? 'Sign in or register with Google or Email'
                           : 'Sign in with authorized Staff Google or Email'}
                       </p>
                     </div>
@@ -433,20 +440,20 @@ export default function Landing() {
                     type="button"
                     onClick={() => setActiveModal(null)}
                     aria-label="Close login modal"
-                    className="rounded-full p-1.5 text-[#6E6266] hover:bg-black/10 dark:text-[#C4B2B8] dark:hover:bg-white/10 transition-colors"
+                    className="rounded-full p-1.5 text-[#4A3B40] hover:bg-black/10 dark:text-[#E5D3CE] dark:hover:bg-white/10 transition-colors"
                   >
                     <X className="w-5 h-5" />
                   </button>
                 </div>
 
-                <GoogleSignInButton portal={activeModal} />
+                <GoogleSignInButton portal={activeModal} hideDivider />
 
                 <div className="flex items-center gap-2">
-                  <span className="flex-1 h-px bg-[#5C162E]/15 dark:bg-white/15" />
-                  <span className="text-xs text-[#6E6266] dark:text-[#C4B2B8]">
+                  <span className="flex-1 h-px bg-[#5C162E]/20 dark:bg-white/20" />
+                  <span className="text-xs font-medium text-[#4A3B40] dark:text-[#DFC1B7]">
                     or continue with email
                   </span>
-                  <span className="flex-1 h-px bg-[#5C162E]/15 dark:bg-white/15" />
+                  <span className="flex-1 h-px bg-[#5C162E]/20 dark:bg-white/20" />
                 </div>
 
                 <form onSubmit={handlePortalLogin} className="space-y-4">
@@ -518,7 +525,7 @@ export default function Landing() {
                     </span>
                   </button>
 
-                  <p className="text-center text-xs text-[#6E6266] dark:text-[#C4B2B8]">
+                  <p className="text-center text-xs text-[#4A3B40] dark:text-[#E5D3CE]">
                     {activeModal === 'student' ? (
                       <>
                         New student?{' '}

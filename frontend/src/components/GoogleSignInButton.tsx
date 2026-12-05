@@ -61,8 +61,12 @@ function loadGsiScript(): Promise<void> {
 
 export default function GoogleSignInButton({
   portal,
+  mode = 'signin',
+  hideDivider = false,
 }: {
   portal: 'student' | 'admin';
+  mode?: 'signin' | 'signup';
+  hideDivider?: boolean;
 }) {
   const navigate = useNavigate();
   const { setUser } = useAuth();
@@ -94,7 +98,10 @@ export default function GoogleSignInButton({
       localStorage.setItem('access', res.access);
       localStorage.setItem('refresh', res.refresh);
       setUser(res.user);
-      addToast('Signed in with Google!', 'success');
+      addToast(
+        res.is_new_user ? 'Account created & signed in with Google!' : 'Signed in with Google!',
+        'success'
+      );
       navigate(res.role === 'student' ? '/student' : '/admin', { replace: true });
     } catch (err: unknown) {
       const e = err as {
@@ -171,7 +178,7 @@ export default function GoogleSignInButton({
         window.google.accounts.id.renderButton(btnRef.current, {
           theme: 'outline',
           size: 'large',
-          text: 'continue_with',
+          text: mode === 'signup' ? 'signup_with' : 'continue_with',
           shape: 'rectangular',
           width,
         });
@@ -181,7 +188,7 @@ export default function GoogleSignInButton({
     return () => {
       cancelled = true;
     };
-  }, [clientId, portal, pendingCredential, addToast, submitGoogleCredential]);
+  }, [clientId, portal, mode, pendingCredential, addToast, submitGoogleCredential]);
 
   if (checkingConfig) return null;
 
@@ -233,34 +240,38 @@ export default function GoogleSignInButton({
 
   return (
     <div className="space-y-3">
-      <div className="relative flex items-center py-1">
-        <div className="flex-grow border-t border-slate-200 dark:border-slate-700" />
-        <span className="mx-3 shrink text-xs uppercase tracking-wider text-slate-400">
-          or continue with Gmail
-        </span>
-        <div className="flex-grow border-t border-slate-200 dark:border-slate-700" />
-      </div>
+      {!hideDivider && (
+        <div className="relative flex items-center py-1">
+          <div className="flex-grow border-t border-[#5C162E]/20 dark:border-white/20" />
+          <span className="mx-3 shrink text-xs uppercase tracking-wider text-[#4A3B40] dark:text-[#DFC1B7]">
+            or continue with Gmail
+          </span>
+          <div className="flex-grow border-t border-[#5C162E]/20 dark:border-white/20" />
+        </div>
+      )}
 
       {clientId ? (
         <div className="flex flex-col items-center">
           <div ref={btnRef} className={busy ? 'opacity-60 pointer-events-none' : ''} />
           {busy && (
-            <p className="mt-2 text-xs text-slate-500">Verifying Google account...</p>
+            <p className="mt-2 text-xs text-[#4A3B40] dark:text-[#E5D3CE]">
+              Verifying Google account...
+            </p>
           )}
         </div>
       ) : (
-        <div className="rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/40 px-3 py-2.5 text-center">
-          <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
+        <div className="rounded-xl border border-dashed border-white/55 dark:border-white/20 bg-white/35 dark:bg-white/10 backdrop-blur-sm px-3 py-2.5 text-center">
+          <p className="text-xs font-medium text-[#1F1A1C] dark:text-[#F7F2F0]">
             Google Gmail Sign-In Ready
           </p>
-          <p className="text-[11px] text-slate-500 mt-0.5">
-            Set <code className="bg-slate-200/70 dark:bg-slate-800 px-1 rounded">GOOGLE_CLIENT_ID</code> in backend <code className="bg-slate-200/70 dark:bg-slate-800 px-1 rounded">.env</code> to activate the Google button.
+          <p className="text-[11px] text-[#4A3B40] dark:text-[#DFC1B7] mt-0.5">
+            Set <code className="bg-black/10 dark:bg-white/15 px-1 rounded">GOOGLE_CLIENT_ID</code> in backend <code className="bg-black/10 dark:bg-white/15 px-1 rounded">.env</code> to activate the Google button.
           </p>
         </div>
       )}
 
       {portal === 'admin' && (
-        <p className="text-center text-[11px] text-slate-500 dark:text-slate-400">
+        <p className="text-center text-[11px] text-[#4A3B40] dark:text-[#DFC1B7]">
           Department Google sign-in works for pre-approved staff emails only.
         </p>
       )}

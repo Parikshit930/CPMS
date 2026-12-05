@@ -110,7 +110,7 @@ export default function Signup() {
             </p>
           </CardHeader>
           <CardContent className="space-y-4">
-            <GoogleSignInButton portal="student" />
+            <GoogleSignInButton portal="student" mode="signup" hideDivider />
             <div className="relative flex items-center py-1">
               <div className="flex-grow border-t border-white/40 dark:border-white/15" />
               <span className="mx-3 flex-shrink text-xs uppercase tracking-wider text-[#6E6266] dark:text-[#C4B2B8]">

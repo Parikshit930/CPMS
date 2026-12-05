@@ -72,7 +72,7 @@ export default function Login() {
         animate={{ opacity: 1, y: 0 }}
         className="relative z-10 w-full max-w-md"
       >
-        <Card className="overflow-hidden bg-white/80 dark:bg-[#231118]/85 backdrop-blur-2xl">
+        <Card className="overflow-hidden">
           <div className="h-1.5 bg-gradient-to-r from-[#5C162E] via-[#8C2345] to-[#DFC1B7]" />
           <CardHeader>
             <CardTitle className="font-heading text-2xl">Student / Admin Login</CardTitle>
