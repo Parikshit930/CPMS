@@ -40,11 +40,16 @@ jobs:
         working-directory: frontend/ios/App
         run: |
           xcodebuild \
+            -resolvePackageDependencies \
+            -project App.xcodeproj \
+            -scheme App
+          xcodebuild \
             -project App.xcodeproj \
             -scheme App \
             -destination 'generic/platform=iOS Simulator' \
             -configuration Release \
             -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \
             build
