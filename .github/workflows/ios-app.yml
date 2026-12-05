@@ -17,7 +17,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
@@ -40,6 +40,7 @@ jobs:
         working-directory: frontend/ios/App
         run: |
           xcodebuild \
+            -project App.xcodeproj \
             -scheme App \
             -sdk iphonesimulator \
             -configuration Release \
@@ -50,6 +51,7 @@ jobs:
       - name: Package iOS App Artifact
         working-directory: frontend/ios/App
         run: |
+          rm -rf Payload
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphonesimulator/App.app Payload/
           zip -r ../../../krmu-cpms-ios-simulator.zip Payload
