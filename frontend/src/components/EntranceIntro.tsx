@@ -7,20 +7,19 @@ const BRAND_TITLE = 'K.R. MANGALAM';
 const SUBTITLE_TEXT = 'PROBLEM MANAGEMENT SYSTEM';
 
 const LETTER_COLORS = [
-  'from-[#38BDF8] to-[#818CF8]',
-  'from-[#34D399] to-[#2DD4BF]',
-  'from-[#F7BC62] to-[#F59E0B]',
-  'from-[#FB7185] to-[#F472B6]',
-  'from-[#A78BFA] to-[#60A5FA]',
-  'from-[#2DD4BF] to-[#34D399]',
+  'from-[#F7F2F0] to-[#F2C6D2]',
+  'from-[#F2C6D2] to-[#E06C75]',
+  'from-[#E5A952] to-[#F2C6D2]',
+  'from-[#FFF5F7] to-[#B8526B]',
+  'from-[#F2C6D2] to-[#FFFFFF]',
+  'from-[#E06C75] to-[#E5A952]',
 ];
 
 const HERO_COLORS = [
-  'from-[#0B1F3A] via-[#2563EB] to-[#0284C7] dark:from-[#38BDF8] dark:to-[#818CF8]',
-  'from-[#047857] to-[#0D9488] dark:from-[#34D399] dark:to-[#2DD4BF]',
-  'from-[#805600] to-[#D97706] dark:from-[#F7BC62] dark:to-[#F59E0B]',
-  'from-[#BE123C] to-[#9333EA] dark:from-[#FB7185] dark:to-[#F472B6]',
-  'from-[#4338CA] to-[#0284C7] dark:from-[#A78BFA] dark:to-[#60A5FA]',
+  'from-[#5C162E] to-[#8C2345] dark:from-[#F7F2F0] dark:to-[#F2C6D2]',
+  'from-[#751C3A] to-[#B8526B] dark:from-[#F2C6D2] dark:to-[#E06C75]',
+  'from-[#4A2B2F] to-[#8C2345] dark:from-[#E5A952] dark:to-[#F2C6D2]',
+  'from-[#5C162E] to-[#A63A5B] dark:from-[#FFF5F7] dark:to-[#B8526B]',
 ];
 
 const INTRO_SEEN_KEY = 'krmu_intro_seen';
@@ -63,49 +62,36 @@ export function EntranceIntro() {
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.4, ease: easeSmooth }}
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-[#061121]/[0.97] md:backdrop-blur-xl px-4 select-none transform-gpu"
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-[#12080B]/[0.98] md:backdrop-blur-xl px-4 select-none transform-gpu"
         >
-          {/* Colourful Motion Graphics Aurora Orbs (GPU-composited 60fps) */}
+          {/* Warm Burgundy Studio Glows (GPU-composited) */}
           <motion.div
             aria-hidden="true"
             animate={{
-              x: [0, 60, -30, 0],
-              y: [0, -40, 30, 0],
-              scale: [1, 1.15, 0.92, 1],
+              x: [0, 50, -25, 0],
+              y: [0, -35, 25, 0],
+              scale: [1, 1.12, 0.94, 1],
             }}
             transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
             style={{
               willChange: 'transform',
-              background: 'radial-gradient(circle, rgba(56,189,248,0.38) 0%, rgba(99,102,241,0.28) 45%, transparent 72%)',
+              background: 'radial-gradient(circle, rgba(140,35,69,0.42) 0%, rgba(92,22,46,0.24) 45%, transparent 72%)',
             }}
             className="pointer-events-none absolute -top-24 -left-20 h-[28rem] w-[28rem] rounded-full transform-gpu"
           />
           <motion.div
             aria-hidden="true"
             animate={{
-              x: [0, -55, 35, 0],
-              y: [0, 45, -35, 0],
-              scale: [1, 0.92, 1.14, 1],
+              x: [0, -45, 30, 0],
+              y: [0, 40, -30, 0],
+              scale: [1, 0.94, 1.12, 1],
             }}
             transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
             style={{
               willChange: 'transform',
-              background: 'radial-gradient(circle, rgba(247,188,98,0.35) 0%, rgba(251,113,133,0.24) 45%, transparent 72%)',
+              background: 'radial-gradient(circle, rgba(229,169,82,0.28) 0%, rgba(184,82,107,0.22) 45%, transparent 72%)',
             }}
             className="pointer-events-none absolute -bottom-24 -right-20 h-[32rem] w-[32rem] rounded-full transform-gpu"
-          />
-          <motion.div
-            aria-hidden="true"
-            animate={{
-              scale: [0.95, 1.12, 0.95],
-              rotate: [0, 180, 360],
-            }}
-            transition={{ duration: 12, repeat: Infinity, ease: 'linear' }}
-            style={{
-              willChange: 'transform',
-              background: 'radial-gradient(circle, rgba(16,185,129,0.28) 0%, rgba(45,212,191,0.18) 45%, transparent 72%)',
-            }}
-            className="pointer-events-none absolute h-[24rem] w-[24rem] rounded-full transform-gpu"
           />
 
           {/* Center Motion Graphics Stage */}
@@ -151,12 +137,12 @@ export function EntranceIntro() {
               })}
             </div>
 
-            {/* Sweeping Colourful Light Bar */}
+            {/* Sweeping Burgundy-Gold Light Bar */}
             <motion.div
               initial={{ scaleX: 0, opacity: 0 }}
               animate={{ scaleX: 1, opacity: 1 }}
               transition={{ duration: 0.7, delay: 0.65, ease: easeSmooth }}
-              className="mt-5 h-1 w-56 sm:w-80 origin-center rounded-full bg-gradient-to-r from-[#38BDF8] via-[#F7BC62] via-50% to-[#34D399] shadow-[0_0_20px_rgba(247,188,98,0.55)]"
+              className="mt-5 h-1 w-56 sm:w-80 origin-center rounded-full bg-gradient-to-r from-[#5C162E] via-[#E5A952] to-[#B8526B] shadow-[0_0_20px_rgba(229,169,82,0.45)]"
             />
 
             {/* Letter-by-Letter Subtitle Reveal */}

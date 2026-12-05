@@ -4,17 +4,17 @@ import { motion } from 'framer-motion';
 import { FileText, TrendingUp, AlertCircle, CheckCircle, Brain, AlertTriangle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
-import { StaggerGrid, StaggerItem } from '../../components/ui/motion';
+import { StaggerGrid, StaggerItem, AnimatedNumber } from '../../components/ui/motion';
 import { dashboardApi } from '../../lib/api';
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from 'recharts';
 
 type Stats = { total: number; by_status: Record<string, number>; ml_high_risk_open?: number };
 const STATUS_COLORS: Record<string, string> = {
-  pending: '#805600',
-  in_progress: '#0B1F3A',
-  resolved: '#146C43',
-  closed: '#75777E',
-  escalated: '#BA1A1A',
+  pending: '#E5A952',
+  in_progress: '#6C8AE4',
+  resolved: '#5BA88F',
+  closed: '#6E6266',
+  escalated: '#8C2345',
 };
 
 export default function AdminDashboard() {
@@ -60,70 +60,65 @@ export default function AdminDashboard() {
 
       <StaggerGrid className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <StaggerItem hoverLift>
-          <Card className="relative overflow-hidden">
-            <div className="h-1 w-full bg-gradient-to-r from-[#6366F1] to-[#8B5CF6]" />
+          <Card className="relative overflow-hidden border-0 bg-gradient-to-br from-[#5C162E] via-[#751C3A] to-[#8C2345] text-white shadow-[0_16px_34px_-10px_rgba(92,22,46,0.45)]">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-[#4C1D95]/80 dark:text-[#C4B5FD]">Total</CardTitle>
-              <div className="h-9 w-9 rounded-2xl bg-gradient-to-br from-[#6366F1] to-[#8B5CF6] text-white shadow-[0_6px_16px_rgba(99,102,241,0.35)] flex items-center justify-center">
+              <CardTitle className="text-sm font-medium text-white/85">Total</CardTitle>
+              <div className="h-9 w-9 rounded-2xl bg-white/15 text-white flex items-center justify-center">
                 <FileText className="h-4 w-4" />
               </div>
             </CardHeader>
-            <CardContent><p className="text-2xl font-bold text-[#4F46E5] dark:text-[#A78BFA]">{stats?.total ?? 0}</p></CardContent>
+            <CardContent><p className="text-2xl font-bold text-white"><AnimatedNumber value={stats?.total ?? 0} /></p></CardContent>
           </Card>
         </StaggerItem>
         <StaggerItem hoverLift>
           <Card className="relative overflow-hidden">
-            <div className="h-1 w-full bg-gradient-to-r from-[#F59E0B] to-[#EC4899]" />
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-[#92400E] dark:text-[#FCD34D]">Pending</CardTitle>
-              <div className="h-9 w-9 rounded-2xl bg-gradient-to-br from-[#F59E0B] to-[#EC4899] text-white shadow-[0_6px_16px_rgba(245,158,11,0.35)] flex items-center justify-center">
+              <CardTitle className="text-sm font-medium text-[#6E6266] dark:text-[#C4B2B8]">Pending</CardTitle>
+              <div className="h-9 w-9 rounded-2xl bg-[#E5A952]/20 text-[#A86F1B] dark:text-[#E5A952] flex items-center justify-center">
                 <AlertCircle className="h-4 w-4" />
               </div>
             </CardHeader>
-            <CardContent><p className="text-2xl font-bold text-[#D97706] dark:text-[#FBBF24]">{byStatus.pending ?? 0}</p></CardContent>
+            <CardContent><p className="text-2xl font-bold text-[#1F1A1C] dark:text-[#F7F2F0]"><AnimatedNumber value={byStatus.pending ?? 0} /></p></CardContent>
           </Card>
         </StaggerItem>
         <StaggerItem hoverLift>
           <Card className="relative overflow-hidden">
-            <div className="h-1 w-full bg-gradient-to-r from-[#06B6D4] to-[#3B82F6]" />
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-[#155E75] dark:text-[#67E8F9]">In Progress</CardTitle>
-              <div className="h-9 w-9 rounded-2xl bg-gradient-to-br from-[#06B6D4] to-[#3B82F6] text-white shadow-[0_6px_16px_rgba(6,182,212,0.35)] flex items-center justify-center">
+              <CardTitle className="text-sm font-medium text-[#6E6266] dark:text-[#C4B2B8]">In Progress</CardTitle>
+              <div className="h-9 w-9 rounded-2xl bg-[#6C8AE4]/20 text-[#4969C7] dark:text-[#8CA6F0] flex items-center justify-center">
                 <TrendingUp className="h-4 w-4" />
               </div>
             </CardHeader>
-            <CardContent><p className="text-2xl font-bold text-[#0891B2] dark:text-[#22D3EE]">{byStatus.in_progress ?? 0}</p></CardContent>
+            <CardContent><p className="text-2xl font-bold text-[#1F1A1C] dark:text-[#F7F2F0]"><AnimatedNumber value={byStatus.in_progress ?? 0} /></p></CardContent>
           </Card>
         </StaggerItem>
         <StaggerItem hoverLift>
           <Card className="relative overflow-hidden">
-            <div className="h-1 w-full bg-gradient-to-r from-[#10B981] to-[#14B8A6]" />
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-[#065F46] dark:text-[#6EE7B7]">Resolved</CardTitle>
-              <div className="h-9 w-9 rounded-2xl bg-gradient-to-br from-[#10B981] to-[#14B8A6] text-white shadow-[0_6px_16px_rgba(16,185,129,0.35)] flex items-center justify-center">
+              <CardTitle className="text-sm font-medium text-[#6E6266] dark:text-[#C4B2B8]">Resolved</CardTitle>
+              <div className="h-9 w-9 rounded-2xl bg-[#5BA88F]/20 text-[#357D66] dark:text-[#7AC4AC] flex items-center justify-center">
                 <CheckCircle className="h-4 w-4" />
               </div>
             </CardHeader>
-            <CardContent><p className="text-2xl font-bold text-[#059669] dark:text-[#34D399]">{byStatus.resolved ?? 0}</p></CardContent>
+            <CardContent><p className="text-2xl font-bold text-[#1F1A1C] dark:text-[#F7F2F0]"><AnimatedNumber value={byStatus.resolved ?? 0} /></p></CardContent>
           </Card>
         </StaggerItem>
         <StaggerItem hoverLift>
           <Card className="relative overflow-hidden">
-            <div className="h-1 w-full bg-gradient-to-r from-[#EC4899] to-[#EF4444]" />
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-[#9D174D] dark:text-[#F9A8D4]">ML High Risk</CardTitle>
-              <div className="h-9 w-9 rounded-2xl bg-gradient-to-br from-[#EC4899] to-[#EF4444] text-white shadow-[0_6px_16px_rgba(236,72,153,0.35)] flex items-center justify-center">
+              <CardTitle className="text-sm font-medium text-[#6E6266] dark:text-[#C4B2B8]">ML High Risk</CardTitle>
+              <div className="h-9 w-9 rounded-2xl bg-[#E06C75]/20 text-[#B83B46] dark:text-[#E06C75] flex items-center justify-center">
                 <AlertTriangle className="h-4 w-4" />
               </div>
             </CardHeader>
-            <CardContent><p className="text-2xl font-bold text-[#DB2777] dark:text-[#F472B6]">{stats?.ml_high_risk_open ?? 0}</p></CardContent>
+            <CardContent><p className="text-2xl font-bold text-[#8C2345] dark:text-[#F2C6D2]"><AnimatedNumber value={stats?.ml_high_risk_open ?? 0} /></p></CardContent>
           </Card>
         </StaggerItem>
       </StaggerGrid>
 
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }}>
         <Card className="overflow-hidden">
-          <div className="h-1.5 bg-gradient-to-r from-[#F59E0B] via-[#EC4899] to-[#8B5CF6]" />
+          <div className="h-1 bg-gradient-to-r from-[#5C162E] via-[#8C2345] to-[#B8526B]" />
           <CardHeader><CardTitle className="font-headline text-xl">Complaints by Status</CardTitle></CardHeader>
           <CardContent>
             <div className="h-64">

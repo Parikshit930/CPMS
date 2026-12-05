@@ -118,7 +118,7 @@ export default function AdminSignup() {
   }
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center bg-gradient-to-b from-[#F5F3F0]/80 via-[#FBF9F6]/70 to-[#F5F3F0]/80 dark:from-[#131412]/90 dark:via-[#1B1C1A]/85 dark:to-[#131412]/90 px-4 py-8">
+    <div className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-[#EAD4CC]/85 via-[#DFC1B7]/80 to-[#CFA89D]/85 dark:from-[#160D10]/95 dark:via-[#1E1116]/95 dark:to-[#120A0D]/95 px-4 py-8">
       <AmbientBackdrop />
       <motion.div
         initial={{ opacity: 0, y: 20, scale: 0.98 }}
@@ -127,7 +127,7 @@ export default function AdminSignup() {
         className="w-full max-w-md"
       >
         <Card className="overflow-hidden">
-          <div className="h-1.5 bg-gradient-to-r from-[#F59E0B] via-[#EC4899] to-[#8B5CF6]" />
+          <div className="h-1.5 bg-gradient-to-r from-[#4A2B2F] via-[#8C2345] to-[#E5A952]" />
           <CardHeader>
             <div className="mx-auto w-14 h-14 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center mb-3">
               <Building2 className="h-8 w-8 text-amber-600 dark:text-amber-400" />

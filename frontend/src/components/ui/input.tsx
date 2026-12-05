@@ -8,7 +8,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     <input
       type={type}
       className={cn(
-        'flex h-10 w-full rounded-lg border border-[#C4C6CE]/80 bg-white/90 md:bg-white/75 px-3 py-2 text-sm text-[#1B1C1A] ring-offset-background transition-colors duration-150 file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-[#75777E] focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/15 dark:bg-[#131412]/85 md:dark:bg-[#131412]/70 dark:text-[#E4E2DF] dark:placeholder:text-[#8E9098] dark:focus-visible:bg-[#1B1C1A] dark:focus-visible:ring-[#A78BFA]',
+        'flex h-10 w-full rounded-xl border border-[#8C2345]/20 bg-white/85 px-3 py-2 text-sm text-[#1F1A1C] ring-offset-background transition-colors duration-150 file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-[#6E6266] focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5C162E] focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/15 dark:bg-[#190F13]/85 dark:text-[#F7F2F0] dark:placeholder:text-[#9E8E93] dark:focus-visible:bg-[#24161B] dark:focus-visible:ring-[#B8526B]',
         className
       )}
       ref={ref}

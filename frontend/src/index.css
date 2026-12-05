@@ -4,22 +4,22 @@
 
 @layer base {
   :root {
-    --primary: #4F46E5;
-    --accent: #EC4899;
+    --primary: #5C162E;
+    --accent: #8C2345;
     --success: #10B981;
-    --warning: #F59E0B;
-    --destructive: #EF4444;
-    --background: #FAF5FF;
-    --foreground: #1E1B4B;
+    --warning: #E5A952;
+    --destructive: #BA1A1A;
+    --background: #DFC1B7;
+    --foreground: #1F1A1C;
   }
   .dark {
-    --primary: #A78BFA;
-    --accent: #F472B6;
-    --background: #0D0B1A;
-    --foreground: #F3E8FF;
+    --primary: #F2C6D2;
+    --accent: #E06C75;
+    --background: #140B0E;
+    --foreground: #F7F2F0;
   }
   body {
-    @apply font-body bg-gradient-to-br from-[#FDF4FF] via-[#EFF6FF] to-[#ECFDF5] text-[#1E1B4B] dark:from-[#0D0B1A] dark:via-[#111827] dark:to-[#09151A] dark:text-[#F3E8FF] antialiased transition-colors duration-200;
+    @apply font-body bg-gradient-to-br from-[#EAD4CC] via-[#DFC1B7] to-[#CFA89D] text-[#1F1A1C] dark:from-[#160D10] dark:via-[#1E1116] dark:to-[#120A0D] dark:text-[#F7F2F0] antialiased transition-colors duration-200;
     touch-action: manipulation;
     overscroll-behavior-y: contain;
     -webkit-tap-highlight-color: transparent;
@@ -31,23 +31,21 @@
 
 @layer components {
   .glass-box {
-    @apply rounded-2xl sm:rounded-3xl border border-white/85 bg-white/90 md:bg-white/75 md:backdrop-blur-md shadow-[inset_0_1px_0_0_rgba(255,255,255,0.9),0_10px_28px_-10px_rgba(79,70,229,0.12)] transition-[transform,box-shadow,border-color] duration-200 ease-out dark:border-white/[0.14] dark:bg-[#19152B]/90 md:dark:bg-[#19152B]/75 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_14px_32px_-12px_rgba(0,0,0,0.5)];
+    @apply rounded-2xl sm:rounded-3xl border border-white/75 bg-[#FBF7F5]/90 md:bg-[#FBF7F5]/80 md:backdrop-blur-md shadow-[inset_0_1px_0_0_rgba(255,255,255,0.9),0_14px_34px_-12px_rgba(92,22,46,0.12)] transition-[transform,box-shadow,border-color] duration-200 ease-out dark:border-white/[0.12] dark:bg-[#24161B]/90 md:dark:bg-[#24161B]/80 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.10),0_16px_36px_-12px_rgba(0,0,0,0.55)];
   }
   .glass-box-hover {
-    @apply glass-box md:hover:-translate-y-1 md:hover:bg-white/90 md:hover:border-[#8B5CF6]/45 md:hover:shadow-[inset_0_1px_0_0_rgba(255,255,255,1),0_18px_40px_-12px_rgba(139,92,246,0.22)] md:dark:hover:bg-[#221C3C]/85 md:dark:hover:border-[#F472B6]/45;
+    @apply glass-box md:hover:-translate-y-1 md:hover:bg-[#FFFDFC]/95 md:hover:border-[#8C2345]/35 md:hover:shadow-[inset_0_1px_0_0_rgba(255,255,255,1),0_20px_44px_-12px_rgba(92,22,46,0.20)] md:dark:hover:bg-[#2E1C22]/90 md:dark:hover:border-[#E06C75]/40;
   }
   .glass-subtle {
-    @apply rounded-2xl border border-[#DDD6FE]/70 bg-white/85 md:bg-white/65 md:backdrop-blur-sm shadow-[inset_0_1px_0_0_rgba(255,255,255,0.8),0_4px_14px_-4px_rgba(79,70,229,0.08)] transition-[border-color,background-color] duration-150 ease-out dark:border-white/[0.12] dark:bg-[#1E1933]/85 md:dark:bg-[#1E1933]/65;
+    @apply rounded-2xl border border-[#8C2345]/15 bg-white/80 md:bg-white/65 md:backdrop-blur-sm shadow-[inset_0_1px_0_0_rgba(255,255,255,0.85),0_4px_14px_-4px_rgba(92,22,46,0.07)] transition-[border-color,background-color] duration-150 ease-out dark:border-white/[0.12] dark:bg-[#2C1B21]/80 md:dark:bg-[#2C1B21]/65;
   }
 }
 
-/* Auto-downgrade heavy effects on low-end / battery-saver devices */
 [data-perf-tier='lite'] * {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
 
-/* Prevent iOS Safari auto-zoom when focusing inputs under 16px */
 @media (max-width: 767px) {
   input,
   textarea,

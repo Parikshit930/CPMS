@@ -77,7 +77,7 @@ export default function StudentLogin() {
   }
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center bg-gradient-to-b from-[#F5F3F0]/80 via-[#FBF9F6]/70 to-[#F5F3F0]/80 dark:from-[#131412]/90 dark:via-[#1B1C1A]/85 dark:to-[#131412]/90 px-4">
+    <div className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-[#EAD4CC]/85 via-[#DFC1B7]/80 to-[#CFA89D]/85 dark:from-[#160D10]/95 dark:via-[#1E1116]/95 dark:to-[#120A0D]/95 px-4">
       <AmbientBackdrop />
       <button
         type="button"
@@ -94,7 +94,7 @@ export default function StudentLogin() {
         className="w-full max-w-md"
       >
         <Card className="overflow-hidden">
-          <div className="h-1.5 bg-gradient-to-r from-[#06B6D4] via-[#6366F1] to-[#EC4899]" />
+          <div className="h-1.5 bg-gradient-to-r from-[#5C162E] via-[#8C2345] to-[#B8526B]" />
           <CardHeader className="text-center pb-2">
             <div className="mx-auto w-14 h-14 rounded-lg bg-[#0B1F3A] text-white dark:bg-[#B5C7EA] dark:text-[#0B1F3A] flex items-center justify-center mb-3 shadow-sm">
               <GraduationCap className="h-8 w-8" />

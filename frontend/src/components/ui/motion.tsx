@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { motion, type HTMLMotionProps } from 'framer-motion';
 import { cn } from '../../lib/utils';
 import { easeSmooth } from '../../lib/motion';
@@ -14,18 +14,18 @@ export function AmbientBackdrop({ variant = 'default' }: { variant?: 'default' |
         className="md:hidden absolute -top-24 -left-20 h-72 w-72 rounded-full"
         style={{
           background:
-            'radial-gradient(circle, rgba(56,189,248,0.22) 0%, rgba(139,92,246,0.14) 50%, transparent 72%)',
+            'radial-gradient(circle, rgba(140,35,69,0.18) 0%, rgba(184,82,107,0.10) 50%, transparent 72%)',
         }}
       />
       <div
         className="md:hidden absolute top-1/3 -right-20 h-72 w-72 rounded-full"
         style={{
           background:
-            'radial-gradient(circle, rgba(245,158,11,0.20) 0%, rgba(236,72,153,0.14) 50%, transparent 72%)',
+            'radial-gradient(circle, rgba(229,169,82,0.16) 0%, rgba(217,184,174,0.12) 50%, transparent 72%)',
         }}
       />
 
-      {/* Animated GPU-composited aurora orbs on desktop */}
+      {/* Animated GPU-composited studio orbs on desktop */}
       <motion.div
         animate={{
           x: [0, 42, -22, 0],
@@ -36,7 +36,7 @@ export function AmbientBackdrop({ variant = 'default' }: { variant?: 'default' |
         style={{
           willChange: 'transform',
           background:
-            'radial-gradient(circle, rgba(56,189,248,0.28) 0%, rgba(139,92,246,0.20) 45%, rgba(236,72,153,0) 72%)',
+            'radial-gradient(circle, rgba(140,35,69,0.22) 0%, rgba(184,82,107,0.15) 45%, rgba(92,22,46,0) 72%)',
         }}
         className={cn(
           'hidden md:block absolute -top-32 -left-24 rounded-full transform-gpu',
@@ -53,7 +53,7 @@ export function AmbientBackdrop({ variant = 'default' }: { variant?: 'default' |
         style={{
           willChange: 'transform',
           background:
-            'radial-gradient(circle, rgba(245,158,11,0.26) 0%, rgba(236,72,153,0.20) 45%, rgba(168,85,247,0) 72%)',
+            'radial-gradient(circle, rgba(229,169,82,0.20) 0%, rgba(217,184,174,0.16) 45%, rgba(184,82,107,0) 72%)',
         }}
         className={cn(
           'hidden md:block absolute top-1/4 -right-28 rounded-full transform-gpu',
@@ -70,7 +70,7 @@ export function AmbientBackdrop({ variant = 'default' }: { variant?: 'default' |
         style={{
           willChange: 'transform',
           background:
-            'radial-gradient(circle, rgba(16,185,129,0.24) 0%, rgba(45,212,191,0.18) 45%, rgba(99,102,241,0) 72%)',
+            'radial-gradient(circle, rgba(108,138,228,0.16) 0%, rgba(91,168,143,0.14) 45%, rgba(92,22,46,0) 72%)',
         }}
         className="hidden md:block absolute -bottom-32 left-1/3 h-[28rem] w-[28rem] rounded-full transform-gpu"
       />
@@ -175,4 +175,26 @@ export function StaggerItem({
       {children}
     </motion.div>
   );
+}
+
+export function AnimatedNumber({ value, duration = 650 }: { value: number; duration?: number }) {
+  const [display, setDisplay] = useState(0);
+
+  useEffect(() => {
+    const target = Number.isFinite(value) ? value : 0;
+    let raf = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setDisplay(Math.round(target * eased));
+      if (progress < 1) {
+        raf = requestAnimationFrame(tick);
+      }
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value, duration]);
+
+  return <span className="tabular-nums">{display}</span>;
 }

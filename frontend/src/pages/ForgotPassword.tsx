@@ -39,7 +39,7 @@ export default function ForgotPassword() {
   };
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center bg-gradient-to-b from-[#F5F3F0]/80 via-[#FBF9F6]/70 to-[#F5F3F0]/80 dark:from-[#131412]/90 dark:via-[#1B1C1A]/85 dark:to-[#131412]/90 px-4">
+    <div className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-[#EAD4CC]/85 via-[#DFC1B7]/80 to-[#CFA89D]/85 dark:from-[#160D10]/95 dark:via-[#1E1116]/95 dark:to-[#120A0D]/95 px-4">
       <AmbientBackdrop />
       <motion.div
         initial={{ opacity: 0, y: 20, scale: 0.98 }}
@@ -48,7 +48,7 @@ export default function ForgotPassword() {
         className="w-full max-w-md"
       >
         <Card className="overflow-hidden">
-          <div className="h-1.5 bg-gradient-to-r from-[#06B6D4] via-[#8B5CF6] to-[#EC4899]" />
+          <div className="h-1.5 bg-gradient-to-r from-[#5C162E] via-[#8C2345] to-[#B8526B]" />
           <CardHeader>
             <CardTitle className="font-heading text-2xl">Forgot Password</CardTitle>
             <p className="text-sm text-slate-600 dark:text-slate-400">
