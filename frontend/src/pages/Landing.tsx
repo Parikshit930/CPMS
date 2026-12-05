@@ -138,7 +138,7 @@ export default function Landing() {
     <div className="relative min-h-screen flex flex-col justify-between bg-gradient-to-br from-[#FDF4FF]/85 via-[#EFF6FF]/75 to-[#ECFDF5]/85 text-[#1E1B4B] dark:from-[#0D0B1A]/90 dark:via-[#111827]/85 dark:to-[#09151A]/90 dark:text-[#F3E8FF] font-body antialiased transition-colors">
       <AmbientBackdrop />
       {/* Institutional Header */}
-      <header className="bg-gradient-to-r from-[#4338CA] via-[#6D28D9] to-[#DB2777] md:from-[#4338CA]/95 md:via-[#6D28D9]/95 md:to-[#DB2777]/90 md:backdrop-blur-md dark:from-[#1E1B4B] dark:via-[#4C1D95] dark:to-[#831843] text-white border-b-2 border-[#F59E0B] shadow-md sticky top-0 z-50">
+      <header className="pt-[env(safe-area-inset-top)] bg-gradient-to-r from-[#4338CA] via-[#6D28D9] to-[#DB2777] md:from-[#4338CA]/95 md:via-[#6D28D9]/95 md:to-[#DB2777]/90 md:backdrop-blur-md dark:from-[#1E1B4B] dark:via-[#4C1D95] dark:to-[#831843] text-white border-b-2 border-[#F59E0B] shadow-md sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 lg:px-6 py-3.5 flex items-center justify-between gap-4">
           <Link to="/" className="flex items-center gap-3 group">
             <img

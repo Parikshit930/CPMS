@@ -59,7 +59,7 @@ export function AppInstallPrompt() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 24, scale: 0.96 }}
           transition={{ duration: 0.25, ease: easeSmooth }}
-          className="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-md"
+          className="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-md pb-[env(safe-area-inset-bottom)]"
         >
           <div className="glass-box border-[#8B5CF6]/40 p-4 shadow-2xl">
             <div className="flex items-start gap-3">

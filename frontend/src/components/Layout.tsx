@@ -70,7 +70,7 @@ export default function Layout() {
   return (
     <div className="relative min-h-screen bg-gradient-to-br from-[#FDF4FF]/80 via-[#EFF6FF]/75 to-[#ECFDF5]/80 text-[#1E1B4B] dark:from-[#0D0B1A]/90 dark:via-[#111827]/90 dark:to-[#09151A]/90 dark:text-[#F3E8FF]">
       <AmbientBackdrop variant="portal" />
-      <header className="sticky top-0 z-40 border-b-2 border-[#F59E0B] bg-gradient-to-r from-[#4338CA] via-[#6D28D9] to-[#DB2777] md:from-[#4338CA]/95 md:via-[#6D28D9]/95 md:to-[#DB2777]/90 md:backdrop-blur-md text-white shadow-md dark:from-[#1E1B4B] dark:via-[#4C1D95] dark:to-[#831843]">
+      <header className="sticky top-0 z-40 pt-[env(safe-area-inset-top)] border-b-2 border-[#F59E0B] bg-gradient-to-r from-[#4338CA] via-[#6D28D9] to-[#DB2777] md:from-[#4338CA]/95 md:via-[#6D28D9]/95 md:to-[#DB2777]/90 md:backdrop-blur-md text-white shadow-md dark:from-[#1E1B4B] dark:via-[#4C1D95] dark:to-[#831843]">
         <div className="flex h-16 items-center justify-between gap-2 px-3 sm:px-5">
           <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
             <Button
