@@ -142,9 +142,9 @@ export default function Landing() {
         <div className="max-w-7xl mx-auto px-4 lg:px-6 py-3.5 flex items-center justify-between gap-4">
           <Link to="/" className="flex items-center gap-3 group">
             <img
-              src="/krmu-emblem.svg"
+              src="/krmu-logo.png"
               alt="K.R. Mangalam University Emblem"
-              className="w-10 h-10 rounded object-cover bg-white p-0.5 border border-[#805600] shrink-0"
+              className="w-10 h-10 rounded-lg object-contain bg-white p-0.5 border border-[#805600] shrink-0"
             />
             <div className="flex flex-col">
               <span className="text-base font-semibold text-white leading-tight">

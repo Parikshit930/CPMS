@@ -1,5 +1,5 @@
-const CACHE_NAME = 'krmu-cpms-v1';
-const SHELL_ASSETS = ['/', '/index.html', '/manifest.webmanifest', '/krmu-emblem.svg'];
+const CACHE_NAME = 'krmu-cpms-v2';
+const SHELL_ASSETS = ['/', '/index.html', '/manifest.webmanifest', '/krmu-logo.png', '/icons/icon-192.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

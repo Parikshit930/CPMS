@@ -6,7 +6,7 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#FDF4FF",
+  "background_color": "#FFFFFF",
   "theme_color": "#4F46E5",
   "icons": [
     {
@@ -20,11 +20,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
-    },
-    {
-      "src": "/krmu-emblem.svg",
-      "sizes": "any",
-      "type": "image/svg+xml"
     }
   ]
 }

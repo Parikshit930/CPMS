@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Download, Smartphone, Share, X } from 'lucide-react';
+import { Download, Share, X } from 'lucide-react';
 import { Button } from './ui/button';
 import { easeSmooth } from '../lib/motion';
 import { useAppInstall } from '../lib/appInstall';
@@ -63,9 +63,11 @@ export function AppInstallPrompt() {
         >
           <div className="glass-box border-[#8B5CF6]/40 p-4 shadow-2xl">
             <div className="flex items-start gap-3">
-              <div className="h-11 w-11 shrink-0 rounded-2xl bg-gradient-to-br from-[#4F46E5] via-[#7C3AED] to-[#EC4899] text-white shadow-md flex items-center justify-center">
-                <Smartphone className="h-5 w-5" />
-              </div>
+              <img
+                src="/krmu-logo.png"
+                alt="KRMU CPMS"
+                className="h-11 w-11 shrink-0 rounded-2xl bg-white p-1 border border-[#DDD6FE] object-contain shadow-md"
+              />
 
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-2">

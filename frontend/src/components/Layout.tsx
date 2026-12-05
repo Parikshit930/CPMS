@@ -87,9 +87,9 @@ export default function Layout() {
               className="flex items-center gap-2.5 min-w-0"
             >
               <img
-                src="/krmu-emblem.svg"
+                src="/krmu-logo.png"
                 alt="KRMU"
-                className="h-9 w-9 rounded bg-white p-0.5 border border-[#805600] shrink-0"
+                className="h-9 w-9 rounded-lg bg-white p-0.5 border border-[#805600] object-contain shrink-0"
               />
               <div className="flex flex-col min-w-0">
                 <span className="truncate text-sm sm:text-base font-semibold text-white leading-tight">
