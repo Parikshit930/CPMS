@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Brain, Paperclip, RefreshCw, AlertTriangle, Clock } from 'lucide-react';
 import { complaintsApi, usersApi, departmentsApi } from '../../lib/api';
+import { useLiveSync, notifyLiveSync } from '../../hooks/useLiveSync';
 import { getMediaUrl } from '../../lib/utils';
 import { useToast } from '../../components/Toast';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
@@ -69,18 +70,36 @@ export default function AdminComplaintDetail() {
     setAssignedAdmin(data.assigned_admin || '');
   };
 
-  useEffect(() => {
+  const fetchDetail = useCallback((silent = false) => {
     if (!id) return;
-    setLoading(true);
-    setError(false);
+    if (!silent) {
+      setLoading(true);
+      setError(false);
+    }
     complaintsApi.get(Number(id))
-      .then(({ data }) => syncForm(data))
-      .catch(() => {
-        setError(true);
-        addToast('Complaint not found', 'error');
+      .then(({ data }) => {
+        if (silent) {
+          setComplaint(data);
+        } else {
+          syncForm(data);
+        }
       })
-      .finally(() => setLoading(false));
+      .catch(() => {
+        if (!silent) {
+          setError(true);
+          addToast('Complaint not found', 'error');
+        }
+      })
+      .finally(() => {
+        if (!silent) setLoading(false);
+      });
   }, [id, addToast]);
+
+  useEffect(() => {
+    fetchDetail(false);
+  }, [fetchDetail]);
+
+  useLiveSync(() => fetchDetail(true), { enabled: Boolean(id) });
 
   useEffect(() => {
     departmentsApi.list().then(({ data }) => setDepartments(Array.isArray(data) ? data : (data.results || []))).catch(() => {});
@@ -102,6 +121,7 @@ export default function AdminComplaintDetail() {
         note,
       });
       addToast('Complaint updated.', 'success');
+      notifyLiveSync();
       const { data } = await complaintsApi.get(Number(id));
       syncForm(data);
       setNote('');
@@ -118,6 +138,7 @@ export default function AdminComplaintDetail() {
     try {
       await complaintsApi.addTimeline(Number(id), { action: 'Note added', note: timelineNote });
       addToast('Timeline note added.', 'success');
+      notifyLiveSync();
       const { data } = await complaintsApi.get(Number(id));
       syncForm(data);
       setTimelineNote('');

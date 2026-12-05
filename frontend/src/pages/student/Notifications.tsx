@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Bell, ArrowRight } from 'lucide-react';
 import { notificationsApi } from '../../lib/api';
+import { useLiveSync } from '../../hooks/useLiveSync';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 
 type NotificationItem = {
@@ -21,13 +22,23 @@ export default function Notifications() {
   const [items, setItems] = useState<NotificationItem[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
+  const fetchNotifications = useCallback((silent = false) => {
     notificationsApi
       .list()
       .then(({ data }) => setItems(data?.results || []))
-      .catch(() => setItems([]))
-      .finally(() => setLoading(false));
+      .catch(() => {
+        if (!silent) setItems([]);
+      })
+      .finally(() => {
+        if (!silent) setLoading(false);
+      });
   }, []);
+
+  useEffect(() => {
+    fetchNotifications(false);
+  }, [fetchNotifications]);
+
+  useLiveSync(() => fetchNotifications(true));
 
   return (
     <div className="space-y-6">

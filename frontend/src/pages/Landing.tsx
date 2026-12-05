@@ -2,13 +2,11 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  FileText,
-  Shield,
-  BarChart3,
   GraduationCap,
   Building2,
-  Brain,
   ShieldCheck,
+  Clock,
+  Sparkles,
   Eye,
   EyeOff,
   LogIn,
@@ -21,54 +19,20 @@ import {
 import api, { authApi } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../hooks/useTheme';
+import { useIstClock } from '../hooks/useIstClock';
+import { getThoughtForIstDay } from '../data/dailyThoughts';
 import { useToast } from '../components/Toast';
 import { useAppInstall } from '../lib/appInstall';
 import GoogleSignInButton from '../components/GoogleSignInButton';
 import { AmbientBackdrop } from '../components/ui/motion';
 import { easeSmooth } from '../lib/motion';
 
-const features = [
-  {
-    icon: Brain,
-    title: 'ML Auto-Triage',
-    desc: 'NLP routing sends issues straight to the right department.',
-    accent: '#5C162E',
-    spark: 'M2 18 L14 14 L26 16 L38 9 L50 11 L62 4',
-  },
-  {
-    icon: FileText,
-    title: 'Smart Reporting',
-    desc: 'Submit real campus issues with attachments and urgency scoring.',
-    accent: '#6C8AE4',
-    spark: 'M2 16 L14 17 L26 11 L38 13 L50 7 L62 5',
-  },
-  {
-    icon: Shield,
-    title: 'Role Isolation',
-    desc: 'Strict JWT authentication and scoped department access.',
-    accent: '#5BA88F',
-    spark: 'M2 15 L14 12 L26 14 L38 8 L50 9 L62 4',
-  },
-  {
-    icon: BarChart3,
-    title: 'Live SLA & Analytics',
-    desc: 'Real-time SLA tracking, ETA forecasting, and CSV exports.',
-    accent: '#E5A952',
-    spark: 'M2 19 L14 15 L26 12 L38 13 L50 6 L62 3',
-  },
-];
-
-function getGreeting(): string {
-  const hour = new Date().getHours();
-  if (hour < 12) return 'Good morning';
-  if (hour < 17) return 'Good afternoon';
-  return 'Good evening';
-}
-
 export default function Landing() {
   const navigate = useNavigate();
   const { user, setUser } = useAuth();
   const { dark, toggleDark } = useTheme();
+  const ist = useIstClock();
+  const thought = getThoughtForIstDay(ist.dayOfYear);
   const { addToast } = useToast();
   const { isNative, isStandalone, ios, canPromptPwa, triggerPwaInstall, apkUrl } = useAppInstall();
 
@@ -218,7 +182,7 @@ export default function Landing() {
                 <div className="space-y-4 max-w-2xl">
                   <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-semibold text-[#F2C6D2]">
                     <ShieldCheck className="w-3.5 h-3.5 text-[#E5A952]" aria-hidden="true" />
-                    <span>{getGreeting()} · KRMU Campus Portal</span>
+                    <span>{ist.greeting} · KRMU Campus Portal</span>
                   </span>
 
                   <h1 className="font-heading text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.12] text-white">
@@ -230,38 +194,25 @@ export default function Landing() {
                   </p>
                 </div>
 
-                {/* Animated Circular Progress Gauge */}
-                <div className="shrink-0 flex flex-col items-center justify-center self-start md:self-center">
-                  <div className="relative h-28 w-28 sm:h-32 sm:w-32">
-                    <svg className="h-full w-full -rotate-90" viewBox="0 0 100 100">
-                      <circle
-                        cx="50"
-                        cy="50"
-                        r="42"
-                        fill="none"
-                        stroke="rgba(255,255,255,0.18)"
-                        strokeWidth="8"
-                      />
-                      <motion.circle
-                        cx="50"
-                        cy="50"
-                        r="42"
-                        fill="none"
-                        stroke="#F2C6D2"
-                        strokeWidth="8"
-                        strokeLinecap="round"
-                        strokeDasharray="264"
-                        initial={{ strokeDashoffset: 264 }}
-                        animate={{ strokeDashoffset: 42 }}
-                        transition={{ duration: 1.1, delay: 0.15, ease: easeSmooth }}
-                      />
-                    </svg>
-                    <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                      <span className="text-xl sm:text-2xl font-bold text-white tabular-nums">24/7</span>
-                      <span className="text-[10px] font-medium uppercase tracking-wider text-white/80">
-                        Live Triage
+                {/* Live India Standard Time (IST) Digital Watch */}
+                <div className="shrink-0 self-start md:self-center">
+                  <div className="rounded-2xl border border-white/25 bg-white/12 backdrop-blur-md px-5 py-4 shadow-lg min-w-[215px]">
+                    <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#F2C6D2]">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Clock className="w-3.5 h-3.5 text-[#E5A952]" aria-hidden="true" />
+                        India Time (IST)
                       </span>
+                      <span className="inline-block w-2 h-2 rounded-full bg-[#10B981] animate-pulse" />
                     </div>
+                    <p
+                      className="mt-1.5 font-mono text-2xl sm:text-3xl font-bold tracking-tight text-white tabular-nums"
+                      aria-live="off"
+                    >
+                      {ist.time}
+                    </p>
+                    <p className="mt-1 text-xs text-white/80 font-medium">
+                      {ist.greeting} · {ist.date}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -325,41 +276,36 @@ export default function Landing() {
               </div>
             </motion.div>
 
-            {/* 4-Column Frosted Glass Feature Cards */}
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {features.map((f, i) => (
-                <motion.div
-                  key={f.title}
-                  initial={{ opacity: 0, y: 14 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.05, duration: 0.28, ease: easeSmooth }}
-                  className="glass-box-hover p-5 flex flex-col justify-between gap-4"
-                >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <div
-                        className="w-10 h-10 rounded-2xl text-white flex items-center justify-center shadow-sm"
-                        style={{ backgroundColor: f.accent }}
-                      >
-                        <f.icon className="h-5 w-5" />
-                      </div>
-                      <svg className="h-6 w-16 opacity-80" viewBox="0 0 64 22" fill="none">
-                        <path
-                          d={f.spark}
-                          stroke={f.accent}
-                          strokeWidth="2.2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </div>
-                    <h3 className="mt-4 font-semibold text-[#1F1A1C] dark:text-[#F7F2F0]">{f.title}</h3>
-                    <p className="mt-1.5 text-xs text-[#6E6266] dark:text-[#C4B2B8] leading-relaxed">{f.desc}</p>
+            {/* Daily Good Thought Glass Box (rotates daily at 12:00 AM IST) */}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={ist.dateKey}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.3, ease: easeSmooth }}
+                className="glass-box p-6 sm:p-8"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                  <div className="inline-flex items-center gap-2 rounded-full bg-[#5C162E]/10 dark:bg-white/10 border border-[#5C162E]/20 dark:border-white/15 px-3.5 py-1">
+                    <Sparkles className="w-3.5 h-3.5 text-[#8C2345] dark:text-[#E5A952]" aria-hidden="true" />
+                    <span className="text-xs font-semibold uppercase tracking-wider text-[#5C162E] dark:text-[#DFC1B7]">
+                      Thought of the Day
+                    </span>
                   </div>
-                </motion.div>
-              ))}
-            </div>
+                  <span className="text-xs font-medium text-[#6E6266] dark:text-[#C4B2B8]">
+                    {ist.date} · Updates daily at 12:00 AM IST
+                  </span>
+                </div>
+
+                <blockquote className="font-headline text-xl sm:text-2xl font-medium italic leading-relaxed text-[#1F1A1C] dark:text-[#F7F2F0]">
+                  &ldquo;{thought.quote}&rdquo;
+                </blockquote>
+                <p className="mt-3 text-sm font-semibold text-[#5C162E] dark:text-[#DFC1B7]">
+                  — {thought.author}
+                </p>
+              </motion.div>
+            </AnimatePresence>
           </div>
         </section>
       </main>

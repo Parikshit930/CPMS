@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { FileText, Search, Clock } from 'lucide-react';
 import { complaintsApi } from '../../lib/api';
+import { useLiveSync } from '../../hooks/useLiveSync';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';
 import { Select } from '../../components/ui/select';
@@ -38,34 +39,42 @@ export default function MyComplaints() {
   const [totalCount, setTotalCount] = useState(0);
   const [hasNext, setHasNext] = useState(false);
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setLoading(true);
-      const params: Record<string, string | number> = { page };
-      if (statusFilter) params.status = statusFilter;
-      if (priorityFilter) params.priority = priorityFilter;
-      if (search.trim()) params.search = search.trim();
-      complaintsApi.list(params)
-        .then(({ data }) => {
-          if (Array.isArray(data)) {
-            setComplaints(data);
-            setTotalCount(data.length);
-            setHasNext(false);
-          } else {
-            setComplaints(data.results || []);
-            setTotalCount(data.count ?? (data.results?.length || 0));
-            setHasNext(Boolean(data.next));
-          }
-        })
-        .catch(() => {
+  const fetchComplaints = useCallback((silent = false) => {
+    if (!silent) setLoading(true);
+    const params: Record<string, string | number> = { page };
+    if (statusFilter) params.status = statusFilter;
+    if (priorityFilter) params.priority = priorityFilter;
+    if (search.trim()) params.search = search.trim();
+    complaintsApi.list(params)
+      .then(({ data }) => {
+        if (Array.isArray(data)) {
+          setComplaints(data);
+          setTotalCount(data.length);
+          setHasNext(false);
+        } else {
+          setComplaints(data.results || []);
+          setTotalCount(data.count ?? (data.results?.length || 0));
+          setHasNext(Boolean(data.next));
+        }
+      })
+      .catch(() => {
+        if (!silent) {
           setComplaints([]);
           setTotalCount(0);
           setHasNext(false);
-        })
-        .finally(() => setLoading(false));
-    }, 250);
-    return () => clearTimeout(timer);
+        }
+      })
+      .finally(() => {
+        if (!silent) setLoading(false);
+      });
   }, [statusFilter, priorityFilter, search, page]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => fetchComplaints(false), 250);
+    return () => clearTimeout(timer);
+  }, [fetchComplaints]);
+
+  useLiveSync(() => fetchComplaints(true));
 
   return (
     <div className="space-y-6">

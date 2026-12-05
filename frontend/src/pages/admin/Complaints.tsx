@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { FileText, Search, AlertTriangle, Clock } from 'lucide-react';
 import { complaintsApi } from '../../lib/api';
+import { useLiveSync } from '../../hooks/useLiveSync';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';
 import { Select } from '../../components/ui/select';
@@ -42,37 +43,45 @@ export default function AdminComplaints() {
   const [totalCount, setTotalCount] = useState(0);
   const [hasNext, setHasNext] = useState(false);
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setLoading(true);
-      const params: Record<string, string | number> = { page };
-      if (statusFilter) params.status = statusFilter;
-      if (priorityFilter) params.priority = priorityFilter;
-      if (highRiskOnly) params.ml_high_risk = 'true';
-      if (search.trim()) params.search = search.trim();
+  const fetchComplaints = useCallback((silent = false) => {
+    if (!silent) setLoading(true);
+    const params: Record<string, string | number> = { page };
+    if (statusFilter) params.status = statusFilter;
+    if (priorityFilter) params.priority = priorityFilter;
+    if (highRiskOnly) params.ml_high_risk = 'true';
+    if (search.trim()) params.search = search.trim();
 
-      complaintsApi.list(params)
-        .then((res) => {
-          const d = res.data;
-          if (Array.isArray(d)) {
-            setComplaints(d);
-            setTotalCount(d.length);
-            setHasNext(false);
-          } else {
-            setComplaints(d.results || []);
-            setTotalCount(d.count ?? (d.results?.length || 0));
-            setHasNext(Boolean(d.next));
-          }
-        })
-        .catch(() => {
+    complaintsApi.list(params)
+      .then((res) => {
+        const d = res.data;
+        if (Array.isArray(d)) {
+          setComplaints(d);
+          setTotalCount(d.length);
+          setHasNext(false);
+        } else {
+          setComplaints(d.results || []);
+          setTotalCount(d.count ?? (d.results?.length || 0));
+          setHasNext(Boolean(d.next));
+        }
+      })
+      .catch(() => {
+        if (!silent) {
           setComplaints([]);
           setTotalCount(0);
           setHasNext(false);
-        })
-        .finally(() => setLoading(false));
-    }, 250);
-    return () => clearTimeout(timer);
+        }
+      })
+      .finally(() => {
+        if (!silent) setLoading(false);
+      });
   }, [statusFilter, priorityFilter, highRiskOnly, search, page]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => fetchComplaints(false), 250);
+    return () => clearTimeout(timer);
+  }, [fetchComplaints]);
+
+  useLiveSync(() => fetchComplaints(true));
 
   return (
     <div className="space-y-6">

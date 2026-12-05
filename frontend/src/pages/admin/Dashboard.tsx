@@ -1,20 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { FileText, TrendingUp, AlertCircle, CheckCircle, Brain, AlertTriangle } from 'lucide-react';
+import { FileText, TrendingUp, AlertCircle, CheckCircle, Brain, AlertTriangle, Clock } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
 import { StaggerGrid, StaggerItem, AnimatedNumber } from '../../components/ui/motion';
 import { dashboardApi } from '../../lib/api';
 import { useAuth } from '../../contexts/AuthContext';
+import { useLiveSync } from '../../hooks/useLiveSync';
+import { useIstClock } from '../../hooks/useIstClock';
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from 'recharts';
-
-function getGreeting(): string {
-  const hour = new Date().getHours();
-  if (hour < 12) return 'Good morning';
-  if (hour < 17) return 'Good afternoon';
-  return 'Good evening';
-}
 
 type Stats = { total: number; by_status: Record<string, number>; ml_high_risk_open?: number };
 const STATUS_COLORS: Record<string, string> = {
@@ -27,11 +22,25 @@ const STATUS_COLORS: Record<string, string> = {
 
 export default function AdminDashboard() {
   const { user } = useAuth();
+  const ist = useIstClock();
   const [stats, setStats] = useState<Stats | null>(null);
   const [loading, setLoading] = useState(true);
-  useEffect(() => {
-    dashboardApi.stats().then(({ data }) => setStats(data)).catch(() => setStats({ total: 0, by_status: {} })).finally(() => setLoading(false));
+  const refreshStats = useCallback((silent = false) => {
+    dashboardApi.stats()
+      .then(({ data }) => setStats(data))
+      .catch(() => {
+        if (!silent) setStats({ total: 0, by_status: {} });
+      })
+      .finally(() => {
+        if (!silent) setLoading(false);
+      });
   }, []);
+
+  useEffect(() => {
+    refreshStats(false);
+  }, [refreshStats]);
+
+  useLiveSync(() => refreshStats(true));
 
   if (loading) {
     return (
@@ -54,13 +63,20 @@ export default function AdminDashboard() {
             Department Portal
           </p>
           <h1 className="font-headline text-2xl sm:text-3xl font-semibold text-[#1F1A1C] dark:text-[#F7F2F0]">
-            {getGreeting()}, {displayName}
+            {ist.greeting}, {displayName}
           </h1>
           <p className="text-sm text-[#6E6266] dark:text-[#C4B2B8] mt-1">
             Overview of complaints, SLA status &amp; ML risk alerts
           </p>
         </div>
-        <div className="flex flex-wrap gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="glass-subtle px-3.5 py-2 flex items-center gap-2 text-xs">
+            <Clock className="h-3.5 w-3.5 text-[#5C162E] dark:text-[#DFC1B7]" aria-hidden="true" />
+            <span className="font-mono font-semibold text-[#1F1A1C] dark:text-[#F7F2F0] tabular-nums">
+              {ist.time}
+            </span>
+            <span className="text-[#6E6266] dark:text-[#C4B2B8]">IST</span>
+          </div>
           <Link to="/admin/ml-studio">
             <Button variant="outline" className="gap-2">
               <Brain className="h-4 w-4 text-[#805600] dark:text-[#F7BC62]" /> ML &amp; AI Studio

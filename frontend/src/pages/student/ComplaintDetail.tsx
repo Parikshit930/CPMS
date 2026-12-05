@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft, MessageSquare, Brain, Paperclip, Clock } from 'lucide-react';
 import { complaintsApi } from '../../lib/api';
+import { useLiveSync, notifyLiveSync } from '../../hooks/useLiveSync';
 import { getMediaUrl } from '../../lib/utils';
 import { useToast } from '../../components/Toast';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
@@ -48,18 +49,30 @@ export default function ComplaintDetail() {
   const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => {
+  const fetchDetail = useCallback((silent = false) => {
     if (!id) return;
-    setLoading(true);
-    setError(false);
+    if (!silent) {
+      setLoading(true);
+      setError(false);
+    }
     complaintsApi.get(Number(id))
       .then(({ data }) => setComplaint(data))
       .catch(() => {
-        setError(true);
-        addToast('Complaint not found', 'error');
+        if (!silent) {
+          setError(true);
+          addToast('Complaint not found', 'error');
+        }
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (!silent) setLoading(false);
+      });
   }, [id, addToast]);
+
+  useEffect(() => {
+    fetchDetail(false);
+  }, [fetchDetail]);
+
+  useLiveSync(() => fetchDetail(true), { enabled: Boolean(id) });
 
   const handleFeedback = async () => {
     if (!id) return;
@@ -68,6 +81,8 @@ export default function ComplaintDetail() {
       await complaintsApi.feedback(Number(id), { rating, comment });
       addToast('Thank you for your feedback!', 'success');
       setFeedbackOpen(false);
+      notifyLiveSync();
+      fetchDetail(true);
       const { data } = await complaintsApi.get(Number(id));
       setComplaint(data);
     } catch {

@@ -13,12 +13,14 @@ from .views import (
     dashboard_stats,
     export_complaints_csv,
     notifications_list,
+    sync_state,
 )
 
 urlpatterns = [
     path('categories/', CategoryListCreate.as_view(), name='category_list'),
     path('categories/<int:pk>/', CategoryDetail.as_view(), name='category_detail'),
     path('complaints/', ComplaintList.as_view(), name='complaint_list'),
+    path('complaints/sync-state/', sync_state, name='complaint_sync_state'),
     path('complaints/create/', ComplaintCreate.as_view(), name='complaint_create'),
     path('complaints/export/csv/', export_complaints_csv, name='export_complaints_csv'),
     path('complaints/<int:pk>/', ComplaintDetail.as_view(), name='complaint_detail'),

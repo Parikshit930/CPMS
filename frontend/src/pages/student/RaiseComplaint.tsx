@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { notifyLiveSync } from '../../hooks/useLiveSync';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -186,6 +187,7 @@ export default function RaiseComplaint() {
       files.forEach((f) => formData.append('attachments', f));
 
       const { data: res } = await complaintsApi.create(formData);
+      notifyLiveSync();
       addToast('Complaint submitted and auto-triaged by ML.', 'success');
       const complaintId = (res as { id?: number }).id;
       if (complaintId != null) {

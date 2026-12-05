@@ -149,6 +149,7 @@ export const categoriesApi = {
 export const complaintsApi = {
   list: (params?: Record<string, string | number>) =>
     api.get('/complaints/', { params }),
+  syncState: () => api.get<{ version: string; total: number }>('/complaints/sync-state/'),
   exportCsv: (params?: Record<string, string>) =>
     api.get('/complaints/export/csv/', { params, responseType: 'blob' }),
   get: (id: number) => api.get(`/complaints/${id}/`),

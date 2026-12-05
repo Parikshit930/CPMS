@@ -2,7 +2,7 @@ import csv
 from datetime import timedelta
 from pathlib import Path
 
-from django.db.models import Avg, Count, Q
+from django.db.models import Avg, Count, Max, Q
 from django.db.models.functions import TruncDate
 from django.http import HttpResponse
 from django.utils import timezone
@@ -264,6 +264,27 @@ def notifications_list(request):
             'timestamp': ev.timestamp,
         })
     return Response({'results': items})
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def sync_state(request):
+    """Lightweight version fingerprint for cross-device real-time UI updates."""
+    qs = get_complaint_queryset(request.user)
+    agg = qs.aggregate(
+        total=Count('id'),
+        latest_update=Max('updated_at'),
+    )
+    tl_agg = ComplaintTimeline.objects.filter(complaint__in=qs).aggregate(
+        latest_timeline=Max('id'),
+    )
+    latest_ts = agg['latest_update'].isoformat() if agg['latest_update'] else '0'
+    latest_tl = tl_agg['latest_timeline'] or 0
+    total = agg['total'] or 0
+    return Response({
+        'version': f'{total}:{latest_ts}:{latest_tl}',
+        'total': total,
+    })
 
 
 @api_view(['GET'])

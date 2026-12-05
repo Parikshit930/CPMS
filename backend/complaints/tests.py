@@ -473,3 +473,30 @@ class CpmsSecurityAndMlTests(APITestCase):
             format='json',
         )
         self.assertEqual(ok_pw.status_code, status.HTTP_200_OK)
+
+    def test_sync_state_updates_across_student_and_department(self):
+        self.client.force_authenticate(user=self.dept_admin)
+        before = self.client.get('/api/complaints/sync-state/')
+        self.assertEqual(before.status_code, status.HTTP_200_OK)
+        v1 = before.data['version']
+
+        # Student creates a new complaint on another device
+        self.client.force_authenticate(user=self.student)
+        created = self.client.post(
+            '/api/complaints/create/',
+            {
+                'title': 'Library Wi-Fi keeps disconnecting',
+                'description': 'Second floor Wi-Fi drops every 10 minutes during lab hours.',
+                'category': self.cat_wifi.id,
+                'priority': 'high',
+            },
+            format='json',
+        )
+        self.assertEqual(created.status_code, status.HTTP_201_CREATED)
+
+        # Department portal sync-state version changes immediately without manual refresh
+        self.client.force_authenticate(user=self.dept_admin)
+        after = self.client.get('/api/complaints/sync-state/')
+        self.assertEqual(after.status_code, status.HTTP_200_OK)
+        self.assertNotEqual(after.data['version'], v1)
+        self.assertGreater(after.data['total'], before.data['total'])
