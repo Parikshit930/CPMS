@@ -17,6 +17,7 @@ from rest_framework.response import Response
 
 from users.models import User
 from users.permissions import IsStudent, IsSuperAdminOrDeptAdmin
+from users.push import send_web_push_to_user
 from .models import MovementAuditLog, MovementNotification, MovementRequest, MovementVisitRecord
 from .serializers import (
     MovementCreateSerializer,
@@ -68,6 +69,14 @@ def _log_and_notify(movement, actor, action, note, recipients_messages):
                 actor=actor,
                 title=title,
                 message=msg,
+            )
+            target_url = '/student/movement' if recipient.role == User.Role.STUDENT else '/admin/movements'
+            send_web_push_to_user(
+                recipient.id,
+                title=title,
+                body=msg,
+                url=target_url,
+                tag=f'mov-{movement.id}',
             )
 
 

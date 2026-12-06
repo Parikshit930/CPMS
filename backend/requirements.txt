@@ -16,3 +16,4 @@ pandas>=2.2.0
 joblib>=1.4.0
 google-auth>=2.29.0
 requests>=2.31.0
+pywebpush>=2.0.0

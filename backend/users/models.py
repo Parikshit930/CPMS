@@ -123,3 +123,33 @@ class EmailOTP(models.Model):
 
     def __str__(self):
         return f"OTP({self.email}, {self.purpose}, used={self.is_used})"
+
+
+class VapidConfig(models.Model):
+    """Singleton VAPID keypair used for Web Push when env vars are not set."""
+    public_key = models.TextField()
+    private_key = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"VapidConfig({self.created_at})"
+
+
+class PushSubscription(models.Model):
+    """Browser/PWA Web Push subscription for offline background notifications."""
+    user = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='push_subscriptions'
+    )
+    endpoint = models.URLField(max_length=500, unique=True)
+    p256dh = models.CharField(max_length=255)
+    auth = models.CharField(max_length=255)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=['user']),
+        ]
+
+    def __str__(self):
+        return f"PushSub(user={self.user_id})"

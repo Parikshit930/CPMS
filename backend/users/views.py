@@ -20,8 +20,9 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 
 from .google_auth import GoogleTokenError, verify_google_access_token, verify_google_id_token
-from .models import Department
+from .models import Department, PushSubscription
 from .permissions import IsSuperAdmin, IsSuperAdminOrDeptAdmin
+from .push import get_vapid_keys, send_web_push_to_user
 from .serializers import (
     AdminCreateSerializer,
     AdminRegisterSerializer,
@@ -623,3 +624,58 @@ def reset_password(request):
     user.set_password(new_password)
     user.save()
     return Response({'detail': 'Password has been reset successfully.'}, status=status.HTTP_200_OK)
+
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def push_vapid_key(request):
+    """Return the public VAPID key for Web Push subscription."""
+    pub_key, _ = get_vapid_keys()
+    return Response({'public_key': pub_key}, status=status.HTTP_200_OK)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def push_subscribe(request):
+    """Save or update a Web Push subscription for the authenticated user."""
+    endpoint = (request.data.get('endpoint') or '').strip()
+    p256dh = (request.data.get('p256dh') or '').strip()
+    auth = (request.data.get('auth') or '').strip()
+    if not endpoint or not p256dh or not auth:
+        return Response(
+            {'detail': 'endpoint, p256dh, and auth are required.'},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+    PushSubscription.objects.update_or_create(
+        endpoint=endpoint,
+        defaults={
+            'user': request.user,
+            'p256dh': p256dh,
+            'auth': auth,
+        },
+    )
+    return Response({'status': 'subscribed'}, status=status.HTTP_200_OK)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def push_unsubscribe(request):
+    """Remove a Web Push subscription for the authenticated user."""
+    endpoint = (request.data.get('endpoint') or '').strip()
+    if endpoint:
+        PushSubscription.objects.filter(user=request.user, endpoint=endpoint).delete()
+    return Response({'status': 'unsubscribed'}, status=status.HTTP_200_OK)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def push_test(request):
+    """Send a test Web Push notification to the current user's subscribed devices."""
+    send_web_push_to_user(
+        request.user.id,
+        title='CPMS Push Active',
+        body='Background notifications are working even when the app is closed!',
+        url='/student/todos' if request.user.role == User.Role.STUDENT else '/admin',
+        tag='cpms-push-test',
+    )
+    return Response({'status': 'sent'}, status=status.HTTP_200_OK)

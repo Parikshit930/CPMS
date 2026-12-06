@@ -16,6 +16,10 @@ from .views import (
     me,
     me_delete,
     me_update,
+    push_subscribe,
+    push_test,
+    push_unsubscribe,
+    push_vapid_key,
     reset_password,
     student_register,
 )
@@ -39,4 +43,8 @@ urlpatterns = [
     path('users/', UserList.as_view(), name='user_list'),
     path('users/<int:pk>/', UserDetail.as_view(), name='user_detail'),
     path('users/create-admin/', admin_create, name='admin_create'),
+    path('push/vapid-key/', push_vapid_key, name='push_vapid_key'),
+    path('push/subscribe/', push_subscribe, name='push_subscribe'),
+    path('push/unsubscribe/', push_unsubscribe, name='push_unsubscribe'),
+    path('push/test/', push_test, name='push_test'),
 ]

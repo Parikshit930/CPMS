@@ -16,6 +16,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from users.permissions import IsStudent, IsSuperAdmin, IsSuperAdminOrDeptAdmin
+from users.push import send_web_push_to_user
 from .models import Category, Complaint, ComplaintAttachment, ComplaintTimeline, Feedback
 from .permissions import ComplaintListPermission, ComplaintStudentPermission
 from .serializers import (
@@ -209,6 +210,17 @@ class ComplaintUpdateStatus(generics.UpdateAPIView):
     def patch(self, request, *args, **kwargs):
         resp = self.partial_update(request, *args, **kwargs)
         _bump_cache_version('complaints:ver')
+        try:
+            obj = self.get_object()
+            send_web_push_to_user(
+                obj.student_id,
+                title=f'Complaint Updated ({obj.complaint_id})',
+                body=f'{obj.title} — Status: {obj.status.replace("_", " ").title()}',
+                url=f'/student/complaints/{obj.id}',
+                tag=f'comp-{obj.id}',
+            )
+        except Exception:
+            pass
         return resp
 
 
@@ -226,6 +238,13 @@ def complaint_add_timeline(request, pk):
         action=action,
         actor=request.user,
         note=note,
+    )
+    send_web_push_to_user(
+        complaint.student_id,
+        title=f'{action} ({complaint.complaint_id})',
+        body=note[:180],
+        url=f'/student/complaints/{complaint.id}',
+        tag=f'comp-tl-{complaint.id}',
     )
     return Response(
         ComplaintTimelineSerializer(timeline, context={'request': request}).data,

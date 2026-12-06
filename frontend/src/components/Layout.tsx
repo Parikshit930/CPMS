@@ -33,6 +33,7 @@ import {
   getAppNotificationPermission,
   requestAppNotificationPermission,
   sendAppNotification,
+  subscribeToWebPush,
 } from '../lib/notifications';
 import { cn } from '../lib/utils';
 
@@ -87,7 +88,12 @@ export default function Layout() {
   const nav = isStudent ? studentNav : isDeptAdmin ? adminNavDept : adminNavFull;
 
   useEffect(() => {
-    getAppNotificationPermission().then(setNotifPerm);
+    getAppNotificationPermission().then((perm) => {
+      setNotifPerm(perm);
+      if (perm === 'granted') {
+        subscribeToWebPush().catch(() => {});
+      }
+    });
   }, []);
 
   // Global background watcher for To-Do reminders, Movement Pass timeouts, and live updates

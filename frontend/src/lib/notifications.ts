@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
+import api from './api';
 
 export type AppNotifPermission = 'granted' | 'denied' | 'default' | 'unsupported';
 
@@ -88,6 +89,56 @@ export async function getAppNotificationPermission(): Promise<AppNotifPermission
   return Notification.permission;
 }
 
+function urlBase64ToUint8Array(base64String: string): Uint8Array {
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const rawData = window.atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; ++i) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
+  return outputArray;
+}
+
+export async function subscribeToWebPush(): Promise<boolean> {
+  if (Capacitor.isNativePlatform()) return false;
+  if (
+    typeof window === 'undefined' ||
+    !('serviceWorker' in navigator) ||
+    !('PushManager' in window) ||
+    !('Notification' in window)
+  ) {
+    return false;
+  }
+  if (Notification.permission !== 'granted') return false;
+
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      const keyRes = await api.get<{ public_key: string }>('/auth/push/vapid-key/');
+      const publicKey = keyRes.data?.public_key;
+      if (!publicKey) return false;
+      sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(publicKey) as unknown as BufferSource,
+      });
+    }
+    const json = sub.toJSON();
+    const p256dh = json.keys?.p256dh || '';
+    const auth = json.keys?.auth || '';
+    if (!sub.endpoint || !p256dh || !auth) return false;
+    await api.post('/auth/push/subscribe/', {
+      endpoint: sub.endpoint,
+      p256dh,
+      auth,
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function requestAppNotificationPermission(): Promise<AppNotifPermission> {
   // Unlock audio context on user gesture
   getAudioContext();
@@ -106,6 +157,9 @@ export async function requestAppNotificationPermission(): Promise<AppNotifPermis
     return 'unsupported';
   }
   const perm = await Notification.requestPermission();
+  if (perm === 'granted') {
+    subscribeToWebPush().catch(() => {});
+  }
   return perm;
 }
 
