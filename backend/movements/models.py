@@ -142,6 +142,8 @@ class MovementRequest(models.Model):
             models.Index(fields=['student', '-created_at']),
             models.Index(fields=['requested_faculty', 'status']),
             models.Index(fields=['current_lecturer', 'status']),
+            models.Index(fields=['status', 'pass_expires_at']),
+            models.Index(fields=['destination_department', '-created_at']),
         ]
 
     def save(self, *args, **kwargs):

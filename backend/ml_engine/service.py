@@ -53,12 +53,14 @@ def ensure_models_loaded(force_reload: bool = False) -> dict:
 
 def retrain_models() -> dict:
     """Retrain all ML models incorporating the latest database complaints."""
+    from django.core.cache import cache as django_cache
     with _LOCK:
         metadata = train_all_models()
         _CACHE['cat_model'] = joblib.load(CATEGORY_MODEL_PATH)
         _CACHE['prio_model'] = joblib.load(PRIORITY_MODEL_PATH)
         _CACHE['reg_model'] = joblib.load(REGRESSOR_MODEL_PATH)
         _CACHE['metadata'] = metadata
+        django_cache.delete('ml:public_summary:v1')
         return metadata
 
 

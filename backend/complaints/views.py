@@ -2,6 +2,7 @@ import csv
 from datetime import timedelta
 from pathlib import Path
 
+from django.core.cache import cache
 from django.db.models import Avg, Count, Max, Q
 from django.db.models.functions import TruncDate
 from django.http import FileResponse, Http404, HttpResponse
@@ -85,6 +86,11 @@ def get_complaint_queryset(user):
     return qs
 
 
+def _bump_cache_version(key: str):
+    ver = cache.get(key) or 1
+    cache.set(key, int(ver) + 1, timeout=None)
+
+
 class CategoryListCreate(generics.ListCreateAPIView):
     serializer_class = CategorySerializer
 
@@ -100,6 +106,20 @@ class CategoryListCreate(generics.ListCreateAPIView):
             return [IsAuthenticated()]
         return [IsSuperAdmin()]
 
+    def list(self, request, *args, **kwargs):
+        dept = request.query_params.get('department') or 'all'
+        ver = cache.get('categories:ver') or 1
+        cache_key = f'categories:active:v{ver}:dept:{dept}'
+        data = cache.get(cache_key)
+        if data is None:
+            data = self.get_serializer(self.get_queryset(), many=True).data
+            cache.set(cache_key, data, timeout=300)
+        return Response(data)
+
+    def perform_create(self, serializer):
+        serializer.save()
+        _bump_cache_version('categories:ver')
+
 
 class CategoryDetail(generics.RetrieveUpdateDestroyAPIView):
     queryset = Category.objects.all()
@@ -109,6 +129,14 @@ class CategoryDetail(generics.RetrieveUpdateDestroyAPIView):
         if self.request.method == 'GET':
             return [IsAuthenticated()]
         return [IsSuperAdmin()]
+
+    def perform_update(self, serializer):
+        serializer.save()
+        _bump_cache_version('categories:ver')
+
+    def perform_destroy(self, instance):
+        instance.delete()
+        _bump_cache_version('categories:ver')
 
 
 class ComplaintList(generics.ListAPIView):
@@ -159,6 +187,7 @@ class ComplaintCreate(generics.CreateAPIView):
             ComplaintAttachment.objects.create(complaint=complaint, file=f)
 
         detail_data = ComplaintDetailSerializer(complaint, context={'request': request}).data
+        _bump_cache_version('complaints:ver')
         return Response(detail_data, status=status.HTTP_201_CREATED)
 
 
@@ -178,7 +207,9 @@ class ComplaintUpdateStatus(generics.UpdateAPIView):
         return get_complaint_queryset(self.request.user)
 
     def patch(self, request, *args, **kwargs):
-        return self.partial_update(request, *args, **kwargs)
+        resp = self.partial_update(request, *args, **kwargs)
+        _bump_cache_version('complaints:ver')
+        return resp
 
 
 @api_view(['POST'])
@@ -311,6 +342,12 @@ def sync_state(request):
 @permission_classes([IsAuthenticated])
 def dashboard_stats(request):
     user = request.user
+    ver = cache.get('complaints:ver') or 1
+    cache_key = f'dashboard_stats:u:{user.id}:r:{user.role}:d:{user.department_id or 0}:v:{ver}'
+    cached = cache.get(cache_key)
+    if cached is not None:
+        return Response(cached)
+
     qs = get_complaint_queryset(user)
     total = qs.count()
     by_priority = dict(
@@ -322,7 +359,7 @@ def dashboard_stats(request):
     closed = qs.filter(status='closed').count()
     escalated = qs.filter(status='escalated').count()
     high_risk = qs.filter(ml_escalation_risk__gte=0.65).exclude(status__in=['resolved', 'closed']).count()
-    return Response({
+    payload = {
         'total': total,
         'by_status': {
             'pending': pending,
@@ -333,7 +370,9 @@ def dashboard_stats(request):
         },
         'by_priority': by_priority,
         'ml_high_risk_open': high_risk,
-    })
+    }
+    cache.set(cache_key, payload, timeout=30)
+    return Response(payload)
 
 
 @api_view(['GET'])

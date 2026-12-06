@@ -1,6 +1,7 @@
 from datetime import timedelta
 from pathlib import Path
 
+from django.core.cache import cache
 from django.db import transaction
 from django.db.models import Count, Max, Q
 from django.http import FileResponse, Http404
@@ -74,25 +75,30 @@ def _log_and_notify(movement, actor, action, note, recipients_messages):
 @permission_classes([IsAuthenticated])
 def faculty_options(request):
     """List active faculty/staff members for student movement dropdowns."""
-    staff = (
-        User.objects.filter(
-            is_active=True,
-            role__in=[User.Role.DEPT_ADMIN, User.Role.SUPER_ADMIN],
+    cache_key = 'movements:faculty_options:v1'
+    data = cache.get(cache_key)
+    if data is None:
+        staff = (
+            User.objects.filter(
+                is_active=True,
+                role__in=[User.Role.DEPT_ADMIN, User.Role.SUPER_ADMIN],
+            )
+            .select_related('department')
+            .order_by('full_name')
         )
-        .select_related('department')
-        .order_by('full_name')
-    )
-    return Response([
-        {
-            'id': u.id,
-            'full_name': u.full_name,
-            'email': u.email,
-            'role': u.role,
-            'department': u.department_id,
-            'department_name': u.department.name if u.department else 'General / Administration',
-        }
-        for u in staff
-    ])
+        data = [
+            {
+                'id': u.id,
+                'full_name': u.full_name,
+                'email': u.email,
+                'role': u.role,
+                'department': u.department_id,
+                'department_name': u.department.name if u.department else 'General / Administration',
+            }
+            for u in staff
+        ]
+        cache.set(cache_key, data, timeout=300)
+    return Response(data)
 
 
 @api_view(['GET'])

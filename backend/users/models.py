@@ -79,6 +79,9 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     class Meta:
         ordering = ['-date_joined']
+        indexes = [
+            models.Index(fields=['is_active', 'role', 'full_name']),
+        ]
 
     def __str__(self):
         return f"{self.full_name} ({self.email})"

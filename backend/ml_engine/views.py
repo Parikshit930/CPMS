@@ -1,3 +1,4 @@
+from django.core.cache import cache as django_cache
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes, throttle_classes
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -54,7 +55,14 @@ def ml_predict_view(request):
 @permission_classes([AllowAny])
 def ml_public_summary_view(request):
     """Non-sensitive ML model card metrics for Landing showcase."""
-    return Response(get_public_summary(), status=status.HTTP_200_OK)
+    cache_key = 'ml:public_summary:v1'
+    data = django_cache.get(cache_key)
+    if data is None:
+        data = get_public_summary()
+        django_cache.set(cache_key, data, timeout=900)
+    response = Response(data, status=status.HTTP_200_OK)
+    response['Cache-Control'] = 'public, max-age=300, s-maxage=900'
+    return response
 
 
 @api_view(['GET'])

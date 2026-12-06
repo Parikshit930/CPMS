@@ -111,6 +111,14 @@ class Complaint(models.Model):
 
     class Meta:
         ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['-created_at']),
+            models.Index(fields=['status', '-created_at']),
+            models.Index(fields=['student', 'status', '-created_at']),
+            models.Index(fields=['assigned_department', '-created_at']),
+            models.Index(fields=['status', 'ml_escalation_risk']),
+            models.Index(fields=['-updated_at']),
+        ]
 
     def __str__(self):
         return f"{self.complaint_id} - {self.title}"
@@ -164,6 +172,9 @@ class ComplaintTimeline(models.Model):
 
     class Meta:
         ordering = ['timestamp']
+        indexes = [
+            models.Index(fields=['-timestamp']),
+        ]
 
     def __str__(self):
         return f"{self.complaint.complaint_id} - {self.action} at {self.timestamp}"

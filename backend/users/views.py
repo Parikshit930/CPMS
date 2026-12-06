@@ -413,6 +413,26 @@ class DepartmentListCreate(generics.ListCreateAPIView):
             return [AllowAny()]
         return [IsSuperAdmin()]
 
+    def list(self, request, *args, **kwargs):
+        user = request.user
+        include_inactive = request.query_params.get('include_inactive') == '1'
+        if include_inactive and user.is_authenticated and user.role == 'super_admin':
+            return super().list(request, *args, **kwargs)
+
+        cache_key = 'departments:active:v1'
+        data = cache.get(cache_key)
+        if data is None:
+            serializer = self.get_serializer(self.get_queryset(), many=True)
+            data = serializer.data
+            cache.set(cache_key, data, timeout=300)
+        response = Response(data)
+        response['Cache-Control'] = 'public, max-age=120, s-maxage=300'
+        return response
+
+    def perform_create(self, serializer):
+        serializer.save()
+        cache.delete('departments:active:v1')
+
 
 class DepartmentDetail(generics.RetrieveUpdateDestroyAPIView):
     queryset = Department.objects.all()
@@ -422,6 +442,14 @@ class DepartmentDetail(generics.RetrieveUpdateDestroyAPIView):
         if self.request.method == 'GET':
             return [IsSuperAdminOrDeptAdmin()]
         return [IsSuperAdmin()]
+
+    def perform_update(self, serializer):
+        serializer.save()
+        cache.delete('departments:active:v1')
+
+    def perform_destroy(self, instance):
+        instance.delete()
+        cache.delete('departments:active:v1')
 
 
 class UserList(generics.ListAPIView):
@@ -476,6 +504,9 @@ class UserDetail(generics.RetrieveUpdateDestroyAPIView):
                     {'detail': 'You cannot demote your own Super Admin account.'},
                     status=status.HTTP_400_BAD_REQUEST,
                 )
+        if instance.role == User.Role.SUPER_ADMIN:
+            pass
+        cache.delete('movements:faculty_options:v1')
         return super().update(request, *args, **kwargs)
 
     def destroy(self, request, *args, **kwargs):
@@ -503,6 +534,7 @@ class UserDetail(generics.RetrieveUpdateDestroyAPIView):
         # Default: soft-deactivate to preserve historical references
         instance.is_active = False
         instance.save(update_fields=['is_active'])
+        cache.delete('movements:faculty_options:v1')
         return Response({'detail': 'User deactivated.'}, status=status.HTTP_200_OK)
 
 
@@ -512,6 +544,7 @@ def admin_create(request):
     serializer = AdminCreateSerializer(data=request.data)
     if serializer.is_valid():
         user = serializer.save()
+        cache.delete('movements:faculty_options:v1')
         return Response(
             {'message': 'Admin created successfully.', 'user': UserMinSerializer(user).data},
             status=status.HTTP_201_CREATED,
