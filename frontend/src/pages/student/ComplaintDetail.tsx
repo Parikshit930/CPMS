@@ -2,9 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft, MessageSquare, Brain, Paperclip, Clock } from 'lucide-react';
-import { complaintsApi } from '../../lib/api';
+import api, { complaintsApi } from '../../lib/api';
 import { useLiveSync, notifyLiveSync } from '../../hooks/useLiveSync';
-import { getMediaUrl } from '../../lib/utils';
 import { useToast } from '../../components/Toast';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
@@ -172,15 +171,23 @@ export default function ComplaintDetail() {
                 </h4>
                 <div className="flex flex-wrap gap-2">
                   {complaint.attachments.map((att) => (
-                    <a
+                    <button
                       key={att.id}
-                      href={getMediaUrl(att.file)}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          const res = await api.get(`/attachments/${att.id}/`, { responseType: 'blob' });
+                          const url = URL.createObjectURL(res.data);
+                          window.open(url, '_blank', 'noopener,noreferrer');
+                          setTimeout(() => URL.revokeObjectURL(url), 60000);
+                        } catch {
+                          addToast('Unable to open attachment', 'error');
+                        }
+                      }}
                       className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs font-medium text-primary hover:bg-slate-50 dark:hover:bg-slate-800"
                     >
                       <Paperclip className="h-3.5 w-3.5" /> {att.filename || 'Attachment'}
-                    </a>
+                    </button>
                   ))}
                 </div>
               </div>

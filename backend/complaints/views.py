@@ -4,7 +4,8 @@ from pathlib import Path
 
 from django.db.models import Avg, Count, Max, Q
 from django.db.models.functions import TruncDate
-from django.http import HttpResponse
+from django.http import FileResponse, Http404, HttpResponse
+from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import generics, status
 from rest_framework.decorators import api_view, permission_classes
@@ -421,3 +422,19 @@ def export_complaints_csv(request):
         ])
 
     return response
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def complaint_attachment_download(request, pk):
+    """Serve complaint attachment only to users authorized to view that complaint."""
+    attachment = get_object_or_404(
+        ComplaintAttachment.objects.select_related('complaint'),
+        pk=pk,
+    )
+    if not get_complaint_queryset(request.user).filter(pk=attachment.complaint_id).exists():
+        raise PermissionDenied('You do not have permission to access this attachment.')
+    if not attachment.file:
+        raise Http404('Attachment file not found.')
+    filename = Path(attachment.file.name).name
+    return FileResponse(attachment.file.open('rb'), as_attachment=False, filename=filename)

@@ -1,8 +1,16 @@
 import secrets
+import uuid
+from pathlib import Path
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
 from users.models import Department
+
+
+def movement_arrival_upload_path(instance, filename):
+    ext = Path(filename or '').suffix.lower() or '.jpg'
+    now = timezone.now()
+    return f"movement_arrivals/{now:%Y/%m}/{uuid.uuid4().hex}{ext}"
 
 
 class MovementRequest(models.Model):
@@ -97,7 +105,7 @@ class MovementRequest(models.Model):
 
     # Step 3: Arrival photo & destination faculty verification
     arrival_photo = models.ImageField(
-        upload_to='movement_arrivals/%Y/%m/',
+        upload_to=movement_arrival_upload_path,
         null=True,
         blank=True,
     )

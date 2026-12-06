@@ -12,6 +12,10 @@ class SecurityHeadersMiddleware:
         response.setdefault('X-Content-Type-Options', 'nosniff')
         response.setdefault('Referrer-Policy', 'strict-origin-when-cross-origin')
         response.setdefault(
+            'Content-Security-Policy',
+            "default-src 'none'; frame-ancestors 'none'",
+        )
+        response.setdefault(
             'Permissions-Policy',
             'camera=(), microphone=(), geolocation=()',
         )

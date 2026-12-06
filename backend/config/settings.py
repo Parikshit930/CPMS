@@ -3,6 +3,7 @@ Django settings for KRMU Smart College Problem Management System.
 """
 import importlib.util
 import os
+import secrets
 from pathlib import Path
 from datetime import timedelta
 from django.core.exceptions import ImproperlyConfigured
@@ -31,12 +32,13 @@ def _env_list(name: str, default: list[str]) -> list[str]:
 
 DEBUG = _env_bool('DJANGO_DEBUG', default=True)
 
-_DEV_SECRET_FALLBACK = 'krmu-dev-secret-key-change-in-production-xyz123'
-SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', _DEV_SECRET_FALLBACK)
-if not DEBUG and (not SECRET_KEY or SECRET_KEY == _DEV_SECRET_FALLBACK):
-    raise ImproperlyConfigured(
-        'DJANGO_SECRET_KEY must be set to a strong unique value when DJANGO_DEBUG is False.'
-    )
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', '').strip()
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured(
+            'DJANGO_SECRET_KEY must be set to a strong unique value when DJANGO_DEBUG is False.'
+        )
+    SECRET_KEY = secrets.token_urlsafe(50)
 
 ALLOWED_HOSTS = _env_list('ALLOWED_HOSTS', ['localhost', '127.0.0.1'])
 
@@ -114,6 +116,12 @@ else:
         }
     }
 
+PASSWORD_HASHERS = [
+    'django.contrib.auth.hashers.Argon2PasswordHasher',
+    'django.contrib.auth.hashers.PBKDF2PasswordHasher',
+    'django.contrib.auth.hashers.PBKDF2SHA1PasswordHasher',
+]
+
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
     {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator', 'OPTIONS': {'min_length': 8}},
@@ -139,8 +147,8 @@ if HAS_WHITENOISE:
     }
 
 MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
-SERVE_MEDIA = _env_bool('SERVE_MEDIA', default=True)
+MEDIA_ROOT = Path(os.environ.get('MEDIA_ROOT', str(BASE_DIR.parent / 'cpms_media')))
+SERVE_MEDIA = _env_bool('SERVE_MEDIA', default=False)
 
 DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
 FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024

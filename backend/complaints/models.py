@@ -1,3 +1,5 @@
+import uuid
+from pathlib import Path
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
@@ -33,7 +35,8 @@ class Category(models.Model):
 
 
 def complaint_upload_path(instance, filename):
-    return f"complaints/{instance.complaint.complaint_id}/{filename}"
+    ext = Path(filename or '').suffix.lower()
+    return f"complaints/{instance.complaint.complaint_id}/{uuid.uuid4().hex}{ext}"
 
 
 class Complaint(models.Model):

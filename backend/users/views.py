@@ -3,6 +3,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.models import update_last_login
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.tokens import default_token_generator
+from django.core.cache import cache
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.mail import send_mail
 from django.db import transaction
@@ -85,19 +86,44 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
 class CustomTokenObtainPairView(TokenObtainPairView):
     serializer_class = CustomTokenObtainPairSerializer
     throttle_classes = [AuthRateThrottle]
+    MAX_FAILED_ATTEMPTS = 5
+    LOCKOUT_SECONDS = 15 * 60
+
+    @staticmethod
+    def _lockout_key(request, email: str) -> str:
+        ip = (request.META.get('HTTP_X_FORWARDED_FOR') or '').split(',')[0].strip() or request.META.get('REMOTE_ADDR', 'unknown')
+        return f'auth_fail:{email}:{ip}'
 
     def post(self, request, *args, **kwargs):
         portal = (request.data.get('portal') or '').strip().lower()
         if portal and portal not in ('student', 'admin'):
             return Response({'detail': 'Invalid portal specified.'}, status=status.HTTP_400_BAD_REQUEST)
 
+        email = (request.data.get('email') or '').strip().lower()
+        lock_key = self._lockout_key(request, email) if email else None
+        if lock_key and (cache.get(lock_key) or 0) >= self.MAX_FAILED_ATTEMPTS:
+            return Response(
+                {'detail': 'Too many failed login attempts. Please try again in 15 minutes.'},
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
+
         serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        try:
+            serializer.is_valid(raise_exception=True)
+        except Exception:
+            if lock_key:
+                attempts = (cache.get(lock_key) or 0) + 1
+                cache.set(lock_key, attempts, timeout=self.LOCKOUT_SECONDS)
+            raise
+
         user = serializer.user
 
         portal_err = _validate_portal_role(user, portal)
         if portal_err is not None:
             return portal_err
+
+        if lock_key:
+            cache.delete(lock_key)
 
         return Response(serializer.validated_data, status=status.HTTP_200_OK)
 
