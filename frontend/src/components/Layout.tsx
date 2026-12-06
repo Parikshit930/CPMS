@@ -158,25 +158,40 @@ export default function Layout() {
       </header>
 
       <div className="flex">
-        {/* Desktop fixed glass sidebar */}
+        {/* Desktop Slim Glass Pen Sidebar (both Student & Admin portals) */}
         <aside
-          className="hidden lg:block fixed inset-y-0 left-0 z-30 w-60 border-r border-white/15 bg-gradient-to-b from-[#4A2B2F]/95 via-[#3B1E23]/95 to-[#2B1418]/95 backdrop-blur-xl text-white pt-16 overflow-y-auto"
+          aria-label="Portal navigation"
+          className="hidden lg:flex lg:flex-col items-center fixed left-4 top-20 bottom-4 z-30 w-[68px] rounded-full border border-white/25 bg-[#3B1E23]/55 dark:bg-[#1E0F14]/65 backdrop-blur-2xl text-white py-3 shadow-[0_20px_50px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.28)]"
         >
-          <div className="p-4 border-b border-white/10">
-            <div className="rounded-2xl bg-white/10 backdrop-blur-md p-3.5 border border-white/15 shadow-sm">
-              <p className="text-xs font-semibold text-white truncate">
-                {user?.full_name}
-              </p>
-              <p className="text-[11px] text-white/70 truncate mt-0.5">
-                {user?.email}
-              </p>
-              <span className="mt-2 inline-flex items-center rounded-full bg-white/15 text-[#F2C6D2] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide">
-                {isStudent ? 'Student' : isDeptAdmin ? (user?.department_name || 'Department Admin') : 'Super Admin'}
+          {/* Compact Avatar Bubble with Hover Details */}
+          <div className="group relative mb-3 pb-3 border-b border-white/15 flex justify-center w-full">
+            <motion.div
+              whileHover={{ scale: 1.15 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 18 }}
+              className="h-10 w-10 rounded-full bg-white/15 border border-white/30 backdrop-blur-md flex items-center justify-center text-sm font-bold text-white shadow-md cursor-default overflow-hidden"
+            >
+              {user?.avatar_url ? (
+                <img
+                  src={user.avatar_url}
+                  alt={user.full_name}
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                (user?.full_name || 'U').charAt(0).toUpperCase()
+              )}
+            </motion.div>
+            <div className="pointer-events-none opacity-0 translate-x-2 scale-95 group-hover:opacity-100 group-hover:translate-x-0 group-hover:scale-100 transition-all duration-200 absolute left-[76px] top-0 z-50 w-52 rounded-2xl border border-white/25 bg-[#2B1418]/88 backdrop-blur-2xl p-3 shadow-2xl">
+              <p className="text-xs font-semibold text-white truncate">{user?.full_name}</p>
+              <p className="text-[11px] text-white/75 truncate mt-0.5">{user?.email}</p>
+              <span className="mt-1.5 inline-flex items-center rounded-full bg-white/15 text-[#F2C6D2] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide">
+                {isStudent ? 'Student' : isDeptAdmin ? (user?.department_name || 'Dept Admin') : 'Super Admin'}
               </span>
             </div>
           </div>
 
-          <nav className="flex flex-col gap-1 p-3">
+          {/* Slim Pen Icon Rail with Bubble Hover Animations */}
+          <nav className="flex-1 flex flex-col items-center justify-start gap-2 w-full px-2 overflow-visible">
             {nav.map((item) => {
               const Icon = item.icon;
               const active =
@@ -187,22 +202,34 @@ export default function Layout() {
                 <Link
                   key={item.to}
                   to={item.to}
-                  className={cn(
-                    'relative flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium transition-colors duration-200',
-                    active
-                      ? 'text-[#1F1A1C] font-semibold'
-                      : 'text-white/75 hover:bg-white/10 hover:text-white'
-                  )}
+                  aria-label={item.label}
+                  className="group relative flex items-center justify-center w-11 h-11 shrink-0"
                 >
                   {active && (
                     <motion.span
                       layoutId="portal-sidebar-active"
-                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                      className="absolute inset-0 rounded-full bg-white shadow-md"
+                      transition={{ type: 'spring', stiffness: 380, damping: 28 }}
+                      className="absolute inset-0 rounded-full bg-white shadow-[0_0_20px_rgba(255,255,255,0.45)]"
                     />
                   )}
-                  <Icon className="relative z-10 h-4 w-4 shrink-0" />
-                  <span className="relative z-10 truncate">{item.label}</span>
+                  <motion.div
+                    whileHover={{ scale: 1.24, y: -2 }}
+                    whileTap={{ scale: 0.92 }}
+                    transition={{ type: 'spring', stiffness: 450, damping: 16 }}
+                    className={cn(
+                      'relative z-10 flex items-center justify-center w-11 h-11 rounded-full transition-colors duration-200',
+                      active
+                        ? 'text-[#1F1A1C]'
+                        : 'text-white/80 group-hover:text-white group-hover:bg-white/20 group-hover:border group-hover:border-white/35 group-hover:shadow-[0_0_22px_rgba(255,255,255,0.32)]'
+                    )}
+                  >
+                    <Icon className="h-[19px] w-[19px]" />
+                  </motion.div>
+
+                  {/* Floating Glass Bubble Tooltip */}
+                  <span className="pointer-events-none opacity-0 -translate-x-2 scale-90 group-hover:opacity-100 group-hover:translate-x-0 group-hover:scale-100 transition-all duration-200 absolute left-[64px] whitespace-nowrap rounded-full border border-white/25 bg-[#2B1418]/90 backdrop-blur-xl px-3.5 py-1.5 text-xs font-semibold text-white shadow-[0_10px_28px_rgba(0,0,0,0.4)] z-50">
+                    {item.label}
+                  </span>
                 </Link>
               );
             })}
@@ -280,7 +307,7 @@ export default function Layout() {
           )}
         </AnimatePresence>
 
-        <main className="min-w-0 flex-1 overflow-x-hidden p-4 sm:p-6 lg:p-8 lg:ml-60">
+        <main className="min-w-0 flex-1 overflow-x-hidden p-4 sm:p-6 lg:p-8 lg:ml-24">
           <div className="mx-auto max-w-6xl">
             <motion.div
               key={location.pathname}
