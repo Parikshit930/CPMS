@@ -28,7 +28,9 @@ import MyComplaints from './pages/student/MyComplaints';
 import ComplaintDetail from './pages/student/ComplaintDetail';
 import Notifications from './pages/student/Notifications';
 import StudentProfile from './pages/student/Profile';
+import StudentMovement from './pages/student/StudentMovement';
 import AdminDashboard from './pages/admin/Dashboard';
+import MovementManagement from './pages/admin/MovementManagement';
 import AdminComplaints from './pages/admin/Complaints';
 import AdminComplaintDetail from './pages/admin/ComplaintDetail';
 import AdminAnalytics from './pages/admin/Analytics';
@@ -91,6 +93,7 @@ function AppRoutes() {
         }
       >
         <Route index element={<StudentDashboard />} />
+        <Route path="movement" element={<StudentMovement />} />
         <Route path="complaints" element={<MyComplaints />} />
         <Route path="complaints/:id" element={<ComplaintDetail />} />
         <Route path="raise" element={<RaiseComplaint />} />
@@ -106,6 +109,7 @@ function AppRoutes() {
         }
       >
         <Route index element={<AdminDashboard />} />
+        <Route path="movements" element={<MovementManagement />} />
         <Route path="complaints" element={<AdminComplaints />} />
         <Route path="complaints/:id" element={<AdminComplaintDetail />} />
         <Route path="ml-studio" element={<MLStudio />} />

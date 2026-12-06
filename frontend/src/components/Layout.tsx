@@ -19,6 +19,7 @@ import {
   Settings,
   ClipboardList,
   Brain,
+  ArrowRightLeft,
 } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from './ui/button';
@@ -28,6 +29,7 @@ import { cn } from '../lib/utils';
 
 const studentNav = [
   { to: '/student', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/student/movement', label: 'Student Movement', icon: ArrowRightLeft },
   { to: '/student/complaints', label: 'My Complaints', icon: FileText },
   { to: '/student/raise', label: 'Raise Complaint', icon: PlusCircle },
   { to: '/student/notifications', label: 'Notifications', icon: Bell },
@@ -36,6 +38,7 @@ const studentNav = [
 
 const adminNavFull = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/admin/movements', label: 'Student Movement', icon: ArrowRightLeft },
   { to: '/admin/complaints', label: 'Complaints', icon: FileText },
   { to: '/admin/ml-studio', label: 'ML & AI Studio', icon: Brain },
   { to: '/admin/analytics', label: 'Analytics', icon: BarChart3 },
@@ -49,6 +52,7 @@ const adminNavFull = [
 
 const adminNavDept = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/admin/movements', label: 'Student Movement', icon: ArrowRightLeft },
   { to: '/admin/complaints', label: 'Department Complaints', icon: FileText },
   { to: '/admin/ml-studio', label: 'ML & AI Studio', icon: Brain },
   { to: '/admin/analytics', label: 'Analytics', icon: BarChart3 },

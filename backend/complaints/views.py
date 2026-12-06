@@ -263,7 +263,26 @@ def notifications_list(request):
             'actor_name': actor_label,
             'timestamp': ev.timestamp,
         })
-    return Response({'results': items})
+    from movements.models import MovementNotification
+    mov_notifs = (
+        MovementNotification.objects.filter(recipient=user)
+        .select_related('movement', 'actor')
+        .order_by('-created_at')[:20]
+    )
+    for mn in mov_notifs:
+        items.append({
+            'id': f'mov-{mn.id}',
+            'complaint_pk': None,
+            'complaint_id': mn.movement.request_id,
+            'complaint_title': mn.title,
+            'complaint_status': mn.movement.status,
+            'action': mn.title,
+            'note': mn.message,
+            'actor_name': mn.actor.full_name if mn.actor else 'System',
+            'timestamp': mn.created_at,
+        })
+    items.sort(key=lambda x: x['timestamp'], reverse=True)
+    return Response({'results': items[:40]})
 
 
 @api_view(['GET'])

@@ -26,6 +26,7 @@ urlpatterns = [
     path('api/health/', health_check, name='health_check'),
     path('api/auth/', include('users.urls')),
     path('api/ml/', include('ml_engine.urls')),
+    path('api/movements/', include('movements.urls')),
     path('api/', include('complaints.urls')),
 ]
 

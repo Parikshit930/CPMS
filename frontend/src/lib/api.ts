@@ -184,3 +184,32 @@ export const mlApi = {
   insights: () => api.get('/ml/insights/'),
   retrain: () => api.post('/ml/retrain/'),
 };
+
+export const movementsApi = {
+  list: (params?: Record<string, string>) => api.get('/movements/', { params }),
+  create: (data: {
+    current_lecturer: number;
+    requested_faculty: number;
+    destination_department?: number | null;
+    destination_location?: string;
+    reason: string;
+  }) => api.post('/movements/create/', data),
+  facultyOptions: () => api.get('/movements/faculty-options/'),
+  analytics: () => api.get('/movements/analytics/'),
+  notifications: () => api.get('/movements/notifications/'),
+  markNotificationsRead: () => api.post('/movements/notifications/mark-read/', {}),
+  syncState: () => api.get<{ version: string; unread_notifications: number }>('/movements/sync-state/'),
+  facultyDecision: (id: number, data: { decision: 'approve' | 'reject'; note?: string }) =>
+    api.post(`/movements/${id}/faculty-decision/`, data),
+  lecturerDecision: (id: number, data: { decision: 'authorize' | 'deny'; pass_duration_minutes?: number; note?: string }) =>
+    api.post(`/movements/${id}/lecturer-decision/`, data),
+  submitArrival: (id: number, formData: FormData) =>
+    api.post(`/movements/${id}/arrival/`, formData, { headers: { 'Content-Type': 'multipart/form-data' } }),
+  fetchArrivalPhotoBlob: (id: number) =>
+    api.get(`/movements/${id}/arrival-photo/`, { responseType: 'blob' }),
+  verifyArrival: (id: number, data: { decision: 'verify' | 'reject'; note?: string }) =>
+    api.post(`/movements/${id}/arrival-verify/`, data),
+  requestReturn: (id: number) => api.post(`/movements/${id}/return-request/`, {}),
+  confirmReturn: (id: number, data?: { note?: string }) =>
+    api.post(`/movements/${id}/return-confirm/`, data || {}),
+};
