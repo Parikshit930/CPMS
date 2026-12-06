@@ -19,6 +19,12 @@ import {
   ArrowRightLeft,
 } from 'lucide-react';
 import { authApi, dashboardApi, movementsApi, todosApi } from '../../lib/api';
+import {
+  type AppNotifPermission,
+  getAppNotificationPermission,
+  requestAppNotificationPermission,
+  sendAppNotification,
+} from '../../lib/notifications';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../hooks/useTheme';
 import { useToast } from '../../components/Toast';
@@ -55,9 +61,11 @@ export default function StudentProfile() {
     giftUnlocked: false,
     movementsTotal: 0,
   });
-  const [notifPerm, setNotifPerm] = useState<NotificationPermission | 'unsupported'>(() =>
-    typeof window !== 'undefined' && 'Notification' in window ? Notification.permission : 'unsupported'
-  );
+  const [notifPerm, setNotifPerm] = useState<AppNotifPermission>('default');
+
+  useEffect(() => {
+    getAppNotificationPermission().then(setNotifPerm);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -84,15 +92,15 @@ export default function StudentProfile() {
   }, []);
 
   const handleEnableNotifs = async () => {
-    if (typeof window === 'undefined' || !('Notification' in window)) {
-      addToast('Browser notifications are not supported on this device.', 'error');
-      return;
-    }
-    const perm = await Notification.requestPermission();
+    const perm = await requestAppNotificationPermission();
     setNotifPerm(perm);
     if (perm === 'granted') {
-      new Notification('CPMS Reminders Active', { body: 'Task and campus updates enabled!' });
-      addToast('Device notifications enabled!', 'success');
+      await sendAppNotification({
+        title: 'CPMS Reminders Active',
+        body: 'Task, movement timeout, and campus updates enabled with sound!',
+        tag: 'cpms-profile-alert',
+      });
+      addToast('Device notifications enabled with sound!', 'success');
     } else {
       addToast('Notification permission declined.', 'error');
     }

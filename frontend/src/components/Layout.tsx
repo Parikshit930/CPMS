@@ -22,10 +22,18 @@ import {
   ArrowRightLeft,
   ListTodo,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from './ui/button';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../hooks/useTheme';
+import { useToast } from './Toast';
+import { complaintsApi, movementsApi, todosApi } from '../lib/api';
+import {
+  type AppNotifPermission,
+  getAppNotificationPermission,
+  requestAppNotificationPermission,
+  sendAppNotification,
+} from '../lib/notifications';
 import { cn } from '../lib/utils';
 
 const studentNav = [
@@ -68,10 +76,191 @@ export default function Layout() {
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { dark, toggleDark } = useTheme();
+  const { addToast } = useToast();
+  const [notifPerm, setNotifPerm] = useState<AppNotifPermission>('granted');
+  const [promptDismissed, setPromptDismissed] = useState(false);
+  const lastUnreadMovRef = useRef<number | null>(null);
+  const lastComplaintVerRef = useRef<string | null>(null);
 
   const isStudent = user?.role === 'student';
   const isDeptAdmin = user?.role === 'dept_admin';
   const nav = isStudent ? studentNav : isDeptAdmin ? adminNavDept : adminNavFull;
+
+  useEffect(() => {
+    getAppNotificationPermission().then(setNotifPerm);
+  }, []);
+
+  // Global background watcher for To-Do reminders, Movement Pass timeouts, and live updates
+  useEffect(() => {
+    if (!user) return;
+    const FIRED_KEY = 'cpms_global_notifs_v1';
+
+    const readFired = (): Record<string, boolean> => {
+      try {
+        return JSON.parse(localStorage.getItem(FIRED_KEY) || '{}');
+      } catch {
+        return {};
+      }
+    };
+    const writeFired = (map: Record<string, boolean>) => {
+      try {
+        localStorage.setItem(FIRED_KEY, JSON.stringify(map));
+      } catch {
+        // ignore quota errors
+      }
+    };
+
+    const runChecks = async () => {
+      const now = Date.now();
+      const fired = readFired();
+      let changed = false;
+
+      // 1. Student To-Do task reminders
+      if (isStudent) {
+        try {
+          const todoRes = await todosApi.list();
+          const tasks = (todoRes.data?.results || []) as Array<{
+            id: number;
+            title: string;
+            reminder_at: string | null;
+            is_completed: boolean;
+          }>;
+          for (const t of tasks) {
+            if (t.is_completed || !t.reminder_at) continue;
+            const key = `todo:${t.id}:${t.reminder_at}`;
+            if (fired[key]) continue;
+            const dueMs = new Date(t.reminder_at).getTime();
+            if (!Number.isNaN(dueMs) && now >= dueMs && now - dueMs < 24 * 60 * 60 * 1000) {
+              fired[key] = true;
+              changed = true;
+              await sendAppNotification({
+                title: 'CPMS Task Reminder',
+                body: `Time to complete: ${t.title}`,
+                tag: key,
+              });
+              addToast(`Task Reminder: ${t.title}`, 'info');
+            }
+          }
+        } catch {
+          // ignore transient poll errors
+        }
+      }
+
+      // 2. Movement Pass timeout & 5-minute expiry warning
+      try {
+        const movRes = await movementsApi.list();
+        const movs = (movRes.data?.results || []) as Array<{
+          id: number;
+          request_id: string;
+          status: string;
+          pass_expires_at: string | null;
+          is_overdue?: boolean;
+          student_name?: string;
+        }>;
+        const outStatuses = new Set([
+          'released',
+          'arrived_pending',
+          'arrival_verified',
+          'arrival_rejected',
+          'return_pending',
+        ]);
+        for (const m of movs) {
+          if (!outStatuses.has(m.status) || !m.pass_expires_at) continue;
+          const expMs = new Date(m.pass_expires_at).getTime();
+          if (Number.isNaN(expMs)) continue;
+          const remaining = expMs - now;
+
+          if (isStudent && remaining > 0 && remaining <= 5 * 60 * 1000) {
+            const warnKey = `mov_warn:${m.id}:${m.pass_expires_at}`;
+            if (!fired[warnKey]) {
+              fired[warnKey] = true;
+              changed = true;
+              await sendAppNotification({
+                title: `Movement Pass Expiring Soon (${m.request_id})`,
+                body: 'Less than 5 minutes remaining. Please return to class or update your status.',
+                tag: warnKey,
+              });
+              addToast(`Pass ${m.request_id} expires in under 5 min!`, 'info');
+            }
+          } else if (remaining <= 0 || m.is_overdue) {
+            const expKey = `mov_exp:${m.id}:${m.pass_expires_at}`;
+            if (!fired[expKey]) {
+              fired[expKey] = true;
+              changed = true;
+              await sendAppNotification({
+                title: isStudent
+                  ? `Movement Pass Timed Out (${m.request_id})`
+                  : `Overdue Student Pass (${m.request_id})`,
+                body: isStudent
+                  ? 'Your digital movement pass has expired. Please return to class immediately.'
+                  : `${m.student_name || 'A student'} has exceeded their movement pass timeout.`,
+                tag: expKey,
+              });
+              addToast(
+                isStudent
+                  ? `Movement Pass ${m.request_id} timed out!`
+                  : `Overdue movement pass: ${m.request_id}`,
+                'error'
+              );
+            }
+          }
+        }
+      } catch {
+        // ignore transient poll errors
+      }
+
+      // 3. New Movement & Complaint updates
+      try {
+        const [mSync, cSync] = await Promise.all([
+          movementsApi.syncState(),
+          complaintsApi.syncState(),
+        ]);
+        const unread = mSync.data?.unread_notifications ?? 0;
+        if (lastUnreadMovRef.current !== null && unread > lastUnreadMovRef.current) {
+          await sendAppNotification({
+            title: 'New CPMS Movement Update',
+            body: `You have ${unread} unread movement notification(s).`,
+            tag: `mov-sync-${unread}`,
+          });
+          addToast('New movement notification received!', 'info');
+        }
+        lastUnreadMovRef.current = unread;
+
+        const cVer = cSync.data?.version ?? null;
+        if (lastComplaintVerRef.current !== null && cVer && cVer !== lastComplaintVerRef.current) {
+          await sendAppNotification({
+            title: 'CPMS Complaint Update',
+            body: 'A complaint status or timeline entry was updated.',
+            tag: `comp-sync-${cVer}`,
+          });
+        }
+        lastComplaintVerRef.current = cVer;
+      } catch {
+        // ignore transient poll errors
+      }
+
+      if (changed) writeFired(fired);
+    };
+
+    runChecks();
+    const timer = window.setInterval(runChecks, 15000);
+    return () => window.clearInterval(timer);
+  }, [user, isStudent, addToast]);
+
+  const handleRequestAlerts = async () => {
+    const res = await requestAppNotificationPermission();
+    setNotifPerm(res);
+    if (res === 'granted') {
+      await sendAppNotification({
+        title: 'CPMS Sound & Pop-Up Alerts Active',
+        body: 'You will receive alerts for tasks, movement timeouts, and campus updates.',
+        tag: 'cpms-welcome-alert',
+      });
+      addToast('Sound & pop-up notifications enabled!', 'success');
+    } else if (res === 'denied') {
+      addToast('Notifications blocked. Please allow them in browser/device settings.', 'error');
+    }
+  };
 
   return (
     <div className="relative min-h-screen bg-gradient-to-br from-[#EAD4CC]/85 via-[#DFC1B7]/80 to-[#CFA89D]/85 text-[#1F1A1C] dark:from-[#160D10]/95 dark:via-[#1E1116]/95 dark:to-[#120A0D]/95 dark:text-[#F7F2F0]">
@@ -323,6 +512,29 @@ export default function Layout() {
 
         <main className="min-w-0 flex-1 overflow-x-hidden p-4 sm:p-6 lg:p-8 lg:ml-24">
           <div className="mx-auto max-w-6xl">
+            {notifPerm === 'default' && !promptDismissed && (
+              <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-amber-400/40 bg-amber-500/15 px-4 py-3 text-sm backdrop-blur-sm">
+                <div className="flex items-center gap-2.5">
+                  <Bell className="h-4 w-4 text-amber-500 shrink-0" />
+                  <span className="font-medium">
+                    Enable pop-up &amp; sound notifications for To-Do reminders, Movement Pass timeouts, and live updates.
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <Button type="button" size="sm" onClick={handleRequestAlerts}>
+                    Enable Alerts
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setPromptDismissed(true)}
+                  >
+                    Later
+                  </Button>
+                </div>
+              </div>
+            )}
             <motion.div
               key={location.pathname}
               initial={{ opacity: 0, y: 8 }}

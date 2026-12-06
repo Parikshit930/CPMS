@@ -15,6 +15,12 @@ import {
   Flame,
 } from 'lucide-react';
 import { todosApi } from '../../lib/api';
+import {
+  type AppNotifPermission,
+  getAppNotificationPermission,
+  requestAppNotificationPermission,
+  sendAppNotification,
+} from '../../lib/notifications';
 import { useToast } from '../../components/Toast';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
@@ -64,30 +70,7 @@ type GiftBoxState = {
   opened: boolean;
 };
 
-const FIRED_REMINDERS_KEY = 'cpms_fired_todo_reminders_v1';
-
-async function sendDeviceNotification(title: string, body: string) {
-  if (typeof window === 'undefined' || !('Notification' in window)) return false;
-  if (Notification.permission !== 'granted') return false;
-  try {
-    if ('serviceWorker' in navigator) {
-      const reg = await navigator.serviceWorker.getRegistration();
-      if (reg && 'showNotification' in reg) {
-        await reg.showNotification(title, {
-          body,
-          icon: '/icons/icon-192.png',
-          badge: '/icons/icon-192.png',
-          tag: `cpms-todo-${Date.now()}`,
-        });
-        return true;
-      }
-    }
-    new Notification(title, { body, icon: '/icons/icon-192.png' });
-    return true;
-  } catch {
-    return false;
-  }
-}
+const FIRED_REMINDERS_KEY = 'cpms_global_notifs_v1';
 
 export default function TodoLeaderboard() {
   const { addToast } = useToast();
@@ -107,10 +90,12 @@ export default function TodoLeaderboard() {
   const [reminderTime, setReminderTime] = useState('');
 
   // Notification & Gift Box state
-  const [notifPerm, setNotifPerm] = useState<NotificationPermission | 'unsupported'>(() =>
-    typeof window !== 'undefined' && 'Notification' in window ? Notification.permission : 'unsupported'
-  );
+  const [notifPerm, setNotifPerm] = useState<AppNotifPermission>('default');
   const [giftBox, setGiftBox] = useState<GiftBoxState | null>(null);
+
+  useEffect(() => {
+    getAppNotificationPermission().then(setNotifPerm);
+  }, []);
 
   const fetchAll = useCallback(async () => {
     try {
@@ -147,13 +132,17 @@ export default function TodoLeaderboard() {
       let changed = false;
       for (const task of tasks) {
         if (task.is_completed || !task.reminder_at) continue;
-        const key = `${task.id}:${task.reminder_at}`;
+        const key = `todo:${task.id}:${task.reminder_at}`;
         if (fired[key]) continue;
         const dueMs = new Date(task.reminder_at).getTime();
         if (!Number.isNaN(dueMs) && now >= dueMs && now - dueMs < 24 * 60 * 60 * 1000) {
           fired[key] = true;
           changed = true;
-          await sendDeviceNotification('CPMS Task Reminder', `Time to complete: ${task.title}`);
+          await sendAppNotification({
+            title: 'CPMS Task Reminder',
+            body: `Time to complete: ${task.title}`,
+            tag: key,
+          });
           addToast(`Reminder: ${task.title}`, 'info');
         }
       }
@@ -172,18 +161,15 @@ export default function TodoLeaderboard() {
   }, [tasks, addToast]);
 
   const handleEnableNotifications = async () => {
-    if (typeof window === 'undefined' || !('Notification' in window)) {
-      addToast('Browser notifications are not supported on this device.', 'error');
-      return;
-    }
-    const perm = await Notification.requestPermission();
+    const perm = await requestAppNotificationPermission();
     setNotifPerm(perm);
     if (perm === 'granted') {
-      await sendDeviceNotification(
-        'CPMS Reminders Active',
-        'You will receive task reminders on this device!'
-      );
-      addToast('Device task reminders enabled!', 'success');
+      await sendAppNotification({
+        title: 'CPMS Reminders Active',
+        body: 'You will receive task reminders with sound on this device!',
+        tag: 'cpms-todo-test',
+      });
+      addToast('Device task reminders enabled with sound!', 'success');
     } else {
       addToast('Notification permission was declined.', 'error');
     }
@@ -208,6 +194,17 @@ export default function TodoLeaderboard() {
         due_date: dueDate,
         reminder_at: reminderIso,
       });
+      if (reminderIso) {
+        const dt = new Date(reminderIso);
+        if (!Number.isNaN(dt.getTime())) {
+          await sendAppNotification({
+            title: 'CPMS Task Reminder',
+            body: `Time to complete: ${title.trim()}`,
+            scheduleAt: dt,
+            playSound: false,
+          });
+        }
+      }
       setTitle('');
       setReminderTime('');
       addToast('Task added to your checklist!', 'success');
