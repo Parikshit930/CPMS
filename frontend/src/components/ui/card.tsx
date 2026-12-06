@@ -8,7 +8,7 @@ const Card = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      'ambient-box rounded-2xl sm:rounded-3xl border border-white/55 bg-white/40 md:bg-white/30 backdrop-blur-md text-[#1F1A1C] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.75),0_16px_38px_-12px_rgba(92,22,46,0.14)] transition-[transform,box-shadow,border-color,background-color] duration-200 ease-out transform-gpu md:hover:border-white/80 md:hover:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.9),0_20px_44px_-12px_rgba(92,22,46,0.20)] dark:border-white/20 dark:bg-[#5C162E]/25 md:dark:bg-[#5C162E]/20 dark:text-[#F7F2F0] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.15),0_16px_38px_-12px_rgba(0,0,0,0.45)] md:dark:hover:border-white/30',
+      'rounded-2xl sm:rounded-3xl border border-white/55 bg-white/75 md:bg-white/35 md:backdrop-blur-md text-[#1F1A1C] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.75),0_10px_24px_-10px_rgba(92,22,46,0.12)] transition-[transform,border-color,background-color] duration-150 ease-out transform-gpu md:hover:border-white/80 dark:border-white/20 dark:bg-[#3B1E23]/80 md:dark:bg-[#5C162E]/20 dark:text-[#F7F2F0] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_10px_24px_-10px_rgba(0,0,0,0.35)] md:dark:hover:border-white/30',
       className
     )}
     {...props}

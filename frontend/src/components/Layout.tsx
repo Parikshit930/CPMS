@@ -253,7 +253,7 @@ export default function Layout() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -28 }}
                 transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-                className="fixed top-16 inset-x-0 z-30 max-h-[82vh] overflow-y-auto rounded-b-3xl border-b border-white/25 bg-[#2B1418]/78 backdrop-blur-2xl text-white shadow-[0_24px_60px_rgba(0,0,0,0.45)] lg:hidden"
+                className="fixed top-16 inset-x-0 z-30 max-h-[82vh] overflow-y-auto rounded-b-3xl border-b border-white/25 bg-[#2B1418]/90 backdrop-blur-md text-white shadow-[0_18px_40px_rgba(0,0,0,0.4)] lg:hidden transform-gpu"
               >
                 <div className="p-4 border-b border-white/10">
                   <div className="rounded-2xl bg-white/10 backdrop-blur-md p-3.5 border border-white/20 shadow-sm flex items-center justify-between gap-3">
