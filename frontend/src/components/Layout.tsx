@@ -124,7 +124,11 @@ export default function Layout() {
               {dark ? <Sun className="h-4 w-4 text-[#F7BC62]" /> : <Moon className="h-4 w-4" />}
             </button>
 
-            <div className="hidden sm:flex items-center gap-2 rounded-full bg-[#1F314D] px-2.5 py-1 border border-white/10">
+            <Link
+              to={isStudent ? '/student/profile' : '/admin/profile'}
+              className="hidden sm:flex items-center gap-2 rounded-full bg-[#1F314D] px-2.5 py-1 border border-white/10 hover:border-white/35 transition-colors"
+              title="Open Profile"
+            >
               {user?.avatar_url ? (
                 <img
                   src={user.avatar_url}
@@ -140,7 +144,7 @@ export default function Layout() {
               <span className="max-w-[140px] truncate text-xs font-medium text-white">
                 {user?.full_name}
               </span>
-            </div>
+            </Link>
 
             <button
               type="button"
@@ -163,30 +167,40 @@ export default function Layout() {
           aria-label="Portal navigation"
           className="hidden lg:flex lg:flex-col items-center fixed left-4 top-20 bottom-4 z-30 w-[68px] rounded-full border border-white/25 bg-[#3B1E23]/55 dark:bg-[#1E0F14]/65 backdrop-blur-2xl text-white py-3 shadow-[0_20px_50px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.28)]"
         >
-          {/* Compact Avatar Bubble with Hover Details */}
+          {/* Compact Avatar Bubble with High-Contrast Hover Card & Click-to-Profile */}
           <div className="group relative mb-3 pb-3 border-b border-white/15 flex justify-center w-full">
-            <motion.div
-              whileHover={{ scale: 1.15 }}
-              transition={{ type: 'spring', stiffness: 420, damping: 18 }}
-              className="h-10 w-10 rounded-full bg-white/15 border border-white/30 backdrop-blur-md flex items-center justify-center text-sm font-bold text-white shadow-md cursor-default overflow-hidden"
+            <Link
+              to={isStudent ? '/student/profile' : '/admin/profile'}
+              aria-label="Open Profile"
+              className="block rounded-full"
             >
-              {user?.avatar_url ? (
-                <img
-                  src={user.avatar_url}
-                  alt={user.full_name}
-                  referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                (user?.full_name || 'U').charAt(0).toUpperCase()
-              )}
-            </motion.div>
-            <div className="pointer-events-none opacity-0 translate-x-2 scale-95 group-hover:opacity-100 group-hover:translate-x-0 group-hover:scale-100 transition-all duration-200 absolute left-[76px] top-0 z-50 w-52 rounded-2xl border border-white/25 bg-[#2B1418]/88 backdrop-blur-2xl p-3 shadow-2xl">
-              <p className="text-xs font-semibold text-white truncate">{user?.full_name}</p>
-              <p className="text-[11px] text-white/75 truncate mt-0.5">{user?.email}</p>
-              <span className="mt-1.5 inline-flex items-center rounded-full bg-white/15 text-[#F2C6D2] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide">
-                {isStudent ? 'Student' : isDeptAdmin ? (user?.department_name || 'Dept Admin') : 'Super Admin'}
-              </span>
+              <motion.div
+                whileHover={{ scale: 1.15 }}
+                whileTap={{ scale: 0.94 }}
+                transition={{ type: 'spring', stiffness: 420, damping: 18 }}
+                className="h-10 w-10 rounded-full bg-white/15 border border-white/35 flex items-center justify-center text-sm font-bold text-white shadow-md cursor-pointer overflow-hidden hover:border-white"
+              >
+                {user?.avatar_url ? (
+                  <img
+                    src={user.avatar_url}
+                    alt={user.full_name}
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  (user?.full_name || 'U').charAt(0).toUpperCase()
+                )}
+              </motion.div>
+            </Link>
+            <div className="pointer-events-none opacity-0 translate-x-2 scale-95 group-hover:opacity-100 group-hover:translate-x-0 group-hover:scale-100 transition-all duration-150 absolute left-[76px] top-0 z-50 w-56 rounded-2xl border border-white/30 bg-[#1A0D12] p-3.5 shadow-[0_18px_40px_rgba(0,0,0,0.65)]">
+              <p className="text-xs font-bold text-white truncate">{user?.full_name}</p>
+              <p className="text-[11px] text-slate-300 truncate mt-0.5">{user?.email}</p>
+              <div className="mt-2 flex items-center justify-between gap-2">
+                <span className="inline-flex items-center rounded-full bg-white/15 text-[#F2C6D2] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide">
+                  {isStudent ? 'Student' : isDeptAdmin ? (user?.department_name || 'Dept Admin') : 'Super Admin'}
+                </span>
+                <span className="text-[10px] font-medium text-emerald-400">Click for Profile</span>
+              </div>
             </div>
           </div>
 

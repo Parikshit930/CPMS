@@ -1,12 +1,23 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { motion } from 'framer-motion';
-import { CheckCircle2, Trash2 } from 'lucide-react';
-import { authApi } from '../../lib/api';
+import {
+  ArrowRightLeft,
+  Brain,
+  CheckCircle2,
+  FileText,
+  LogOut,
+  Moon,
+  ShieldCheck,
+  Sun,
+  Trash2,
+} from 'lucide-react';
+import { authApi, dashboardApi, movementsApi } from '../../lib/api';
 import { useAuth } from '../../contexts/AuthContext';
+import { useTheme } from '../../hooks/useTheme';
 import { useToast } from '../../components/Toast';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
@@ -21,13 +32,36 @@ type FormData = z.infer<typeof schema>;
 
 export default function AdminProfile() {
   const navigate = useNavigate();
-  const { user, refreshUser, setUser } = useAuth();
+  const { user, refreshUser, setUser, logout } = useAuth();
+  const { dark, toggleDark } = useTheme();
   const { addToast } = useToast();
   const [loading, setLoading] = useState(false);
   const [pwLoading, setPwLoading] = useState(false);
   const [delConfirmOpen, setDelConfirmOpen] = useState(false);
   const [delInput, setDelInput] = useState('');
   const [deleting, setDeleting] = useState(false);
+  const [ops, setOps] = useState({
+    complaintsTotal: 0,
+    complaintsPending: 0,
+    movementsActive: 0,
+    movementsOverdue: 0,
+  });
+
+  useEffect(() => {
+    let active = true;
+    Promise.allSettled([dashboardApi.stats(), movementsApi.analytics()]).then(([cRes, mRes]) => {
+      if (!active) return;
+      setOps({
+        complaintsTotal: cRes.status === 'fulfilled' ? cRes.value.data?.total ?? 0 : 0,
+        complaintsPending: cRes.status === 'fulfilled' ? cRes.value.data?.by_status?.pending ?? 0 : 0,
+        movementsActive: mRes.status === 'fulfilled' ? mRes.value.data?.active_out ?? 0 : 0,
+        movementsOverdue: mRes.status === 'fulfilled' ? mRes.value.data?.overdue ?? 0 : 0,
+      });
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const hasPassword = user?.has_password !== false;
 
@@ -119,7 +153,98 @@ export default function AdminProfile() {
 
   return (
     <div className="space-y-6">
-      <h1 className="font-heading text-2xl font-bold">Profile & Security</h1>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h1 className="font-heading text-2xl font-bold">Staff Profile & Command Controls</h1>
+          <p className="text-sm text-slate-600 dark:text-slate-400">
+            Manage your faculty/admin identity, operational shortcuts, theme, and account security.
+          </p>
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => {
+            logout();
+            navigate('/login/admin', { replace: true });
+          }}
+          className="gap-2 self-start sm:self-auto"
+        >
+          <LogOut className="h-4 w-4" />
+          Sign Out
+        </Button>
+      </div>
+
+      {/* Admin Operations Overview */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <Card>
+          <CardContent className="p-4 flex items-center justify-between">
+            <div>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Role Access</p>
+              <p className="text-base font-bold capitalize mt-1">{user.role.replace('_', ' ')}</p>
+              <p className="text-[11px] text-slate-500 truncate">{user.department_name || 'All Departments'}</p>
+            </div>
+            <ShieldCheck className="h-7 w-7 text-emerald-500" />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4 flex items-center justify-between">
+            <div>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Scoped Complaints</p>
+              <p className="text-2xl font-bold mt-0.5">{ops.complaintsTotal}</p>
+              <p className="text-[11px] text-slate-500">{ops.complaintsPending} pending</p>
+            </div>
+            <FileText className="h-7 w-7 text-primary" />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4 flex items-center justify-between">
+            <div>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Active Out-of-Class</p>
+              <p className="text-2xl font-bold mt-0.5">{ops.movementsActive}</p>
+              <p className="text-[11px] text-slate-500">{ops.movementsOverdue} overdue</p>
+            </div>
+            <ArrowRightLeft className="h-7 w-7 text-amber-500" />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4 flex items-center justify-between">
+            <div>
+              <p className="text-xs text-slate-500 dark:text-slate-400">ML & AI Studio</p>
+              <p className="text-sm font-bold mt-1">Active</p>
+              <p className="text-[11px] text-slate-500">Triage & analytics</p>
+            </div>
+            <Brain className="h-7 w-7 text-indigo-500" />
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Preferences & Quick Actions */}
+      <Card>
+        <CardContent className="p-4 flex flex-wrap items-center justify-between gap-3">
+          <Button type="button" variant="outline" size="sm" onClick={toggleDark} className="gap-2">
+            {dark ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4" />}
+            {dark ? 'Light Mode' : 'Dark Mode'}
+          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link to="/admin/movements">
+              <Button type="button" variant="ghost" size="sm" className="gap-1.5">
+                <ArrowRightLeft className="h-4 w-4" /> Movement Queue
+              </Button>
+            </Link>
+            <Link to="/admin/complaints">
+              <Button type="button" variant="ghost" size="sm" className="gap-1.5">
+                <FileText className="h-4 w-4" /> Complaints
+              </Button>
+            </Link>
+            <Link to="/admin/ml-studio">
+              <Button type="button" variant="ghost" size="sm" className="gap-1.5">
+                <Brain className="h-4 w-4" /> ML & AI Studio
+              </Button>
+            </Link>
+          </div>
+        </CardContent>
+      </Card>
+
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>

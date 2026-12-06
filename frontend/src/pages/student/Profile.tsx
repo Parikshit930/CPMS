@@ -1,12 +1,26 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { motion } from 'framer-motion';
-import { CheckCircle2, Trash2 } from 'lucide-react';
-import { authApi } from '../../lib/api';
+import {
+  Bell,
+  BellRing,
+  CheckCircle2,
+  FileText,
+  Gift,
+  ListTodo,
+  LogOut,
+  Moon,
+  Sun,
+  Trash2,
+  Trophy,
+  ArrowRightLeft,
+} from 'lucide-react';
+import { authApi, dashboardApi, movementsApi, todosApi } from '../../lib/api';
 import { useAuth } from '../../contexts/AuthContext';
+import { useTheme } from '../../hooks/useTheme';
 import { useToast } from '../../components/Toast';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
@@ -24,13 +38,65 @@ type ProfileFormData = z.infer<typeof profileSchema>;
 
 export default function StudentProfile() {
   const navigate = useNavigate();
-  const { user, refreshUser, setUser } = useAuth();
+  const { user, refreshUser, setUser, logout } = useAuth();
+  const { dark, toggleDark } = useTheme();
   const { addToast } = useToast();
   const [loading, setLoading] = useState(false);
   const [pwLoading, setPwLoading] = useState(false);
   const [delConfirmOpen, setDelConfirmOpen] = useState(false);
   const [delInput, setDelInput] = useState('');
   const [deleting, setDeleting] = useState(false);
+  const [stats, setStats] = useState({
+    complaintsTotal: 0,
+    complaintsResolved: 0,
+    rank: null as number | null,
+    totalStudents: 0,
+    tasksCompleted: 0,
+    giftUnlocked: false,
+    movementsTotal: 0,
+  });
+  const [notifPerm, setNotifPerm] = useState<NotificationPermission | 'unsupported'>(() =>
+    typeof window !== 'undefined' && 'Notification' in window ? Notification.permission : 'unsupported'
+  );
+
+  useEffect(() => {
+    let active = true;
+    Promise.allSettled([
+      dashboardApi.stats(),
+      todosApi.list({ all: 'true' }),
+      todosApi.leaderboard(),
+      movementsApi.list(),
+    ]).then(([cRes, tRes, lRes, mRes]) => {
+      if (!active) return;
+      setStats({
+        complaintsTotal: cRes.status === 'fulfilled' ? cRes.value.data?.total ?? 0 : 0,
+        complaintsResolved: cRes.status === 'fulfilled' ? cRes.value.data?.by_status?.resolved ?? 0 : 0,
+        tasksCompleted: tRes.status === 'fulfilled' ? tRes.value.data?.summary?.total_completed_all_time ?? 0 : 0,
+        giftUnlocked: tRes.status === 'fulfilled' ? Boolean(tRes.value.data?.summary?.gift_claimed_today) : false,
+        rank: lRes.status === 'fulfilled' ? lRes.value.data?.my_rank?.rank ?? null : null,
+        totalStudents: lRes.status === 'fulfilled' ? lRes.value.data?.total_students ?? 0 : 0,
+        movementsTotal: mRes.status === 'fulfilled' ? mRes.value.data?.count ?? (mRes.value.data?.results?.length ?? 0) : 0,
+      });
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleEnableNotifs = async () => {
+    if (typeof window === 'undefined' || !('Notification' in window)) {
+      addToast('Browser notifications are not supported on this device.', 'error');
+      return;
+    }
+    const perm = await Notification.requestPermission();
+    setNotifPerm(perm);
+    if (perm === 'granted') {
+      new Notification('CPMS Reminders Active', { body: 'Task and campus updates enabled!' });
+      addToast('Device notifications enabled!', 'success');
+    } else {
+      addToast('Notification permission declined.', 'error');
+    }
+  };
 
   const hasPassword = user?.has_password !== false;
 
@@ -127,7 +193,110 @@ export default function StudentProfile() {
 
   return (
     <div className="space-y-6">
-      <h1 className="font-heading text-2xl font-bold">Profile & Security</h1>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h1 className="font-heading text-2xl font-bold">Student Profile & Preferences</h1>
+          <p className="text-sm text-slate-600 dark:text-slate-400">
+            Manage your academic identity, campus stats, notifications, and account security.
+          </p>
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => {
+            logout();
+            navigate('/login/student', { replace: true });
+          }}
+          className="gap-2 self-start sm:self-auto"
+        >
+          <LogOut className="h-4 w-4" />
+          Sign Out
+        </Button>
+      </div>
+
+      {/* Activity & Rank Summary */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <Card>
+          <CardContent className="p-4 flex items-center justify-between">
+            <div>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Campus Rank</p>
+              <p className="text-2xl font-bold text-amber-600 dark:text-amber-400 mt-0.5">
+                {stats.rank ? `#${stats.rank}` : '—'}
+              </p>
+              <p className="text-[11px] text-slate-500">of {stats.totalStudents} students</p>
+            </div>
+            <Trophy className="h-7 w-7 text-amber-500" />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4 flex items-center justify-between">
+            <div>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Tasks Completed</p>
+              <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
+                {stats.tasksCompleted}
+              </p>
+              <p className="text-[11px] text-slate-500">To-Do score</p>
+            </div>
+            <ListTodo className="h-7 w-7 text-emerald-500" />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4 flex items-center justify-between">
+            <div>
+              <p className="text-xs text-slate-500 dark:text-slate-400">My Complaints</p>
+              <p className="text-2xl font-bold mt-0.5">{stats.complaintsTotal}</p>
+              <p className="text-[11px] text-slate-500">{stats.complaintsResolved} resolved</p>
+            </div>
+            <FileText className="h-7 w-7 text-primary" />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4 flex items-center justify-between">
+            <div>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Movement & Gift</p>
+              <p className="text-lg font-bold mt-0.5">{stats.movementsTotal} Passes</p>
+              <p className="text-[11px] text-slate-500">
+                {stats.giftUnlocked ? 'Daily Gift Unlocked' : 'Finish tasks for Gift'}
+              </p>
+            </div>
+            <Gift className="h-7 w-7 text-rose-500" />
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Preferences & Quick Actions */}
+      <Card>
+        <CardContent className="p-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="button" variant="outline" size="sm" onClick={toggleDark} className="gap-2">
+              {dark ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4" />}
+              {dark ? 'Light Mode' : 'Dark Mode'}
+            </Button>
+            <Button type="button" variant="outline" size="sm" onClick={handleEnableNotifs} className="gap-2">
+              {notifPerm === 'granted' ? <BellRing className="h-4 w-4 text-emerald-500" /> : <Bell className="h-4 w-4" />}
+              {notifPerm === 'granted' ? 'Device Reminders On' : 'Enable Device Reminders'}
+            </Button>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link to="/student/todos">
+              <Button type="button" variant="ghost" size="sm" className="gap-1.5">
+                <ListTodo className="h-4 w-4" /> To-Do & Rank
+              </Button>
+            </Link>
+            <Link to="/student/movement">
+              <Button type="button" variant="ghost" size="sm" className="gap-1.5">
+                <ArrowRightLeft className="h-4 w-4" /> Movement Pass
+              </Button>
+            </Link>
+            <Link to="/student/complaints">
+              <Button type="button" variant="ghost" size="sm" className="gap-1.5">
+                <FileText className="h-4 w-4" /> My Complaints
+              </Button>
+            </Link>
+          </div>
+        </CardContent>
+      </Card>
+
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
