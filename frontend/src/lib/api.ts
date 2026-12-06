@@ -213,3 +213,18 @@ export const movementsApi = {
   confirmReturn: (id: number, data?: { note?: string }) =>
     api.post(`/movements/${id}/return-confirm/`, data || {}),
 };
+
+export const todosApi = {
+  list: (params?: Record<string, string>) => api.get('/todos/', { params }),
+  create: (data: {
+    title: string;
+    notes?: string;
+    category?: string;
+    priority?: string;
+    due_date?: string;
+    reminder_at?: string | null;
+  }) => api.post('/todos/create/', data),
+  toggle: (id: number) => api.patch(`/todos/${id}/toggle/`, {}),
+  remove: (id: number) => api.delete(`/todos/${id}/delete/`),
+  leaderboard: () => api.get('/todos/leaderboard/'),
+};

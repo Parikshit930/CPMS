@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate, Outlet } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { AmbientBackdrop } from './ui/motion';
 import { easeSmooth } from '../lib/motion';
 import {
@@ -20,6 +20,7 @@ import {
   ClipboardList,
   Brain,
   ArrowRightLeft,
+  ListTodo,
 } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from './ui/button';
@@ -29,6 +30,7 @@ import { cn } from '../lib/utils';
 
 const studentNav = [
   { to: '/student', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/student/todos', label: 'To-Do & Rank', icon: ListTodo },
   { to: '/student/movement', label: 'Student Movement', icon: ArrowRightLeft },
   { to: '/student/complaints', label: 'My Complaints', icon: FileText },
   { to: '/student/raise', label: 'Raise Complaint', icon: PlusCircle },
@@ -156,14 +158,12 @@ export default function Layout() {
       </header>
 
       <div className="flex">
+        {/* Desktop fixed glass sidebar */}
         <aside
-          className={cn(
-            'fixed inset-y-0 left-0 z-30 w-64 lg:w-60 border-r border-white/15 bg-gradient-to-b from-[#4A2B2F] via-[#3B1E23] to-[#2B1418] md:from-[#4A2B2F]/95 md:via-[#3B1E23]/95 md:to-[#2B1418]/95 md:backdrop-blur-xl text-white pt-16 transition-transform duration-200 lg:translate-x-0 overflow-y-auto',
-            sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-          )}
+          className="hidden lg:block fixed inset-y-0 left-0 z-30 w-60 border-r border-white/15 bg-gradient-to-b from-[#4A2B2F]/95 via-[#3B1E23]/95 to-[#2B1418]/95 backdrop-blur-xl text-white pt-16 overflow-y-auto"
         >
           <div className="p-4 border-b border-white/10">
-            <div className="rounded-2xl bg-white/10 md:backdrop-blur-md p-3.5 border border-white/15 shadow-sm">
+            <div className="rounded-2xl bg-white/10 backdrop-blur-md p-3.5 border border-white/15 shadow-sm">
               <p className="text-xs font-semibold text-white truncate">
                 {user?.full_name}
               </p>
@@ -187,7 +187,6 @@ export default function Layout() {
                 <Link
                   key={item.to}
                   to={item.to}
-                  onClick={() => setSidebarOpen(false)}
                   className={cn(
                     'relative flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium transition-colors duration-200',
                     active
@@ -210,12 +209,76 @@ export default function Layout() {
           </nav>
         </aside>
 
-        {sidebarOpen && (
-          <div
-            className="fixed inset-0 z-20 bg-black/40 backdrop-blur-xs lg:hidden"
-            onClick={() => setSidebarOpen(false)}
-          />
-        )}
+        {/* Mobile Glass Slide-Down Menu Drawer */}
+        <AnimatePresence>
+          {sidebarOpen && (
+            <>
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className="fixed inset-0 z-20 bg-black/45 backdrop-blur-sm lg:hidden"
+                onClick={() => setSidebarOpen(false)}
+              />
+              <motion.aside
+                initial={{ opacity: 0, y: -28 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -28 }}
+                transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+                className="fixed top-16 inset-x-0 z-30 max-h-[82vh] overflow-y-auto rounded-b-3xl border-b border-white/25 bg-[#2B1418]/78 backdrop-blur-2xl text-white shadow-[0_24px_60px_rgba(0,0,0,0.45)] lg:hidden"
+              >
+                <div className="p-4 border-b border-white/10">
+                  <div className="rounded-2xl bg-white/10 backdrop-blur-md p-3.5 border border-white/20 shadow-sm flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-white truncate">
+                        {user?.full_name}
+                      </p>
+                      <p className="text-[11px] text-white/75 truncate mt-0.5">
+                        {user?.email}
+                      </p>
+                    </div>
+                    <span className="shrink-0 inline-flex items-center rounded-full bg-white/15 text-[#F2C6D2] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide">
+                      {isStudent ? 'Student' : isDeptAdmin ? (user?.department_name || 'Dept Admin') : 'Super Admin'}
+                    </span>
+                  </div>
+                </div>
+
+                <nav className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 p-3">
+                  {nav.map((item, idx) => {
+                    const Icon = item.icon;
+                    const active =
+                      item.to === '/student' || item.to === '/admin'
+                        ? location.pathname === item.to
+                        : location.pathname.startsWith(item.to);
+                    return (
+                      <motion.div
+                        key={item.to}
+                        initial={{ opacity: 0, y: -8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: idx * 0.03 }}
+                      >
+                        <Link
+                          to={item.to}
+                          onClick={() => setSidebarOpen(false)}
+                          className={cn(
+                            'flex items-center gap-3 rounded-2xl px-4 py-2.5 text-sm font-medium transition-all duration-200',
+                            active
+                              ? 'bg-white/95 text-[#1F1A1C] font-semibold shadow-md'
+                              : 'bg-white/5 text-white/85 hover:bg-white/15 hover:text-white border border-white/10'
+                          )}
+                        >
+                          <Icon className="h-4 w-4 shrink-0" />
+                          <span className="truncate">{item.label}</span>
+                        </Link>
+                      </motion.div>
+                    );
+                  })}
+                </nav>
+              </motion.aside>
+            </>
+          )}
+        </AnimatePresence>
 
         <main className="min-w-0 flex-1 overflow-x-hidden p-4 sm:p-6 lg:p-8 lg:ml-60">
           <div className="mx-auto max-w-6xl">

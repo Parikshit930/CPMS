@@ -8,7 +8,13 @@ Full-stack AI/ML-enabled campus grievance management platform built with **Djang
 
 ## Key Features
 
-- **Frosted Glass UI & Adaptive Theme**: Translucent Burgundy & Champagne glassmorphism (`backdrop-blur`), adaptive light/dark mode, and GPU-accelerated animations (`transform-gpu`).
+- **Frosted Glass UI, Slide-Down Mobile Drawer & Ambient Corner Lights**: Translucent glassmorphism (`backdrop-blur-2xl`), a smooth spring-animated glass slide-down navigation panel on mobile, subtle 4-corner ambient studio edge lighting, adaptive light/dark mode, and GPU-accelerated animations (`transform-gpu`).
+- **Student To-Do List, Campus Rank Leaderboard & Daily Gift Box** (`/student/todos`):
+  - Personal checklist with categories, priorities, due dates, and device reminder timestamps.
+  - Browser & mobile Web Notification reminders (`Notification` API + Service Worker) so students never miss a task on laptop or phone.
+  - Live **Campus Student Rank Leaderboard** ranking all active students by completed tasks.
+  - Completing the **last task of the day** unlocks an interactive **Daily Gift Box** revealing a unique, non-repeatable daily motivational quote per student (`DailyQuoteClaim` + 60-quote pool).
+- **Smart Student Movement & Attendance Verification** (`/student/movement`, `/admin/movements`): Dual-approval class exit pass (requested faculty → current lecturer release), live camera arrival photo verification, separate verified visit records, and return-to-class confirmation.
 - **Real-Time Cross-Device Live Sync**: Changes made on one device (raising a complaint, updating status, reassigning departments, or adding timeline notes) automatically appear on connected Student and Department portals without manual refreshing via `GET /api/complaints/sync-state/`, `useLiveSync`, and `BroadcastChannel`.
 - **India Time (IST) Digital Watch & Time-Based Greetings**: Live `Asia/Kolkata` digital clock and time-of-day greeting on the home page and dashboards, plus personalized profile-name greetings inside Student and Department portals.
 - **Daily Thought of the Day**: Displays one curated thought per day from 382 unique entries, rotating automatically at **12:00 AM IST**.

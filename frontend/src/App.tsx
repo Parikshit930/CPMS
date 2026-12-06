@@ -29,6 +29,7 @@ import ComplaintDetail from './pages/student/ComplaintDetail';
 import Notifications from './pages/student/Notifications';
 import StudentProfile from './pages/student/Profile';
 import StudentMovement from './pages/student/StudentMovement';
+import TodoLeaderboard from './pages/student/TodoLeaderboard';
 import AdminDashboard from './pages/admin/Dashboard';
 import MovementManagement from './pages/admin/MovementManagement';
 import AdminComplaints from './pages/admin/Complaints';
@@ -94,6 +95,7 @@ function AppRoutes() {
       >
         <Route index element={<StudentDashboard />} />
         <Route path="movement" element={<StudentMovement />} />
+        <Route path="todos" element={<TodoLeaderboard />} />
         <Route path="complaints" element={<MyComplaints />} />
         <Route path="complaints/:id" element={<ComplaintDetail />} />
         <Route path="raise" element={<RaiseComplaint />} />

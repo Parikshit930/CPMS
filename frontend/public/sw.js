@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cpms-shell-v3';
+const CACHE_NAME = 'cpms-shell-v4';
 const SHELL_ASSETS = ['/manifest.webmanifest', '/krmu-logo.png', '/icons/icon-192.png'];
 
 self.addEventListener('install', (event) => {
@@ -34,7 +34,10 @@ self.addEventListener('fetch', (event) => {
     url.pathname === '/sw.js' ||
     url.pathname.startsWith('/api/') ||
     url.pathname.startsWith('/admin/') ||
-    url.pathname.startsWith('/media/')
+    url.pathname.startsWith('/media/') ||
+    url.pathname.startsWith('/src/') ||
+    url.pathname.startsWith('/@') ||
+    url.pathname.startsWith('/node_modules/')
   ) {
     return;
   }

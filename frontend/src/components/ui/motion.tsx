@@ -74,6 +74,31 @@ export function AmbientBackdrop({ variant = 'default' }: { variant?: 'default' |
         }}
         className="hidden md:block absolute -bottom-32 left-1/3 h-[28rem] w-[28rem] rounded-full transform-gpu"
       />
+      {/* Premium 4-corner ambient edge lights */}
+      <div
+        className="absolute -top-20 -left-20 h-80 w-80 rounded-full blur-3xl opacity-65"
+        style={{
+          background: 'radial-gradient(circle, rgba(16,185,129,0.22) 0%, transparent 70%)',
+        }}
+      />
+      <div
+        className="absolute -top-20 -right-20 h-80 w-80 rounded-full blur-3xl opacity-65"
+        style={{
+          background: 'radial-gradient(circle, rgba(56,189,248,0.22) 0%, transparent 70%)',
+        }}
+      />
+      <div
+        className="absolute -bottom-24 -left-20 h-80 w-80 rounded-full blur-3xl opacity-55"
+        style={{
+          background: 'radial-gradient(circle, rgba(129,140,248,0.20) 0%, transparent 70%)',
+        }}
+      />
+      <div
+        className="absolute -bottom-24 -right-20 h-80 w-80 rounded-full blur-3xl opacity-60"
+        style={{
+          background: 'radial-gradient(circle, rgba(245,158,11,0.20) 0%, transparent 70%)',
+        }}
+      />
     </div>
   );
 }

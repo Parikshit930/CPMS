@@ -60,6 +60,7 @@ INSTALLED_APPS = [
     'complaints',
     'ml_engine',
     'movements',
+    'todos',
 ]
 
 MIDDLEWARE = [
