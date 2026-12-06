@@ -3,7 +3,8 @@ import { motion, type HTMLMotionProps } from 'framer-motion';
 import { cn } from '../../lib/utils';
 import { easeSmooth } from '../../lib/motion';
 
-export function AmbientBackdrop(_props: { variant?: 'default' | 'portal' }) {
+export function AmbientBackdrop(props: { variant?: 'default' | 'portal' }) {
+  void props;
   return null;
 }
 
