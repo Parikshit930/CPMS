@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Capacitor } from '@capacitor/core';
+import { Browser } from '@capacitor/browser';
 import { Lock } from 'lucide-react';
 import { authApi } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
@@ -103,8 +105,8 @@ export default function GoogleSignInButton({
         'success'
       );
       const mobileRedirect = new URLSearchParams(window.location.search).get('mobile_redirect');
-      if (mobileRedirect === 'krmucpms://auth') {
-        window.location.href = `krmucpms://auth?access=${encodeURIComponent(res.access)}&refresh=${encodeURIComponent(res.refresh)}`;
+      if (mobileRedirect === 'krmucpms://auth' || mobileRedirect === 'com.krmu.cpms://auth') {
+        window.location.href = `${mobileRedirect}?access=${encodeURIComponent(res.access)}&refresh=${encodeURIComponent(res.refresh)}&role=${encodeURIComponent(res.role || 'student')}`;
         return;
       }
       navigate(res.role === 'student' ? '/student' : '/admin', { replace: true });
@@ -162,6 +164,7 @@ export default function GoogleSignInButton({
   }, [clientId]);
 
   useEffect(() => {
+    if (Capacitor.isNativePlatform()) return;
     if (!clientId || !btnRef.current || pendingCredential) return;
     let cancelled = false;
 
@@ -196,6 +199,26 @@ export default function GoogleSignInButton({
   }, [clientId, portal, mode, pendingCredential, addToast, submitGoogleCredential]);
 
   if (checkingConfig) return null;
+
+  if (Capacitor.isNativePlatform()) {
+    const webOrigin = (import.meta.env.VITE_APP_WEB_URL || 'https://krmu-cpms-web.onrender.com').replace(/\/+$/, '');
+    return (
+      <div className="my-2">
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full flex items-center justify-center gap-2"
+          onClick={() => {
+            void Browser.open({
+              url: `${webOrigin}/login/${portal}?mobile_redirect=${encodeURIComponent('com.krmu.cpms://auth')}`,
+            });
+          }}
+        >
+          <span>{mode === 'signup' ? 'Sign up with Google' : 'Continue with Google'}</span>
+        </Button>
+      </div>
+    );
+  }
 
   if (pendingCredential) {
     return (

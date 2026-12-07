@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-route
 import { MotionConfig } from 'framer-motion';
 import { Capacitor } from '@capacitor/core';
 import { App as CapApp } from '@capacitor/app';
+import { Browser } from '@capacitor/browser';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ToastProvider } from './components/Toast';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -158,20 +159,43 @@ function AppRoutes() {
 
 function NativeBackHandler() {
   const navigate = useNavigate();
+  const { refreshUser } = useAuth();
 
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
-    const listener = CapApp.addListener('backButton', ({ canGoBack }) => {
+    const backListener = CapApp.addListener('backButton', ({ canGoBack }) => {
       if (canGoBack) {
         navigate(-1);
       } else {
         CapApp.exitApp();
       }
     });
+
+    const urlListener = CapApp.addListener('appUrlOpen', async ({ url }) => {
+      if (!url || !url.startsWith('com.krmu.cpms://auth')) return;
+      try {
+        const query = url.split('?')[1] || '';
+        const params = new URLSearchParams(query);
+        const access = params.get('access');
+        const refresh = params.get('refresh');
+        const role = params.get('role') || 'student';
+        if (access && refresh) {
+          localStorage.setItem('access', access);
+          localStorage.setItem('refresh', refresh);
+          await Browser.close().catch(() => {});
+          await refreshUser();
+          navigate(role === 'student' ? '/student' : '/admin', { replace: true });
+        }
+      } catch {
+        // ignore malformed callback URLs
+      }
+    });
+
     return () => {
-      listener.then((handle) => handle.remove()).catch(() => {});
+      backListener.then((handle) => handle.remove()).catch(() => {});
+      urlListener.then((handle) => handle.remove()).catch(() => {});
     };
-  }, [navigate]);
+  }, [navigate, refreshUser]);
 
   return null;
 }
