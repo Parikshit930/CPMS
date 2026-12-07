@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -12,14 +12,19 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import * as WebBrowser from 'expo-web-browser';
+import * as Google from 'expo-auth-session/providers/google';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../contexts/AuthContext';
-import { DEFAULT_API_URL, getApiBaseUrl, setApiBaseUrlOverride } from '../lib/api';
+import { authApi, DEFAULT_API_URL, getApiBaseUrl, setApiBaseUrlOverride } from '../lib/api';
 import { THEME } from '../theme';
 
+WebBrowser.maybeCompleteAuthSession();
+
 export default function LoginScreen() {
-  const { signIn, signUpStudent } = useAuth();
+  const { signIn, signInWithGoogle, signUpStudent } = useAuth();
   const [portal, setPortal] = useState<'student' | 'admin'>('student');
   const [isSignup, setIsSignup] = useState(false);
   const [fullName, setFullName] = useState('');
@@ -31,6 +36,39 @@ export default function LoginScreen() {
 
   const [showServerConfig, setShowServerConfig] = useState(false);
   const [serverUrl, setServerUrl] = useState(getApiBaseUrl());
+  const [googleClientId, setGoogleClientId] = useState<string>('');
+
+  const [request, response, promptAsync] = Google.useAuthRequest({
+    clientId: googleClientId || 'unconfigured',
+    webClientId: googleClientId || undefined,
+    androidClientId: googleClientId || undefined,
+    iosClientId: googleClientId || undefined,
+  });
+
+  useEffect(() => {
+    authApi
+      .googleConfig()
+      .then((res) => {
+        if (res.data?.enabled && res.data?.client_id) {
+          setGoogleClientId(res.data.client_id);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (response?.type === 'success' && response.authentication?.accessToken) {
+      setSubmitting(true);
+      signInWithGoogle(response.authentication.accessToken, portal)
+        .catch((err: unknown) => {
+          const msg =
+            (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail ||
+            'Google Sign-In failed.';
+          Alert.alert('Google Sign-In', String(msg));
+        })
+        .finally(() => setSubmitting(false));
+    }
+  }, [response, portal, signInWithGoogle]);
 
   const handleSaveServer = async () => {
     await setApiBaseUrlOverride(serverUrl === DEFAULT_API_URL ? null : serverUrl);
@@ -184,6 +222,17 @@ export default function LoginScreen() {
                 )}
               </Pressable>
 
+              {Boolean(googleClientId) && (
+                <Pressable
+                  style={styles.btnGoogle}
+                  disabled={!request || submitting}
+                  onPress={() => promptAsync()}
+                >
+                  <Ionicons name="logo-google" size={18} color="#fff" />
+                  <Text style={styles.btnGoogleText}>Continue with Google</Text>
+                </Pressable>
+              )}
+
               {portal === 'student' && (
                 <Pressable style={styles.switchBtn} onPress={() => setIsSignup((s) => !s)}>
                   <Text style={styles.switchText}>
@@ -281,6 +330,18 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   btnPrimaryText: { color: '#06281E', fontSize: 15, fontWeight: '700' },
+  btnGoogle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: 'rgba(255,255,255,0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.22)',
+    borderRadius: 14,
+    paddingVertical: 12,
+  },
+  btnGoogleText: { color: '#fff', fontSize: 14, fontWeight: '600' },
   switchBtn: { alignItems: 'center', paddingVertical: 6 },
   switchText: { color: THEME.cyan, fontSize: 13, fontWeight: '600' },
   serverToggle: { alignItems: 'center', paddingVertical: 6 },

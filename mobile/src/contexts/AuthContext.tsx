@@ -6,7 +6,7 @@ import {
   initApiBaseUrl,
   saveAuthSession,
 } from '../lib/api';
-import { setupNativeNotifications } from '../lib/notifications';
+import { registerExpoPushToken, setupNativeNotifications } from '../lib/notifications';
 
 export type User = {
   id: number;
@@ -26,6 +26,7 @@ type AuthContextType = {
   user: User | null;
   loading: boolean;
   signIn: (email: string, password: string, portal: 'student' | 'admin') => Promise<void>;
+  signInWithGoogle: (accessToken: string, portal: 'student' | 'admin') => Promise<void>;
   signUpStudent: (data: {
     email: string;
     full_name: string;
@@ -70,6 +71,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setUser(sess.user as User);
         setLoading(false);
         refreshUser();
+        registerExpoPushToken().catch(() => {});
       } else {
         setLoading(false);
       }
@@ -80,6 +82,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const res = await authApi.login(email.trim().toLowerCase(), password, portal);
     await saveAuthSession(res.data.access, res.data.refresh, res.data.user);
     setUser(res.data.user);
+    registerExpoPushToken().catch(() => {});
+  };
+
+  const signInWithGoogle = async (accessToken: string, portal: 'student' | 'admin') => {
+    const res = await authApi.googleLogin(accessToken, portal);
+    await saveAuthSession(res.data.access, res.data.refresh, res.data.user);
+    setUser(res.data.user);
+    registerExpoPushToken().catch(() => {});
   };
 
   const signUpStudent = async (data: {
@@ -92,6 +102,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const res = await authApi.registerStudent(data);
     await saveAuthSession(res.data.access, res.data.refresh, res.data.user);
     setUser(res.data.user);
+    registerExpoPushToken().catch(() => {});
   };
 
   const signOut = async () => {
@@ -106,7 +117,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, signIn, signUpStudent, signOut, refreshUser }}>
+    <AuthContext.Provider value={{ user, loading, signIn, signInWithGoogle, signUpStudent, signOut, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

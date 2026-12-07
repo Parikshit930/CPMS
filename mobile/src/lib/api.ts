@@ -120,6 +120,11 @@ api.interceptors.response.use(
 export const authApi = {
   login: (email: string, password: string, portal: 'student' | 'admin') =>
     api.post('/auth/login/', { email, password, portal }),
+  googleConfig: () => api.get<{ enabled: boolean; client_id: string }>('/auth/google/config/'),
+  googleLogin: (access_token: string, portal: 'student' | 'admin') =>
+    api.post('/auth/google/', { access_token, portal }),
+  registerExpoPush: (token: string, platform: string) =>
+    api.post('/auth/push/expo-register/', { token, platform }),
   registerStudent: (data: {
     email: string;
     full_name: string;

@@ -3,11 +3,12 @@ import json
 import os
 import threading
 
+import requests
 from cryptography.hazmat.primitives import serialization
 from py_vapid import Vapid01
 from pywebpush import WebPushException, webpush
 
-from .models import PushSubscription, VapidConfig
+from .models import ExpoPushToken, PushSubscription, VapidConfig
 
 _VAPID_LOCK = threading.Lock()
 
@@ -79,6 +80,41 @@ def _dispatch_push(user_id: int, title: str, body: str, url: str = '/', tag: str
                     PushSubscription.objects.filter(pk=sub.pk).delete()
             except Exception:
                 pass
+    except Exception:
+        pass
+
+    # Also dispatch to native Android/iOS Expo Push tokens (free Expo Push API)
+    try:
+        expo_tokens = list(ExpoPushToken.objects.filter(user_id=user_id).values_list('token', flat=True))
+        if expo_tokens:
+            messages = [
+                {
+                    'to': tok,
+                    'sound': 'default',
+                    'title': title,
+                    'body': body,
+                    'priority': 'high',
+                    'channelId': 'cpms-alerts',
+                    'data': {'url': url, 'tag': tag or 'cpms-push'},
+                }
+                for tok in expo_tokens
+            ]
+            resp = requests.post(
+                'https://exp.host/--/api/v2/push/send',
+                json=messages,
+                headers={'Accept': 'application/json', 'Content-Type': 'application/json'},
+                timeout=10,
+            )
+            if resp.status_code == 200:
+                results = (resp.json() or {}).get('data') or []
+                for idx, item in enumerate(results):
+                    if (
+                        isinstance(item, dict)
+                        and item.get('status') == 'error'
+                        and item.get('details', {}).get('error') == 'DeviceNotRegistered'
+                        and idx < len(expo_tokens)
+                    ):
+                        ExpoPushToken.objects.filter(token=expo_tokens[idx]).delete()
     except Exception:
         pass
 

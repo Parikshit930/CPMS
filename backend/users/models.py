@@ -153,3 +153,22 @@ class PushSubscription(models.Model):
 
     def __str__(self):
         return f"PushSub(user={self.user_id})"
+
+
+class ExpoPushToken(models.Model):
+    """Native Android/iOS Expo Push token for background alerts when app is closed."""
+    user = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='expo_push_tokens'
+    )
+    token = models.CharField(max_length=255, unique=True)
+    platform = models.CharField(max_length=20, blank=True, default='')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=['user']),
+        ]
+
+    def __str__(self):
+        return f"ExpoPushToken(user={self.user_id}, {self.platform})"

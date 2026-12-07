@@ -2,6 +2,7 @@
   "expo": {
     "name": "KRMU CPMS",
     "slug": "krmu-cpms",
+    "scheme": "krmucpms",
     "version": "1.0.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
@@ -43,7 +44,8 @@
         {
           "cameraPermission": "Allow KRMU CPMS to capture live arrival photos and complaint attachments."
         }
-      ]
+      ],
+      "expo-web-browser"
     ]
   }
 }

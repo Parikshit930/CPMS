@@ -1,5 +1,7 @@
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
+import Constants from 'expo-constants';
+import { authApi } from './api';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -29,6 +31,26 @@ export async function setupNativeNotifications(): Promise<boolean> {
     finalStatus = status;
   }
   return finalStatus === 'granted';
+}
+
+export async function registerExpoPushToken(): Promise<string | null> {
+  try {
+    const granted = await setupNativeNotifications();
+    if (!granted) return null;
+    const projectId =
+      Constants.expoConfig?.extra?.eas?.projectId || Constants.easConfig?.projectId;
+    const tokenRes = await Notifications.getExpoPushTokenAsync(
+      projectId ? { projectId } : undefined
+    );
+    const tok = tokenRes?.data;
+    if (tok) {
+      await authApi.registerExpoPush(tok, Platform.OS);
+      return tok;
+    }
+    return null;
+  } catch {
+    return null;
+  }
 }
 
 export async function fireNativeNotification(title: string, body: string) {

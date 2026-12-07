@@ -20,7 +20,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 
 from .google_auth import GoogleTokenError, verify_google_access_token, verify_google_id_token
-from .models import Department, PushSubscription
+from .models import Department, ExpoPushToken, PushSubscription
 from .permissions import IsSuperAdmin, IsSuperAdminOrDeptAdmin
 from .push import get_vapid_keys, send_web_push_to_user
 from .serializers import (
@@ -679,3 +679,18 @@ def push_test(request):
         tag='cpms-push-test',
     )
     return Response({'status': 'sent'}, status=status.HTTP_200_OK)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def expo_push_register(request):
+    """Register or update a native Android/iOS Expo Push token for the authenticated user."""
+    token = (request.data.get('token') or '').strip()
+    platform = (request.data.get('platform') or '').strip()[:20]
+    if not token or not token.startswith(('ExponentPushToken[', 'ExpoPushToken[')):
+        return Response({'detail': 'Valid Expo push token is required.'}, status=status.HTTP_400_BAD_REQUEST)
+    ExpoPushToken.objects.update_or_create(
+        token=token,
+        defaults={'user': request.user, 'platform': platform},
+    )
+    return Response({'status': 'registered'}, status=status.HTTP_200_OK)

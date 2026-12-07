@@ -1,0 +1,61 @@
+name: Build Native Mobile APK (Expo)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'mobile/**'
+      - '.github/workflows/native-mobile-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-native-apk:
+    name: Build & Publish Native Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install mobile dependencies
+        working-directory: mobile
+        run: npm ci
+
+      - name: Generate native Android project
+        working-directory: mobile
+        env:
+          EXPO_PUBLIC_API_BASE_URL: ${{ vars.VITE_API_BASE_URL || 'https://krmu-cpms-api.onrender.com/api' }}
+        run: npx expo prebuild --platform android --non-interactive
+
+      - name: Build Android APK
+        working-directory: mobile/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../../krmu-cpms-native.apk
+
+      - name: Upload Native APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: krmu-cpms-native-apk
+          path: krmu-cpms-native.apk
+
+      - name: Publish Native APK GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: mobile-latest
+          name: KRMU CPMS Native Android App (Latest)
+          body: Direct installable React Native (Expo) Android APK built automatically from `main`.
+          files: krmu-cpms-native.apk

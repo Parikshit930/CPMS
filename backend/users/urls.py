@@ -9,6 +9,7 @@ from .views import (
     admin_create,
     admin_register,
     change_password,
+    expo_push_register,
     forgot_password,
     google_config,
     google_login,
@@ -47,4 +48,5 @@ urlpatterns = [
     path('push/subscribe/', push_subscribe, name='push_subscribe'),
     path('push/unsubscribe/', push_unsubscribe, name='push_unsubscribe'),
     path('push/test/', push_test, name='push_test'),
+    path('push/expo-register/', expo_push_register, name='expo_push_register'),
 ]

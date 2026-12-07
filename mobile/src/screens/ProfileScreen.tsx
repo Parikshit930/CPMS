@@ -4,7 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../contexts/AuthContext';
 import { authApi, getApiBaseUrl } from '../lib/api';
-import { fireNativeNotification, setupNativeNotifications } from '../lib/notifications';
+import { fireNativeNotification, registerExpoPushToken, setupNativeNotifications } from '../lib/notifications';
 import { THEME } from '../theme';
 
 export default function ProfileScreen() {
@@ -33,6 +33,7 @@ export default function ProfileScreen() {
   const handleTestNotif = async () => {
     const ok = await setupNativeNotifications();
     if (ok) {
+      await registerExpoPushToken();
       await fireNativeNotification('CPMS Native Alerts Active', 'Sound & pop-up alerts are enabled!');
     } else {
       Alert.alert('Permission Needed', 'Please enable notifications in your phone settings.');
