@@ -1,0 +1,18 @@
+export const THEME = {
+  bg: '#0E090C',
+  bgElevated: '#1A1015',
+  card: 'rgba(255, 255, 255, 0.08)',
+  cardSolid: '#1E1217',
+  cardBorder: 'rgba(255, 255, 255, 0.14)',
+  primary: '#8C2345',
+  primaryBright: '#C73866',
+  burgundyDark: '#4A1828',
+  emerald: '#10B981',
+  cyan: '#38BDF8',
+  amber: '#F59E0B',
+  rose: '#F43F5E',
+  indigo: '#818CF8',
+  text: '#F8FAFC',
+  textMuted: '#94A3B8',
+  textDim: '#64748B',
+};
