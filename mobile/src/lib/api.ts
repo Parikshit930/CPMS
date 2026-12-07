@@ -32,6 +32,9 @@ export async function setApiBaseUrlOverride(url: string | null) {
     currentBaseUrl = DEFAULT_API_URL;
   } else {
     const cleaned = url.trim().replace(/\/+$/, '');
+    if (!/^https?:\/\//i.test(cleaned)) {
+      throw new Error('Server URL must start with http:// or https://');
+    }
     await SecureStore.setItemAsync(KEYS.API_URL, cleaned);
     currentBaseUrl = cleaned;
   }
