@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Camera, CheckCircle2, MapPin, PackageSearch, Sparkles, Tag } from 'lucide-react';
 import { campusApi } from '../../lib/api';
+import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../components/Toast';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
@@ -12,6 +13,7 @@ import { cn, getMediaUrl } from '../../lib/utils';
 
 type LostFoundItem = {
   id: number;
+  reporter: number;
   reporter_name: string;
   item_type: 'lost' | 'found';
   title: string;
@@ -27,7 +29,9 @@ type LostFoundItem = {
 };
 
 export default function LostFound() {
+  const { user } = useAuth();
   const { addToast } = useToast();
+  const isStaff = user?.role === 'dept_admin' || user?.role === 'super_admin';
   const [items, setItems] = useState<LostFoundItem[]>([]);
   const [filter, setFilter] = useState('');
   const [loading, setLoading] = useState(true);
@@ -231,11 +235,11 @@ export default function LostFound() {
                     <div className="rounded-xl bg-emerald-500/10 px-3 py-2 text-xs text-emerald-700 dark:text-emerald-300">
                       Verified Handover to <strong>{it.handed_over_to}</strong>
                     </div>
-                  ) : (
+                  ) : (isStaff || it.reporter === user?.id) ? (
                     <Button type="button" size="sm" variant="outline" onClick={() => handleHandover(it.id)} className="w-full mt-2">
                       Log Verified Handover
                     </Button>
-                  )}
+                  ) : null}
                 </CardContent>
               </Card>
             ))

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { FileText, TrendingUp, AlertCircle, CheckCircle, Brain, AlertTriangle, Clock } from 'lucide-react';
+import { FileText, TrendingUp, AlertCircle, CheckCircle, Brain, AlertTriangle, Clock, CalendarCheck2, DoorOpen, BookOpen, HelpCircle, PackageSearch, ArrowRightLeft, QrCode, Users, Settings } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
 import { StaggerGrid, StaggerItem, AnimatedNumber } from '../../components/ui/motion';
@@ -86,6 +86,38 @@ export default function AdminDashboard() {
             <Button variant="accent" className="gap-2">Manage Complaints</Button>
           </Link>
         </div>
+      </div>
+
+      {/* Role-Defined Glass UI Command Hub */}
+      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+        {[
+          { to: '/admin/attendance', title: 'Attendance & TT CSV', sub: 'Upload & mark student records', icon: CalendarCheck2, grad: 'from-emerald-500 to-teal-600' },
+          { to: '/admin/rooms', title: 'University Room CSV', sub: 'Manage classrooms & open labs', icon: DoorOpen, grad: 'from-cyan-500 to-blue-600' },
+          { to: '/admin/doubts', title: 'Cabins & Doubt Board', sub: 'Toggle cabin status & CSV', icon: HelpCircle, grad: 'from-amber-500 to-orange-600' },
+          { to: '/admin/study-hub', title: 'PYQs & Notes Verify', sub: 'Publish & verify study sets', icon: BookOpen, grad: 'from-violet-500 to-purple-600' },
+          { to: '/admin/lost-found', title: 'Lost & Found', sub: 'Verify campus item handovers', icon: PackageSearch, grad: 'from-pink-500 to-rose-600' },
+          { to: '/admin/movements', title: 'Movement Passes', sub: 'Approve & verify hall passes', icon: ArrowRightLeft, grad: 'from-indigo-500 to-blue-600' },
+          { to: '/admin/complaints', title: 'Campus Complaints', sub: `${stats?.by_status?.pending ?? 0} pending review`, icon: FileText, grad: 'from-[#5C162E] to-[#8C2345]' },
+          ...(user?.role === 'super_admin'
+            ? [
+                { to: '/admin/users', title: 'Users & Roles', sub: 'Manage students & staff', icon: Users, grad: 'from-slate-700 to-slate-900' },
+                { to: '/admin/settings', title: 'System Settings', sub: 'Departments & SLA config', icon: Settings, grad: 'from-zinc-700 to-zinc-900' },
+              ]
+            : [{ to: '/admin/profile', title: 'Profile & Share QR', sub: 'Avatar, APK QR & alerts', icon: QrCode, grad: 'from-slate-700 to-slate-900' }]),
+        ].map((item) => {
+          const Icon = item.icon;
+          return (
+            <Link key={item.to} to={item.to} className="group glass-box-hover p-4 flex items-center gap-3.5">
+              <div className={`h-11 w-11 rounded-2xl bg-gradient-to-br ${item.grad} text-white flex items-center justify-center shadow-md shrink-0 group-hover:scale-105 transition-transform`}>
+                <Icon className="h-5 w-5" />
+              </div>
+              <div className="min-w-0">
+                <p className="font-heading font-bold text-sm truncate">{item.title}</p>
+                <p className="text-xs text-slate-600 dark:text-slate-300 truncate">{item.sub}</p>
+              </div>
+            </Link>
+          );
+        })}
       </div>
 
       <StaggerGrid className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">

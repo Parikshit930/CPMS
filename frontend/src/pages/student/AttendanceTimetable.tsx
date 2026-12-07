@@ -46,7 +46,7 @@ type TimetableSlot = {
   faculty_name: string;
 };
 
-const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 function downloadSampleCsv(filename: string, content: string) {
   const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
@@ -62,16 +62,21 @@ export default function AttendanceTimetable() {
   const { user } = useAuth();
   const { addToast } = useToast();
   const isStaff = user?.role === 'dept_admin' || user?.role === 'super_admin';
+
   const [tab, setTab] = useState<'attendance' | 'timetable'>('attendance');
-  const [targetStudentEmail, setTargetStudentEmail] = useState('');
+  const [selectedDay, setSelectedDay] = useState<number>(() => {
+    const pyDay = (new Date().getDay() + 6) % 7;
+    return pyDay < 6 ? pyDay : 0;
+  });
   const [courses, setCourses] = useState<AttendanceCourse[]>([]);
   const [slots, setSlots] = useState<TimetableSlot[]>([]);
   const [loading, setLoading] = useState(true);
+  const [targetStudentEmail, setTargetStudentEmail] = useState('');
 
   const attCsvRef = useRef<HTMLInputElement | null>(null);
   const ttCsvRef = useRef<HTMLInputElement | null>(null);
 
-  // Add Course state
+  // Faculty Add Course state
   const [courseCode, setCourseCode] = useState('');
   const [courseName, setCourseName] = useState('');
   const [facultyName, setFacultyName] = useState('');
@@ -79,7 +84,7 @@ export default function AttendanceTimetable() {
   const [attendedClasses, setAttendedClasses] = useState('16');
   const [targetPercent, setTargetPercent] = useState('75');
 
-  // Add Timetable state
+  // Faculty Add Timetable state
   const [dayOfWeek, setDayOfWeek] = useState('0');
   const [startTime, setStartTime] = useState('09:00');
   const [endTime, setEndTime] = useState('10:00');
@@ -118,14 +123,15 @@ export default function AttendanceTimetable() {
         total_classes: Number(totalClasses) || 0,
         attended_classes: Number(attendedClasses) || 0,
         target_percent: Number(targetPercent) || 75,
+        ...(targetStudentEmail.trim() ? { student_email: targetStudentEmail.trim() } : {}),
       });
       setCourseCode('');
       setCourseName('');
       setFacultyName('');
-      addToast('Course attendance saved!', 'success');
+      addToast('Subject attendance saved!', 'success');
       loadAll();
     } catch {
-      addToast('Could not save course', 'error');
+      addToast('Could not save subject', 'error');
     }
   };
 
@@ -176,12 +182,13 @@ export default function AttendanceTimetable() {
         course_name: ttName.trim(),
         room_number: ttRoom.trim(),
         faculty_name: ttFaculty.trim(),
+        ...(targetStudentEmail.trim() ? { student_email: targetStudentEmail.trim() } : {}),
       });
       setTtCode('');
       setTtName('');
       setTtRoom('');
       setTtFaculty('');
-      addToast('Class added! 10-min lecture alert armed.', 'success');
+      addToast('Lecture added to timetable!', 'success');
       loadAll();
     } catch {
       addToast('Could not add class slot', 'error');
@@ -217,16 +224,21 @@ export default function AttendanceTimetable() {
   const overallTotal = courses.reduce((s, c) => s + c.total_classes, 0);
   const overallAttended = courses.reduce((s, c) => s + c.attended_classes, 0);
   const overallPct = overallTotal > 0 ? Math.round((overallAttended / overallTotal) * 1000) / 10 : 100;
+  const safeCount = courses.filter((c) => c.percentage >= c.target_percent).length;
+  const riskCount = courses.length - safeCount;
+  const daySlots = slots.filter((s) => s.day_of_week === selectedDay);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 className="font-heading text-2xl sm:text-3xl font-bold tracking-tight">
-            75% Attendance Predictor & Timetable
+            {isStaff ? 'Attendance & Timetable Manager' : 'My Attendance & Timetable'}
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
-            Calculate your safe bunk margin, upload CSVs in 1 click, and get 10-minute class alerts with room numbers.
+          <p className="text-sm text-slate-600 dark:text-slate-300 mt-0.5">
+            {isStaff
+              ? 'Upload attendance & timetable CSVs or mark subject records.'
+              : '75% safe margin predictor & weekly class schedule with 10-min alerts.'}
           </p>
         </div>
         <div className="flex rounded-2xl glass-subtle p-1 self-start">
@@ -248,14 +260,38 @@ export default function AttendanceTimetable() {
               tab === 'timetable' ? 'bg-primary text-white shadow' : 'text-slate-700 dark:text-slate-300'
             )}
           >
-            Weekly Timetable ({slots.length})
+            Timetable ({slots.length})
           </button>
         </div>
       </div>
 
       {tab === 'attendance' ? (
-        <div className="space-y-6">
-          {/* CSV Auto-Import Bar (Faculty / Department Only) */}
+        <div className="space-y-5">
+          {/* Clean Summary Strip */}
+          {courses.length > 0 && (
+            <div className="grid grid-cols-3 gap-3">
+              <Card className="glass-box">
+                <CardContent className="p-3.5 text-center">
+                  <p className="text-[11px] text-slate-500">Overall</p>
+                  <p className="text-xl sm:text-2xl font-bold text-primary dark:text-white">{overallPct}%</p>
+                </CardContent>
+              </Card>
+              <Card className="glass-box">
+                <CardContent className="p-3.5 text-center">
+                  <p className="text-[11px] text-slate-500">Safe (&ge;75%)</p>
+                  <p className="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400">{safeCount}</p>
+                </CardContent>
+              </Card>
+              <Card className="glass-box">
+                <CardContent className="p-3.5 text-center">
+                  <p className="text-[11px] text-slate-500">Low (&lt;75%)</p>
+                  <p className="text-xl sm:text-2xl font-bold text-rose-600 dark:text-rose-400">{riskCount}</p>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
+          {/* Faculty/Dept CSV Upload Bar */}
           {isStaff && (
             <Card className="glass-box">
               <CardContent className="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -264,16 +300,16 @@ export default function AttendanceTimetable() {
                     <FileSpreadsheet className="h-5 w-5" />
                   </div>
                   <div>
-                    <p className="text-sm font-semibold">Faculty / Department: Auto-Import Attendance CSV</p>
+                    <p className="text-sm font-semibold">Faculty / Department: Upload Attendance CSV</p>
                     <p className="text-xs text-slate-600 dark:text-slate-300">
-                      Columns: course_code, course_name, total_classes, attended_classes, target_percent, faculty_name (optional: student_email)
+                      Leave email blank to apply to your department students, or specify one student email.
                     </p>
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <Input
-                    className="w-56 h-8 text-xs"
-                    placeholder="Student email (blank = all dept)"
+                    className="w-52 h-8 text-xs"
+                    placeholder="Student email (optional)"
                     value={targetStudentEmail}
                     onChange={(e) => setTargetStudentEmail(e.target.value)}
                   />
@@ -284,82 +320,73 @@ export default function AttendanceTimetable() {
                     onClick={() =>
                       downloadSampleCsv(
                         'attendance_sample.csv',
-                        'course_code,course_name,total_classes,attended_classes,target_percent,faculty_name\nCSE-301,Design & Analysis of Algorithms,24,20,75,Dr. Ritu Sharma\nCSE-305,Operating Systems,22,15,75,Prof. Ankit Verma\nAIML-302,Machine Learning,18,16,75,Dr. Neha Gupta\n'
+                        'course_code,course_name,total_classes,attended_classes,target_percent,faculty_name\nCSE-301,Algorithms,24,20,75,Dr. Ritu Sharma\n'
                       )
                     }
                     className="gap-1.5"
                   >
-                    <Download className="h-3.5 w-3.5" /> Sample CSV
+                    <Download className="h-3.5 w-3.5" /> Sample
                   </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    onClick={() => attCsvRef.current?.click()}
-                    className="gap-1.5"
-                  >
+                  <Button type="button" size="sm" onClick={() => attCsvRef.current?.click()} className="gap-1.5">
                     <Upload className="h-3.5 w-3.5" /> Upload CSV
                   </Button>
-                  <input
-                    ref={attCsvRef}
-                    type="file"
-                    accept=".csv,text/csv"
-                    className="hidden"
-                    onChange={handleAttendanceCsv}
-                  />
+                  <input ref={attCsvRef} type="file" accept=".csv,text/csv" className="hidden" onChange={handleAttendanceCsv} />
                 </div>
               </CardContent>
             </Card>
           )}
 
-          <div className="grid gap-6 lg:grid-cols-12">
-            {/* Add Course Form */}
-            <Card className="glass-box lg:col-span-4 h-fit">
-              <CardHeader>
-                <CardTitle className="text-base flex items-center gap-2">
-                  <Plus className="h-4 w-4 text-primary" /> Add / Update Subject
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <form onSubmit={handleAddCourse} className="space-y-3">
-                  <div>
-                    <Label>Course Code</Label>
-                    <Input value={courseCode} onChange={(e) => setCourseCode(e.target.value)} placeholder="e.g. CSE-301" required />
-                  </div>
-                  <div>
-                    <Label>Subject Name</Label>
-                    <Input value={courseName} onChange={(e) => setCourseName(e.target.value)} placeholder="e.g. Operating Systems" required />
-                  </div>
-                  <div>
-                    <Label>Faculty Name</Label>
-                    <Input value={facultyName} onChange={(e) => setFacultyName(e.target.value)} placeholder="Optional" />
-                  </div>
-                  <div className="grid grid-cols-3 gap-2">
+          <div className={cn('grid gap-5', isStaff ? 'lg:grid-cols-12' : 'grid-cols-1')}>
+            {isStaff && (
+              <Card className="glass-box lg:col-span-4 h-fit">
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-base flex items-center gap-2">
+                    <Plus className="h-4 w-4 text-primary" /> Add / Update Subject
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <form onSubmit={handleAddCourse} className="space-y-3">
                     <div>
-                      <Label>Attended</Label>
-                      <Input type="number" min="0" value={attendedClasses} onChange={(e) => setAttendedClasses(e.target.value)} />
+                      <Label>Course Code</Label>
+                      <Input value={courseCode} onChange={(e) => setCourseCode(e.target.value)} placeholder="CSE-301" required />
                     </div>
                     <div>
-                      <Label>Total</Label>
-                      <Input type="number" min="0" value={totalClasses} onChange={(e) => setTotalClasses(e.target.value)} />
+                      <Label>Subject Name</Label>
+                      <Input value={courseName} onChange={(e) => setCourseName(e.target.value)} placeholder="Operating Systems" required />
                     </div>
                     <div>
-                      <Label>Target %</Label>
-                      <Input type="number" min="50" max="95" value={targetPercent} onChange={(e) => setTargetPercent(e.target.value)} />
+                      <Label>Faculty Name</Label>
+                      <Input value={facultyName} onChange={(e) => setFacultyName(e.target.value)} placeholder="Optional" />
                     </div>
-                  </div>
-                  <Button type="submit" className="w-full">Save Subject</Button>
-                </form>
-              </CardContent>
-            </Card>
+                    <div className="grid grid-cols-3 gap-2">
+                      <div>
+                        <Label>Attended</Label>
+                        <Input type="number" min="0" value={attendedClasses} onChange={(e) => setAttendedClasses(e.target.value)} />
+                      </div>
+                      <div>
+                        <Label>Total</Label>
+                        <Input type="number" min="0" value={totalClasses} onChange={(e) => setTotalClasses(e.target.value)} />
+                      </div>
+                      <div>
+                        <Label>Target %</Label>
+                        <Input type="number" min="50" max="95" value={targetPercent} onChange={(e) => setTargetPercent(e.target.value)} />
+                      </div>
+                    </div>
+                    <Button type="submit" className="w-full">Save Subject</Button>
+                  </form>
+                </CardContent>
+              </Card>
+            )}
 
-            {/* Courses List */}
-            <div className="lg:col-span-8 space-y-3">
+            <div className={cn(isStaff ? 'lg:col-span-8' : 'grid sm:grid-cols-2 gap-3.5', isStaff && 'space-y-3')}>
               {loading ? (
-                <Card className="glass-box"><CardContent className="p-6 text-sm text-center">Loading...</CardContent></Card>
+                <Card className="glass-box sm:col-span-2"><CardContent className="p-6 text-sm text-center">Loading...</CardContent></Card>
               ) : courses.length === 0 ? (
-                <Card className="glass-box">
+                <Card className="glass-box sm:col-span-2">
                   <CardContent className="p-8 text-center text-sm text-slate-600 dark:text-slate-300">
-                    No subjects added yet. Add a subject or upload your attendance CSV above!
+                    {isStaff
+                      ? 'No attendance records yet. Upload an attendance CSV above.'
+                      : 'No attendance uploaded by your department yet.'}
                   </CardContent>
                 </Card>
               ) : (
@@ -367,21 +394,34 @@ export default function AttendanceTimetable() {
                   const safe = c.percentage >= c.target_percent;
                   return (
                     <motion.div key={c.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
-                      <Card className="glass-box-hover">
-                        <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                          <div className="space-y-1 min-w-0">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="text-xs font-bold px-2 py-0.5 rounded-lg bg-primary/15 text-primary dark:bg-white/15 dark:text-white">
+                      <Card className="glass-box-hover h-full">
+                        <CardContent className="p-4 flex flex-col justify-between gap-3 h-full">
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0">
+                              <span className="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-primary/15 text-primary dark:bg-white/15 dark:text-white">
                                 {c.course_code}
                               </span>
-                              <h3 className="font-semibold text-base truncate">{c.course_name}</h3>
+                              <h3 className="font-semibold text-base mt-1 truncate">{c.course_name}</h3>
+                              <p className="text-xs text-slate-500">
+                                {c.attended_classes}/{c.total_classes} classes {c.faculty_name ? `• ${c.faculty_name}` : ''}
+                              </p>
                             </div>
-                            <p className="text-xs text-slate-600 dark:text-slate-300">
-                              {c.attended_classes} / {c.total_classes} classes attended {c.faculty_name ? `• ${c.faculty_name}` : ''}
+                            <p className={cn('text-2xl font-bold shrink-0', safe ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400')}>
+                              {c.percentage}%
                             </p>
+                          </div>
+
+                          <div className="h-1.5 w-full rounded-full bg-slate-200/70 dark:bg-white/10 overflow-hidden">
                             <div
+                              className={cn('h-full rounded-full', safe ? 'bg-emerald-500' : 'bg-rose-500')}
+                              style={{ width: `${Math.min(100, c.percentage)}%` }}
+                            />
+                          </div>
+
+                          <div className="flex items-center justify-between gap-2">
+                            <span
                               className={cn(
-                                'inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-xl mt-1',
+                                'inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-xl',
                                 safe
                                   ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                                   : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
@@ -389,25 +429,21 @@ export default function AttendanceTimetable() {
                             >
                               {safe ? <CheckCircle2 className="h-3.5 w-3.5" /> : <AlertTriangle className="h-3.5 w-3.5" />}
                               {c.health_message}
-                            </div>
-                          </div>
+                            </span>
 
-                          <div className="flex items-center gap-2 shrink-0">
-                            <div className="text-right mr-2">
-                              <p className={cn('text-2xl font-bold', safe ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400')}>
-                                {c.percentage}%
-                              </p>
-                              <p className="text-[10px] text-slate-500">Target {c.target_percent}%</p>
-                            </div>
-                            <Button type="button" size="sm" variant="outline" onClick={() => handleMark(c.id, 'present')} className="border-emerald-500/40 text-emerald-700 dark:text-emerald-300">
-                              + Present
-                            </Button>
-                            <Button type="button" size="sm" variant="outline" onClick={() => handleMark(c.id, 'absent')} className="border-rose-500/40 text-rose-700 dark:text-rose-300">
-                              + Absent
-                            </Button>
-                            <Button type="button" size="icon" variant="ghost" onClick={() => handleDeleteCourse(c.id)}>
-                              <Trash2 className="h-4 w-4 text-slate-500 hover:text-rose-500" />
-                            </Button>
+                            {isStaff && (
+                              <div className="flex items-center gap-1 shrink-0">
+                                <Button type="button" size="sm" variant="outline" onClick={() => handleMark(c.id, 'present')} className="h-7 px-2 text-xs text-emerald-700 dark:text-emerald-300">
+                                  +P
+                                </Button>
+                                <Button type="button" size="sm" variant="outline" onClick={() => handleMark(c.id, 'absent')} className="h-7 px-2 text-xs text-rose-700 dark:text-rose-300">
+                                  +A
+                                </Button>
+                                <Button type="button" size="icon" variant="ghost" onClick={() => handleDeleteCourse(c.id)} className="h-7 w-7">
+                                  <Trash2 className="h-3.5 w-3.5 text-slate-500 hover:text-rose-500" />
+                                </Button>
+                              </div>
+                            )}
                           </div>
                         </CardContent>
                       </Card>
@@ -419,7 +455,7 @@ export default function AttendanceTimetable() {
           </div>
         </div>
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-5">
           {isStaff && (
             <Card className="glass-box">
               <CardContent className="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -428,16 +464,16 @@ export default function AttendanceTimetable() {
                     <BellRing className="h-5 w-5" />
                   </div>
                   <div>
-                    <p className="text-sm font-semibold">Faculty / Department: Upload Student Timetable CSV</p>
+                    <p className="text-sm font-semibold">Faculty / Department: Upload Timetable CSV</p>
                     <p className="text-xs text-slate-600 dark:text-slate-300">
-                      Columns: day, start_time, end_time, course_code, course_name, room_number, faculty_name (optional: student_email)
+                      Students automatically receive 10-minute room alerts before each class.
                     </p>
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <Input
-                    className="w-56 h-8 text-xs"
-                    placeholder="Student email (blank = all dept)"
+                    className="w-52 h-8 text-xs"
+                    placeholder="Student email (optional)"
                     value={targetStudentEmail}
                     onChange={(e) => setTargetStudentEmail(e.target.value)}
                   />
@@ -448,12 +484,12 @@ export default function AttendanceTimetable() {
                     onClick={() =>
                       downloadSampleCsv(
                         'my_timetable_sample.csv',
-                        'day,start_time,end_time,course_code,course_name,room_number,faculty_name\nMonday,09:00,10:00,CSE-301,Algorithms,A-101,Dr. Ritu Sharma\nMonday,10:00,11:00,CSE-305,Operating Systems,B-105,Prof. Ankit Verma\nTuesday,11:00,12:00,AIML-302,Machine Learning,B-202,Dr. Neha Gupta\n'
+                        'day,start_time,end_time,course_code,course_name,room_number,faculty_name\nMonday,09:00,10:00,CSE-301,Algorithms,A-101,Dr. Ritu Sharma\n'
                       )
                     }
                     className="gap-1.5"
                   >
-                    <Download className="h-3.5 w-3.5" /> Sample CSV
+                    <Download className="h-3.5 w-3.5" /> Sample
                   </Button>
                   <Button type="button" size="sm" onClick={() => ttCsvRef.current?.click()} className="gap-1.5">
                     <Upload className="h-3.5 w-3.5" /> Upload CSV
@@ -464,73 +500,91 @@ export default function AttendanceTimetable() {
             </Card>
           )}
 
-          <div className="grid gap-6 lg:grid-cols-12">
-            <Card className="glass-box lg:col-span-4 h-fit">
-              <CardHeader>
-                <CardTitle className="text-base flex items-center gap-2">
-                  <CalendarClock className="h-4 w-4 text-primary" /> Add Weekly Lecture
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <form onSubmit={handleAddSlot} className="space-y-3">
-                  <div>
-                    <Label>Day</Label>
-                    <Select value={dayOfWeek} onChange={(e) => setDayOfWeek(e.target.value)}>
-                      {DAYS.slice(0, 6).map((d, i) => (
-                        <option key={d} value={String(i)}>{d}</option>
-                      ))}
-                    </Select>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <div>
-                      <Label>Start Time</Label>
-                      <Input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} required />
-                    </div>
-                    <div>
-                      <Label>End Time</Label>
-                      <Input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} required />
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <div>
-                      <Label>Course Code</Label>
-                      <Input value={ttCode} onChange={(e) => setTtCode(e.target.value)} placeholder="CSE-301" required />
-                    </div>
-                    <div>
-                      <Label>Room No.</Label>
-                      <Input value={ttRoom} onChange={(e) => setTtRoom(e.target.value)} placeholder="A-101" />
-                    </div>
-                  </div>
-                  <div>
-                    <Label>Course Name</Label>
-                    <Input value={ttName} onChange={(e) => setTtName(e.target.value)} placeholder="Algorithms" required />
-                  </div>
-                  <div>
-                    <Label>Faculty</Label>
-                    <Input value={ttFaculty} onChange={(e) => setTtFaculty(e.target.value)} placeholder="Optional" />
-                  </div>
-                  <Button type="submit" className="w-full">Add to Timetable</Button>
-                </form>
-              </CardContent>
-            </Card>
+          {/* Clean Day Filter Tabs */}
+          <div className="flex flex-wrap gap-1.5">
+            {DAYS.map((d, idx) => (
+              <button
+                key={d}
+                type="button"
+                onClick={() => setSelectedDay(idx)}
+                className={cn(
+                  'px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all',
+                  selectedDay === idx
+                    ? 'bg-primary text-white shadow'
+                    : 'glass-subtle text-slate-700 dark:text-slate-300 hover:bg-white/80'
+                )}
+              >
+                {d.slice(0, 3)}
+              </button>
+            ))}
+          </div>
 
-            <div className="lg:col-span-8 space-y-3">
-              {slots.length === 0 ? (
-                <Card className="glass-box">
+          <div className={cn('grid gap-5', isStaff ? 'lg:grid-cols-12' : 'grid-cols-1')}>
+            {isStaff && (
+              <Card className="glass-box lg:col-span-4 h-fit">
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-base flex items-center gap-2">
+                    <CalendarClock className="h-4 w-4 text-primary" /> Add Lecture
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <form onSubmit={handleAddSlot} className="space-y-3">
+                    <div>
+                      <Label>Day</Label>
+                      <Select value={dayOfWeek} onChange={(e) => setDayOfWeek(e.target.value)}>
+                        {DAYS.map((d, i) => (
+                          <option key={d} value={String(i)}>{d}</option>
+                        ))}
+                      </Select>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <Label>Start</Label>
+                        <Input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} required />
+                      </div>
+                      <div>
+                        <Label>End</Label>
+                        <Input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} required />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <Label>Code</Label>
+                        <Input value={ttCode} onChange={(e) => setTtCode(e.target.value)} placeholder="CSE-301" required />
+                      </div>
+                      <div>
+                        <Label>Room</Label>
+                        <Input value={ttRoom} onChange={(e) => setTtRoom(e.target.value)} placeholder="A-101" />
+                      </div>
+                    </div>
+                    <div>
+                      <Label>Course Name</Label>
+                      <Input value={ttName} onChange={(e) => setTtName(e.target.value)} placeholder="Algorithms" required />
+                    </div>
+                    <div>
+                      <Label>Faculty</Label>
+                      <Input value={ttFaculty} onChange={(e) => setTtFaculty(e.target.value)} placeholder="Optional" />
+                    </div>
+                    <Button type="submit" className="w-full">Add Lecture</Button>
+                  </form>
+                </CardContent>
+              </Card>
+            )}
+
+            <div className={cn(isStaff ? 'lg:col-span-8 space-y-3' : 'grid sm:grid-cols-2 gap-3')}>
+              {daySlots.length === 0 ? (
+                <Card className="glass-box sm:col-span-2">
                   <CardContent className="p-8 text-center text-sm text-slate-600 dark:text-slate-300">
-                    Your weekly timetable is empty. Add classes or upload a CSV to enable 10-minute room alerts!
+                    No classes scheduled for {DAYS[selectedDay]}.
                   </CardContent>
                 </Card>
               ) : (
-                slots.map((s) => (
+                daySlots.map((s) => (
                   <Card key={s.id} className="glass-box-hover">
                     <CardContent className="p-4 flex items-center justify-between gap-3">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="text-xs font-bold px-2 py-0.5 rounded-lg bg-primary text-white">
-                            {DAYS[s.day_of_week] || 'Day'}
-                          </span>
-                          <span className="text-xs font-semibold px-2 py-0.5 rounded-lg bg-white/70 dark:bg-white/10">
                             {s.start_time_str} – {s.end_time_str}
                           </span>
                           {s.room_number && (
@@ -539,12 +593,14 @@ export default function AttendanceTimetable() {
                             </span>
                           )}
                         </div>
-                        <p className="font-semibold mt-1">{s.course_code}: {s.course_name}</p>
+                        <p className="font-semibold mt-1.5 truncate">{s.course_code} · {s.course_name}</p>
                         {s.faculty_name && <p className="text-xs text-slate-500">{s.faculty_name}</p>}
                       </div>
-                      <Button type="button" size="icon" variant="ghost" onClick={() => handleDeleteSlot(s.id)}>
-                        <Trash2 className="h-4 w-4 text-slate-500 hover:text-rose-500" />
-                      </Button>
+                      {isStaff && (
+                        <Button type="button" size="icon" variant="ghost" onClick={() => handleDeleteSlot(s.id)}>
+                          <Trash2 className="h-4 w-4 text-slate-500 hover:text-rose-500" />
+                        </Button>
+                      )}
                     </CardContent>
                   </Card>
                 ))

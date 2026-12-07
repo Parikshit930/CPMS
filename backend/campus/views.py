@@ -347,33 +347,56 @@ def campus_hub_summary(request):
 @permission_classes([IsAuthenticated])
 def attendance_list_create(request):
     if request.method == 'GET':
+        if _is_faculty_or_admin(request.user):
+            stu_email = (request.query_params.get('student_email') or '').strip()
+            qs = StudentCourseAttendance.objects.select_related('student')
+            if stu_email:
+                qs = qs.filter(student__email__iexact=stu_email)
+            elif request.user.role == User.Role.DEPT_ADMIN and request.user.department_id:
+                qs = qs.filter(student__department_id=request.user.department_id)
+            return Response({'results': StudentCourseAttendanceSerializer(qs[:100], many=True).data})
         qs = StudentCourseAttendance.objects.filter(student=request.user)
         return Response({'results': StudentCourseAttendanceSerializer(qs, many=True).data})
 
+    if not _is_faculty_or_admin(request.user):
+        return Response(
+            {'detail': 'Only faculty or department admins can add or modify official attendance.'},
+            status=status.HTTP_403_FORBIDDEN,
+        )
     serializer = StudentCourseAttendanceSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
     code = serializer.validated_data['course_code'].strip().upper()
-    obj, _ = StudentCourseAttendance.objects.update_or_create(
-        student=request.user,
-        course_code=code,
-        defaults={
-            'course_name': serializer.validated_data['course_name'],
-            'faculty_name': serializer.validated_data.get('faculty_name', ''),
-            'total_classes': serializer.validated_data.get('total_classes', 0),
-            'attended_classes': min(
-                serializer.validated_data.get('attended_classes', 0),
-                serializer.validated_data.get('total_classes', 0),
-            ),
-            'target_percent': serializer.validated_data.get('target_percent', 75),
-        },
-    )
-    return Response(StudentCourseAttendanceSerializer(obj).data, status=status.HTTP_201_CREATED)
+    targets = _resolve_target_students(request, {'student_email': request.data.get('student_email', '')})
+    if not targets:
+        return Response({'detail': 'No matching active students found.'}, status=status.HTTP_404_NOT_FOUND)
+    last_obj = None
+    for stu in targets:
+        last_obj, _ = StudentCourseAttendance.objects.update_or_create(
+            student=stu,
+            course_code=code,
+            defaults={
+                'course_name': serializer.validated_data['course_name'],
+                'faculty_name': serializer.validated_data.get('faculty_name', ''),
+                'total_classes': serializer.validated_data.get('total_classes', 0),
+                'attended_classes': min(
+                    serializer.validated_data.get('attended_classes', 0),
+                    serializer.validated_data.get('total_classes', 0),
+                ),
+                'target_percent': serializer.validated_data.get('target_percent', 75),
+            },
+        )
+    return Response(StudentCourseAttendanceSerializer(last_obj).data, status=status.HTTP_201_CREATED)
 
 
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def attendance_mark(request, pk):
-    obj = get_object_or_404(StudentCourseAttendance, pk=pk, student=request.user)
+    if not _is_faculty_or_admin(request.user):
+        return Response(
+            {'detail': 'Only faculty or department admins can mark attendance.'},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+    obj = get_object_or_404(StudentCourseAttendance, pk=pk)
     action = (request.data.get('action') or 'present').lower()
     if action == 'present':
         obj.total_classes += 1
@@ -387,7 +410,12 @@ def attendance_mark(request, pk):
 @api_view(['DELETE', 'PATCH'])
 @permission_classes([IsAuthenticated])
 def attendance_detail(request, pk):
-    obj = get_object_or_404(StudentCourseAttendance, pk=pk, student=request.user)
+    if not _is_faculty_or_admin(request.user):
+        return Response(
+            {'detail': 'Only faculty or department admins can edit or delete attendance records.'},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+    obj = get_object_or_404(StudentCourseAttendance, pk=pk)
     if request.method == 'DELETE':
         obj.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -449,18 +477,51 @@ def attendance_import_csv(request):
 @permission_classes([IsAuthenticated])
 def timetable_list_create(request):
     if request.method == 'GET':
+        if _is_faculty_or_admin(request.user):
+            stu_email = (request.query_params.get('student_email') or '').strip()
+            qs = PersonalTimetableSlot.objects.select_related('student')
+            if stu_email:
+                qs = qs.filter(student__email__iexact=stu_email)
+            elif request.user.role == User.Role.DEPT_ADMIN and request.user.department_id:
+                qs = qs.filter(student__department_id=request.user.department_id)
+            return Response({'results': PersonalTimetableSlotSerializer(qs[:120], many=True).data})
         qs = PersonalTimetableSlot.objects.filter(student=request.user)
         return Response({'results': PersonalTimetableSlotSerializer(qs, many=True).data})
+
+    if not _is_faculty_or_admin(request.user):
+        return Response(
+            {'detail': 'Only faculty or department admins can modify the official timetable.'},
+            status=status.HTTP_403_FORBIDDEN,
+        )
     serializer = PersonalTimetableSlotSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
-    obj = serializer.save(student=request.user)
-    return Response(PersonalTimetableSlotSerializer(obj).data, status=status.HTTP_201_CREATED)
+    targets = _resolve_target_students(request, {'student_email': request.data.get('student_email', '')})
+    if not targets:
+        return Response({'detail': 'No matching active students found.'}, status=status.HTTP_404_NOT_FOUND)
+    last_obj = None
+    for stu in targets:
+        last_obj = PersonalTimetableSlot.objects.create(
+            student=stu,
+            day_of_week=serializer.validated_data['day_of_week'],
+            start_time=serializer.validated_data['start_time'],
+            end_time=serializer.validated_data['end_time'],
+            course_code=serializer.validated_data['course_code'],
+            course_name=serializer.validated_data['course_name'],
+            room_number=serializer.validated_data.get('room_number', ''),
+            faculty_name=serializer.validated_data.get('faculty_name', ''),
+        )
+    return Response(PersonalTimetableSlotSerializer(last_obj).data, status=status.HTTP_201_CREATED)
 
 
 @api_view(['DELETE'])
 @permission_classes([IsAuthenticated])
 def timetable_delete(request, pk):
-    obj = get_object_or_404(PersonalTimetableSlot, pk=pk, student=request.user)
+    if not _is_faculty_or_admin(request.user):
+        return Response(
+            {'detail': 'Only faculty or department admins can delete timetable slots.'},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+    obj = get_object_or_404(PersonalTimetableSlot, pk=pk)
     obj.delete()
     return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -870,6 +931,11 @@ def lost_found_list_create(request):
 @permission_classes([IsAuthenticated])
 def lost_found_handover(request, pk):
     obj = get_object_or_404(LostFoundItem, pk=pk)
+    if not _is_faculty_or_admin(request.user) and obj.reporter_id != request.user.id:
+        return Response(
+            {'detail': 'Only the item reporter or faculty/admin can log a verified handover.'},
+            status=status.HTTP_403_FORBIDDEN,
+        )
     receiver = (request.data.get('handed_over_to') or request.user.full_name).strip()[:160]
     obj.status = LostFoundItem.ItemStatus.HANDED_OVER
     obj.handed_over_to = receiver
