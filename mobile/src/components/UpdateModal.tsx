@@ -1,47 +1,63 @@
 import { useEffect, useState } from 'react';
 import { Linking, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import * as Updates from 'expo-updates';
-import Constants from 'expo-constants';
+import * as SecureStore from 'expo-secure-store';
 import axios from 'axios';
 import { Ionicons } from '@expo/vector-icons';
 import { THEME } from '../theme';
 
-const GITHUB_RELEASES_API = 'https://api.github.com/repos/Parikshit930/CPMS/releases/latest';
-const GITHUB_RELEASES_PAGE = 'https://github.com/Parikshit930/CPMS/releases/latest';
+const MOBILE_RELEASE_API = 'https://api.github.com/repos/Parikshit930/CPMS/releases/tags/mobile-latest';
+const MOBILE_APK_DOWNLOAD =
+  'https://github.com/Parikshit930/CPMS/releases/download/mobile-latest/krmu-cpms-native.apk';
+const BUILD_SHA = process.env.EXPO_PUBLIC_BUILD_SHA || '';
+const SEEN_RELEASE_KEY = 'cpms_seen_mobile_release_at';
 
 export function UpdateModal() {
   const [visible, setVisible] = useState(false);
-  const [mode, setMode] = useState<'ota' | 'apk'>('ota');
-  const [versionLabel, setVersionLabel] = useState('');
+  const [mode, setMode] = useState<'ota' | 'apk'>('apk');
+  const [versionLabel, setVersionLabel] = useState('Latest Build');
+  const [latestPublishedAt, setLatestPublishedAt] = useState<string>('');
   const [updating, setUpdating] = useState(false);
 
   useEffect(() => {
     let active = true;
 
     async function checkUpdates() {
-      // 1. Check Expo OTA Update (pushes instant JS/UI updates without reinstalling APK)
+      // 1. Check Expo OTA Update if enabled
       try {
         if (!__DEV__ && Updates.isEnabled) {
           const update = await Updates.checkForUpdateAsync();
           if (update.isAvailable && active) {
             setMode('ota');
-            setVersionLabel('New Feature Update');
+            setVersionLabel('OTA Update');
             setVisible(true);
             return;
           }
         }
       } catch {
-        // ignore OTA errors in Expo Go / dev
+        // ignore OTA errors
       }
 
-      // 2. Check GitHub Release / APK version for new native pushes
+      // 2. Check GitHub mobile-latest APK release
       try {
-        const currentVer = Constants.expoConfig?.version || '1.0.0';
-        const { data } = await axios.get(GITHUB_RELEASES_API, { timeout: 6000 });
-        const tag = String(data?.tag_name || '').replace(/^v/i, '');
-        if (tag && tag !== 'latest' && tag !== currentVer && active) {
+        const { data } = await axios.get(MOBILE_RELEASE_API, { timeout: 6000 });
+        const publishedAt = String(data?.published_at || '');
+        const asset = Array.isArray(data?.assets)
+          ? data.assets.find((a: { name?: string }) => a.name === 'krmu-cpms-native.apk')
+          : null;
+        if (!publishedAt || !asset) return;
+
+        // If built with a commit SHA, compare against release target_commitish or asset updated_at
+        const seenAt = await SecureStore.getItemAsync(SEEN_RELEASE_KEY);
+        if (!seenAt && BUILD_SHA) {
+          // Record baseline release timestamp on first run of a newly installed build
+          await SecureStore.setItemAsync(SEEN_RELEASE_KEY, publishedAt);
+          return;
+        }
+        if (seenAt && seenAt !== publishedAt && active) {
           setMode('apk');
-          setVersionLabel(`v${tag}`);
+          setLatestPublishedAt(publishedAt);
+          setVersionLabel(publishedAt.slice(0, 10));
           setVisible(true);
         }
       } catch {
@@ -67,7 +83,10 @@ export function UpdateModal() {
         setVisible(false);
       }
     } else {
-      await Linking.openURL(GITHUB_RELEASES_PAGE);
+      if (latestPublishedAt) {
+        await SecureStore.setItemAsync(SEEN_RELEASE_KEY, latestPublishedAt).catch(() => {});
+      }
+      await Linking.openURL(MOBILE_APK_DOWNLOAD);
       setVisible(false);
     }
   };
@@ -83,14 +102,22 @@ export function UpdateModal() {
           <Text style={styles.desc}>
             {mode === 'ota'
               ? 'New CPMS features and fixes were pushed to GitHub. Update now in seconds!'
-              : `A new release (${versionLabel}) is ready on GitHub. Download to get the latest features!`}
+              : `A newer CPMS APK (${versionLabel}) is ready on GitHub. Download to install the latest features!`}
           </Text>
           <Pressable style={styles.btnPrimary} onPress={handleUpdate} disabled={updating}>
             <Text style={styles.btnPrimaryText}>
-              {updating ? 'Updating...' : mode === 'ota' ? 'Update Now' : 'Download Update'}
+              {updating ? 'Updating...' : mode === 'ota' ? 'Update Now' : 'Download Latest APK'}
             </Text>
           </Pressable>
-          <Pressable style={styles.btnGhost} onPress={() => setVisible(false)}>
+          <Pressable
+            style={styles.btnGhost}
+            onPress={async () => {
+              if (latestPublishedAt) {
+                await SecureStore.setItemAsync(SEEN_RELEASE_KEY, latestPublishedAt).catch(() => {});
+              }
+              setVisible(false);
+            }}
+          >
             <Text style={styles.btnGhostText}>Later</Text>
           </Pressable>
         </View>
