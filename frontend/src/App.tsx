@@ -31,6 +31,11 @@ import Notifications from './pages/student/Notifications';
 import StudentProfile from './pages/student/Profile';
 import StudentMovement from './pages/student/StudentMovement';
 import TodoLeaderboard from './pages/student/TodoLeaderboard';
+import AttendanceTimetable from './pages/student/AttendanceTimetable';
+import RoomFinder from './pages/student/RoomFinder';
+import StudyHub from './pages/student/StudyHub';
+import DoubtsCabins from './pages/student/DoubtsCabins';
+import LostFound from './pages/student/LostFound';
 import AdminDashboard from './pages/admin/Dashboard';
 import MovementManagement from './pages/admin/MovementManagement';
 import AdminComplaints from './pages/admin/Complaints';
@@ -95,6 +100,11 @@ function AppRoutes() {
         }
       >
         <Route index element={<StudentDashboard />} />
+        <Route path="attendance" element={<AttendanceTimetable />} />
+        <Route path="rooms" element={<RoomFinder />} />
+        <Route path="study-hub" element={<StudyHub />} />
+        <Route path="doubts" element={<DoubtsCabins />} />
+        <Route path="lost-found" element={<LostFound />} />
         <Route path="movement" element={<StudentMovement />} />
         <Route path="todos" element={<TodoLeaderboard />} />
         <Route path="complaints" element={<MyComplaints />} />
@@ -112,6 +122,10 @@ function AppRoutes() {
         }
       >
         <Route index element={<AdminDashboard />} />
+        <Route path="rooms" element={<RoomFinder />} />
+        <Route path="study-hub" element={<StudyHub />} />
+        <Route path="doubts" element={<DoubtsCabins />} />
+        <Route path="lost-found" element={<LostFound />} />
         <Route path="movements" element={<MovementManagement />} />
         <Route path="complaints" element={<AdminComplaints />} />
         <Route path="complaints/:id" element={<AdminComplaintDetail />} />

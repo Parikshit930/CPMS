@@ -28,6 +28,7 @@ import {
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../hooks/useTheme';
 import { useToast } from '../../components/Toast';
+import { ProfileAvatarBanner, ShareAppQRCard } from '../../components/ProfileExtras';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
@@ -221,6 +222,12 @@ export default function StudentProfile() {
           Sign Out
         </Button>
       </div>
+
+      {/* Profile Picture & Identity */}
+      <ProfileAvatarBanner />
+
+      {/* Share App QR Card */}
+      <ShareAppQRCard />
 
       {/* Activity & Rank Summary */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

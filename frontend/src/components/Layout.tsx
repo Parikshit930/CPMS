@@ -21,13 +21,18 @@ import {
   Brain,
   ArrowRightLeft,
   ListTodo,
+  CalendarCheck2,
+  DoorOpen,
+  BookOpen,
+  HelpCircle,
+  PackageSearch,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from './ui/button';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../hooks/useTheme';
 import { useToast } from './Toast';
-import { complaintsApi, movementsApi, todosApi } from '../lib/api';
+import { campusApi, complaintsApi, movementsApi, todosApi } from '../lib/api';
 import {
   type AppNotifPermission,
   getAppNotificationPermission,
@@ -38,17 +43,26 @@ import {
 import { cn } from '../lib/utils';
 
 const studentNav = [
-  { to: '/student', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/student/todos', label: 'To-Do & Rank', icon: ListTodo },
+  { to: '/student', label: 'Campus Hub', icon: LayoutDashboard },
+  { to: '/student/attendance', label: 'Attendance & Alerts', icon: CalendarCheck2 },
+  { to: '/student/rooms', label: 'Empty Room Finder', icon: DoorOpen },
+  { to: '/student/study-hub', label: 'PYQs & Flashcards', icon: BookOpen },
+  { to: '/student/doubts', label: 'Doubts & Cabins', icon: HelpCircle },
+  { to: '/student/lost-found', label: 'Lost & Found', icon: PackageSearch },
+  { to: '/student/todos', label: 'To-Do & Streaks', icon: ListTodo },
   { to: '/student/movement', label: 'Student Movement', icon: ArrowRightLeft },
   { to: '/student/complaints', label: 'My Complaints', icon: FileText },
   { to: '/student/raise', label: 'Raise Complaint', icon: PlusCircle },
   { to: '/student/notifications', label: 'Notifications', icon: Bell },
-  { to: '/student/profile', label: 'Profile', icon: User },
+  { to: '/student/profile', label: 'Profile & QR', icon: User },
 ];
 
 const adminNavFull = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/admin/rooms', label: 'Room & Lab CSV', icon: DoorOpen },
+  { to: '/admin/study-hub', label: 'Study Hub & PYQs', icon: BookOpen },
+  { to: '/admin/doubts', label: 'Cabins & Doubts', icon: HelpCircle },
+  { to: '/admin/lost-found', label: 'Lost & Found', icon: PackageSearch },
   { to: '/admin/movements', label: 'Student Movement', icon: ArrowRightLeft },
   { to: '/admin/complaints', label: 'Complaints', icon: FileText },
   { to: '/admin/ml-studio', label: 'ML & AI Studio', icon: Brain },
@@ -63,6 +77,10 @@ const adminNavFull = [
 
 const adminNavDept = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/admin/rooms', label: 'Room & Lab CSV', icon: DoorOpen },
+  { to: '/admin/study-hub', label: 'Study Hub & PYQs', icon: BookOpen },
+  { to: '/admin/doubts', label: 'Cabins & Doubts', icon: HelpCircle },
+  { to: '/admin/lost-found', label: 'Lost & Found', icon: PackageSearch },
   { to: '/admin/movements', label: 'Student Movement', icon: ArrowRightLeft },
   { to: '/admin/complaints', label: 'Department Complaints', icon: FileText },
   { to: '/admin/ml-studio', label: 'ML & AI Studio', icon: Brain },
@@ -149,6 +167,45 @@ export default function Layout() {
           }
         } catch {
           // ignore transient poll errors
+        }
+
+        // 1b. 10-minute Timetable Class Alerts with room number
+        try {
+          const ttRes = await campusApi.timetableList();
+          const slots = (ttRes.data?.results || []) as Array<{
+            id: number;
+            day_of_week: number;
+            start_time_str: string;
+            course_code: string;
+            course_name: string;
+            room_number: string;
+          }>;
+          const dNow = new Date();
+          const pyWeekday = (dNow.getDay() + 6) % 7;
+          const todayStr = dNow.toISOString().slice(0, 10);
+          const nowMins = dNow.getHours() * 60 + dNow.getMinutes();
+          for (const sl of slots) {
+            if (sl.day_of_week !== pyWeekday || !sl.start_time_str) continue;
+            const [hh, mm] = sl.start_time_str.split(':').map(Number);
+            const startMins = hh * 60 + mm;
+            const diff = startMins - nowMins;
+            if (diff >= 0 && diff <= 10) {
+              const ttKey = `class10m:${sl.id}:${todayStr}`;
+              if (!fired[ttKey]) {
+                fired[ttKey] = true;
+                changed = true;
+                const roomText = sl.room_number ? ` in Room ${sl.room_number}` : '';
+                await sendAppNotification({
+                  title: `Class in ${diff} min: ${sl.course_code}`,
+                  body: `${sl.course_name}${roomText} starts at ${sl.start_time_str}.`,
+                  tag: ttKey,
+                });
+                addToast(`Upcoming Class (${diff}m): ${sl.course_code}${roomText}`, 'info');
+              }
+            }
+          }
+        } catch {
+          // ignore transient timetable errors
         }
       }
 

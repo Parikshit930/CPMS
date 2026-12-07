@@ -1,3 +1,5 @@
+import os
+import uuid
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import update_last_login
@@ -5,13 +7,15 @@ from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.tokens import default_token_generator
 from django.core.cache import cache
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.core.files.storage import default_storage
 from django.core.mail import send_mail
 from django.db import transaction
 from django.db.models import Q
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from rest_framework import generics, status
-from rest_framework.decorators import api_view, permission_classes, throttle_classes
+from rest_framework.decorators import api_view, parser_classes, permission_classes, throttle_classes
+from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
@@ -342,6 +346,30 @@ def me_update(request):
         serializer.save()
         return Response(UserSerializer(request.user).data)
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+@parser_classes([MultiPartParser, FormParser])
+def me_avatar(request):
+    """Upload and save a profile picture for the logged-in user."""
+    file_obj = request.FILES.get('avatar')
+    if not file_obj:
+        return Response({'detail': 'Please select an image file.'}, status=status.HTTP_400_BAD_REQUEST)
+    if file_obj.size > 5 * 1024 * 1024:
+        return Response({'detail': 'Image must be smaller than 5 MB.'}, status=status.HTTP_400_BAD_REQUEST)
+    ext = os.path.splitext(file_obj.name or '')[1].lower()
+    if ext not in ('.jpg', '.jpeg', '.png', '.webp', '.gif'):
+        return Response({'detail': 'Supported formats: JPG, PNG, WEBP, GIF.'}, status=status.HTTP_400_BAD_REQUEST)
+
+    saved_path = default_storage.save(
+        f"avatars/{request.user.id}_{uuid.uuid4().hex[:10]}{ext}",
+        file_obj,
+    )
+    media_url = f"{settings.MEDIA_URL.rstrip('/')}/{saved_path.lstrip('/')}"
+    request.user.avatar_url = request.build_absolute_uri(media_url)
+    request.user.save(update_fields=['avatar_url'])
+    return Response(UserSerializer(request.user).data, status=status.HTTP_200_OK)
 
 
 @api_view(['POST'])

@@ -64,3 +64,26 @@ class DailyQuoteClaim(models.Model):
 
     def __str__(self):
         return f"{self.student_id} @ {self.claim_date} (#{self.quote_index})"
+
+
+class CampusXPBonus(models.Model):
+    """Tracks extra Leaderboard XP earned from AI Flashcards and helpful Doubt Board answers."""
+    student = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='xp_bonuses',
+    )
+    source = models.CharField(max_length=40)
+    points = models.PositiveIntegerField(default=0)
+    reference_key = models.CharField(max_length=120, blank=True, default='')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['student', 'source']),
+            models.Index(fields=['student', 'reference_key']),
+        ]
+
+    def __str__(self):
+        return f"{self.student_id} +{self.points} ({self.source})"

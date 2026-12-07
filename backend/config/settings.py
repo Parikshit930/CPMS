@@ -61,6 +61,7 @@ INSTALLED_APPS = [
     'ml_engine',
     'movements',
     'todos',
+    'campus',
 ]
 
 MIDDLEWARE = [

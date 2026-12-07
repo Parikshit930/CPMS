@@ -42,12 +42,23 @@ type StudentTask = {
   created_at: string;
 };
 
+type BadgeItem = {
+  id: string;
+  label: string;
+  icon: string;
+};
+
 type TodoSummary = {
   today: string;
   total_today: number;
   completed_today: number;
   pending_today: number;
   total_completed_all_time: number;
+  xp?: number;
+  bonus_xp?: number;
+  current_streak?: number;
+  longest_streak?: number;
+  badges?: BadgeItem[];
   gift_claimed_today: boolean;
   today_quote: { text: string; author: string; claim_date: string } | null;
 };
@@ -56,11 +67,16 @@ type LeaderboardEntry = {
   rank: number;
   id: number;
   full_name: string;
+  avatar_url?: string;
   student_id: string;
   department_name: string;
   completed_count: number;
   today_completed: number;
   total_tasks: number;
+  xp?: number;
+  streak?: number;
+  longest_streak?: number;
+  badges?: BadgeItem[];
   is_me: boolean;
 };
 
@@ -309,13 +325,18 @@ export default function TodoLeaderboard() {
         <Card className="backdrop-blur-md bg-white/75 dark:bg-slate-900/65 border-white/30 dark:border-white/10">
           <CardContent className="p-4 flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Tasks Completed</p>
-              <p className="text-2xl font-bold mt-1 text-emerald-600 dark:text-emerald-400">
-                {summary?.total_completed_all_time ?? 0}
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Daily Streak & XP</p>
+              <p className="text-2xl font-bold mt-1 text-orange-500 flex items-center gap-1.5">
+                {summary?.current_streak ?? 0}d 🔥
+                <span className="text-sm font-semibold text-emerald-600 dark:text-emerald-400">
+                  • {summary?.xp ?? 0} XP
+                </span>
               </p>
-              <p className="text-[11px] text-slate-500">All-time score</p>
+              <p className="text-[11px] text-slate-500">
+                Best: {summary?.longest_streak ?? 0}d · {summary?.total_completed_all_time ?? 0} tasks done
+              </p>
             </div>
-            <Flame className="h-8 w-8 text-emerald-500/80" />
+            <Flame className="h-8 w-8 text-orange-500/85" />
           </CardContent>
         </Card>
 
@@ -562,20 +583,40 @@ export default function TodoLeaderboard() {
                         #{row.rank}
                       </div>
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold truncate">
-                          {row.full_name} {row.is_me && <span className="text-xs text-emerald-600 dark:text-emerald-400">(You)</span>}
+                        <p className="text-sm font-semibold truncate flex items-center gap-1.5">
+                          <span>{row.full_name}</span>
+                          {row.is_me && <span className="text-xs text-emerald-600 dark:text-emerald-400">(You)</span>}
+                          {(row.streak ?? 0) > 0 && (
+                            <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-orange-500/15 text-orange-600 dark:text-orange-300 font-semibold">
+                              🔥 {row.streak}d
+                            </span>
+                          )}
                         </p>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                           {row.student_id} · {row.department_name}
                         </p>
+                        {row.badges && row.badges.length > 0 && (
+                          <div className="mt-1 flex flex-wrap gap-1">
+                            {row.badges.slice(0, 3).map((b) => (
+                              <span
+                                key={b.id}
+                                className="text-[10px] px-1.5 py-0.5 rounded-md bg-white/70 dark:bg-white/10 border border-white/40"
+                              >
+                                {b.icon} {b.label}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     </div>
 
                     <div className="text-right shrink-0">
                       <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400">
-                        {row.completed_count} done
+                        {row.xp ?? row.completed_count * 10} XP
                       </p>
-                      <p className="text-[10px] text-slate-500">+{row.today_completed} today</p>
+                      <p className="text-[10px] text-slate-500">
+                        {row.completed_count} done · +{row.today_completed} today
+                      </p>
                     </div>
                   </motion.div>
                 ))

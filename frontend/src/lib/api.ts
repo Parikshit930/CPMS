@@ -90,6 +90,8 @@ export const authApi = {
   me: () => api.get('/auth/me/'),
   updateMe: (data: Record<string, unknown>) =>
     api.put('/auth/me/update/', data),
+  uploadAvatar: (formData: FormData) =>
+    api.post('/auth/me/avatar/', formData, { headers: { 'Content-Type': 'multipart/form-data' } }),
   deleteMe: (data: { password?: string; confirmation?: string; refresh?: string | null }) =>
     api.post('/auth/me/delete/', data),
   changePassword: (data: { old_password?: string; new_password: string; confirm_password: string }) =>
@@ -227,4 +229,70 @@ export const todosApi = {
   toggle: (id: number) => api.patch(`/todos/${id}/toggle/`, {}),
   remove: (id: number) => api.delete(`/todos/${id}/delete/`),
   leaderboard: () => api.get('/todos/leaderboard/'),
+};
+
+export const campusApi = {
+  hubSummary: () => api.get('/campus/hub/summary/'),
+  // Attendance & Personal Timetable
+  attendanceList: () => api.get('/campus/attendance/'),
+  attendanceCreate: (data: Record<string, unknown>) => api.post('/campus/attendance/', data),
+  attendanceMark: (id: number, action: 'present' | 'absent') =>
+    api.post(`/campus/attendance/${id}/mark/`, { action }),
+  attendanceDelete: (id: number) => api.delete(`/campus/attendance/${id}/`),
+  attendanceImportCsv: (data: FormData | { csv_text: string }) =>
+    data instanceof FormData
+      ? api.post('/campus/attendance/import-csv/', data, { headers: { 'Content-Type': 'multipart/form-data' } })
+      : api.post('/campus/attendance/import-csv/', data),
+
+  timetableList: () => api.get('/campus/timetable/'),
+  timetableCreate: (data: Record<string, unknown>) => api.post('/campus/timetable/', data),
+  timetableDelete: (id: number) => api.delete(`/campus/timetable/${id}/`),
+  timetableImportCsv: (data: FormData | { csv_text: string; replace?: boolean }) =>
+    data instanceof FormData
+      ? api.post('/campus/timetable/import-csv/', data, { headers: { 'Content-Type': 'multipart/form-data' } })
+      : api.post('/campus/timetable/import-csv/', data),
+
+  // Empty Study Room & Open Lab Finder
+  roomsLive: (params?: Record<string, string>) => api.get('/campus/rooms/live/', { params }),
+  roomsImportCsv: (data: FormData | { csv_text: string; replace?: boolean }) =>
+    data instanceof FormData
+      ? api.post('/campus/rooms/import-csv/', data, { headers: { 'Content-Type': 'multipart/form-data' } })
+      : api.post('/campus/rooms/import-csv/', data),
+
+  // PYQ, Notes & 5-Min AI Flashcards
+  resourcesList: (params?: Record<string, string>) => api.get('/campus/resources/', { params }),
+  resourcesCreate: (data: FormData | Record<string, unknown>) =>
+    data instanceof FormData
+      ? api.post('/campus/resources/', data, { headers: { 'Content-Type': 'multipart/form-data' } })
+      : api.post('/campus/resources/', data),
+  resourceVerify: (id: number) => api.post(`/campus/resources/${id}/verify/`, {}),
+  resourceFlashcards: (id: number) => api.get(`/campus/resources/${id}/flashcards/`),
+  flashcardComplete: (resourceId: number) =>
+    api.post('/campus/flashcards/complete/', { resource_id: resourceId }),
+
+  // Faculty Cabins & Peer Doubt Board
+  cabinsList: (params?: Record<string, string>) => api.get('/campus/cabins/', { params }),
+  cabinCreate: (data: Record<string, unknown>) => api.post('/campus/cabins/', data),
+  cabinStatus: (id: number, data: { status: string; note?: string }) =>
+    api.patch(`/campus/cabins/${id}/status/`, data),
+  cabinsImportCsv: (data: FormData | { csv_text: string }) =>
+    data instanceof FormData
+      ? api.post('/campus/cabins/import-csv/', data, { headers: { 'Content-Type': 'multipart/form-data' } })
+      : api.post('/campus/cabins/import-csv/', data),
+
+  doubtsList: (params?: Record<string, string>) => api.get('/campus/doubts/', { params }),
+  doubtCreate: (data: { subject: string; course?: string; title: string; description: string }) =>
+    api.post('/campus/doubts/', data),
+  doubtReply: (id: number, body: string) => api.post(`/campus/doubts/${id}/reply/`, { body }),
+  doubtMarkHelpful: (id: number, replyId: number) =>
+    api.post(`/campus/doubts/${id}/helpful/${replyId}/`, {}),
+
+  // Smart Campus Lost & Found
+  lostFoundList: (params?: Record<string, string>) => api.get('/campus/lost-found/', { params }),
+  lostFoundCreate: (data: FormData | Record<string, unknown>) =>
+    data instanceof FormData
+      ? api.post('/campus/lost-found/', data, { headers: { 'Content-Type': 'multipart/form-data' } })
+      : api.post('/campus/lost-found/', data),
+  lostFoundHandover: (id: number, handed_over_to?: string) =>
+    api.post(`/campus/lost-found/${id}/handover/`, { handed_over_to }),
 };

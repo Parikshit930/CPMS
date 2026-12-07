@@ -28,6 +28,7 @@ urlpatterns = [
     path('api/ml/', include('ml_engine.urls')),
     path('api/movements/', include('movements.urls')),
     path('api/todos/', include('todos.urls')),
+    path('api/campus/', include('campus.urls')),
     path('api/', include('complaints.urls')),
 ]
 
