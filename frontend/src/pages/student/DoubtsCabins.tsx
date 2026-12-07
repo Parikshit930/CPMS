@@ -261,7 +261,7 @@ export default function DoubtsCabins() {
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <h3 className="font-semibold text-base flex items-center gap-1.5">
-                        <UserCheck className="h-4 w-4 text-primary" />
+                        <UserCheck className="h-4 w-4 text-[#5C162E] dark:text-[#F2C6D2]" />
                         {c.name}
                       </h3>
                       <p className="text-xs text-slate-600 dark:text-slate-300">
@@ -300,7 +300,7 @@ export default function DoubtsCabins() {
           <Card className="glass-box lg:col-span-4 h-fit">
             <CardHeader>
               <CardTitle className="text-base flex items-center gap-2">
-                <MessageSquarePlus className="h-4 w-4 text-primary" /> Ask a Subject Doubt
+                <MessageSquarePlus className="h-4 w-4 text-[#5C162E] dark:text-[#F2C6D2]" /> Ask a Subject Doubt
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -342,7 +342,7 @@ export default function DoubtsCabins() {
                           <span className="text-xs text-slate-500">by {d.author_name}</span>
                         </div>
                         <h3 className="font-semibold text-base mt-1 flex items-center gap-1.5">
-                          <HelpCircle className="h-4 w-4 text-primary shrink-0" />
+                          <HelpCircle className="h-4 w-4 text-[#5C162E] dark:text-[#F2C6D2] shrink-0" />
                           {d.title}
                         </h3>
                       </div>

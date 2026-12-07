@@ -341,7 +341,7 @@ export default function AttendanceTimetable() {
               <Card className="glass-box lg:col-span-4 h-fit">
                 <CardHeader className="pb-3">
                   <CardTitle className="text-base flex items-center gap-2">
-                    <Plus className="h-4 w-4 text-primary" /> Add / Update Subject
+                    <Plus className="h-4 w-4 text-[#5C162E] dark:text-[#F2C6D2]" /> Add / Update Subject
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -524,7 +524,7 @@ export default function AttendanceTimetable() {
               <Card className="glass-box lg:col-span-4 h-fit">
                 <CardHeader className="pb-3">
                   <CardTitle className="text-base flex items-center gap-2">
-                    <CalendarClock className="h-4 w-4 text-primary" /> Add Lecture
+                    <CalendarClock className="h-4 w-4 text-[#5C162E] dark:text-[#F2C6D2]" /> Add Lecture
                   </CardTitle>
                 </CardHeader>
                 <CardContent>

@@ -106,7 +106,7 @@ export default function LostFound() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 className="font-heading text-2xl sm:text-3xl font-bold tracking-tight flex items-center gap-2">
-            <PackageSearch className="h-7 w-7 text-primary" />
+            <PackageSearch className="h-7 w-7 text-[#5C162E] dark:text-[#F2C6D2]" />
             Smart Campus Lost & Found (AI Auto-Tag)
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
@@ -138,7 +138,7 @@ export default function LostFound() {
         <Card className="glass-box lg:col-span-4 h-fit">
           <CardHeader>
             <CardTitle className="text-base flex items-center gap-2">
-              <Camera className="h-4 w-4 text-primary" /> Report Item (Auto-Tagged)
+              <Camera className="h-4 w-4 text-[#5C162E] dark:text-[#F2C6D2]" /> Report Item (Auto-Tagged)
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -219,7 +219,7 @@ export default function LostFound() {
                     <h3 className="font-semibold text-base">{it.title}</h3>
                     {it.description && <p className="text-xs text-slate-600 dark:text-slate-300">{it.description}</p>}
                     <p className="text-xs text-slate-500 flex items-center gap-1">
-                      <MapPin className="h-3.5 w-3.5 text-primary" />
+                      <MapPin className="h-3.5 w-3.5 text-[#5C162E] dark:text-[#F2C6D2]" />
                       {it.block} {it.location_detail ? `• ${it.location_detail}` : ''}
                     </p>
                     <div className="flex flex-wrap gap-1 pt-1">

@@ -172,7 +172,7 @@ export default function StudyHub() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 className="font-heading text-2xl sm:text-3xl font-bold tracking-tight flex items-center gap-2">
-            <BookOpen className="h-7 w-7 text-primary" />
+            <BookOpen className="h-7 w-7 text-[#5C162E] dark:text-[#F2C6D2]" />
             Verified PYQ, Notes & 5-Min AI Flashcard Hub
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
@@ -189,7 +189,7 @@ export default function StudyHub() {
         <Card className="glass-box">
           <CardHeader>
             <CardTitle className="text-base flex items-center gap-2">
-              <Upload className="h-4 w-4 text-primary" /> Upload Study Material
+              <Upload className="h-4 w-4 text-[#5C162E] dark:text-[#F2C6D2]" /> Upload Study Material
             </CardTitle>
           </CardHeader>
           <CardContent>

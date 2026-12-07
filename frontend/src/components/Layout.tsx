@@ -40,7 +40,7 @@ import {
   sendAppNotification,
   subscribeToWebPush,
 } from '../lib/notifications';
-import { cn } from '../lib/utils';
+import { cn, getMediaUrl } from '../lib/utils';
 
 const studentNav = [
   { to: '/student', label: 'Campus Hub', icon: LayoutDashboard },
@@ -336,7 +336,7 @@ export default function Layout() {
             <Button
               variant="ghost"
               size="icon"
-              className="lg:hidden shrink-0 text-white hover:bg-[#1F314D] hover:text-white"
+              className="lg:hidden shrink-0 text-white hover:bg-white/20 hover:text-white"
               aria-label="Toggle navigation menu"
               onClick={() => setSidebarOpen((o) => !o)}
             >
@@ -373,25 +373,25 @@ export default function Layout() {
               onClick={toggleDark}
               aria-label="Toggle color theme"
               title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-[#1F314D] text-[#B5C7EA] hover:text-white transition-colors"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/20 bg-white/15 text-white hover:bg-white/25 transition-colors"
             >
               {dark ? <Sun className="h-4 w-4 text-[#F7BC62]" /> : <Moon className="h-4 w-4" />}
             </button>
 
             <Link
               to={isStudent ? '/student/profile' : '/admin/profile'}
-              className="hidden sm:flex items-center gap-2 rounded-full bg-[#1F314D] px-2.5 py-1 border border-white/10 hover:border-white/35 transition-colors"
+              className="hidden sm:flex items-center gap-2 rounded-full bg-white/15 px-2.5 py-1 border border-white/20 hover:bg-white/25 transition-colors"
               title="Open Profile"
             >
               {user?.avatar_url ? (
                 <img
-                  src={user.avatar_url}
+                  src={getMediaUrl(user.avatar_url)}
                   alt={user.full_name}
                   referrerPolicy="no-referrer"
-                  className="h-6 w-6 rounded-full object-cover border border-[#805600]"
+                  className="h-6 w-6 rounded-full object-cover border border-white/40"
                 />
               ) : (
-                <div className="h-6 w-6 rounded-full bg-[#805600] text-white text-xs font-bold flex items-center justify-center">
+                <div className="h-6 w-6 rounded-full bg-[#8C2345] text-white text-xs font-bold flex items-center justify-center">
                   {(user?.full_name || 'U').charAt(0).toUpperCase()}
                 </div>
               )}
@@ -406,7 +406,7 @@ export default function Layout() {
                 logout();
                 navigate(isStudent ? '/login/student' : '/login/admin', { replace: true });
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#1F314D] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#805600] transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/15 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/25 transition-colors"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Logout</span>
@@ -419,24 +419,24 @@ export default function Layout() {
         {/* Desktop Slim Glass Pen Sidebar (both Student & Admin portals) */}
         <aside
           aria-label="Portal navigation"
-          className="hidden lg:flex lg:flex-col items-center fixed left-4 top-20 bottom-4 z-30 w-[68px] rounded-full border border-white/25 bg-[#3B1E23]/55 dark:bg-[#1E0F14]/65 backdrop-blur-2xl text-white py-3 shadow-[0_20px_50px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.28)]"
+          className="hidden lg:flex lg:flex-col items-center fixed left-4 top-20 bottom-4 z-30 w-[64px] rounded-full border border-white/25 bg-[#3B1E23]/55 dark:bg-[#1E0F14]/65 backdrop-blur-2xl text-white py-2.5 shadow-[0_20px_50px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.28)]"
         >
           {/* Compact Avatar Bubble with High-Contrast Hover Card & Click-to-Profile */}
-          <div className="group relative mb-3 pb-3 border-b border-white/15 flex justify-center w-full">
+          <div className="group relative mb-2 pb-2 border-b border-white/15 flex justify-center w-full shrink-0">
             <Link
               to={isStudent ? '/student/profile' : '/admin/profile'}
               aria-label="Open Profile"
               className="block rounded-full"
             >
               <motion.div
-                whileHover={{ scale: 1.15 }}
+                whileHover={{ scale: 1.12 }}
                 whileTap={{ scale: 0.94 }}
                 transition={{ type: 'spring', stiffness: 420, damping: 18 }}
-                className="h-10 w-10 rounded-full bg-white/15 border border-white/35 flex items-center justify-center text-sm font-bold text-white shadow-md cursor-pointer overflow-hidden hover:border-white"
+                className="h-9 w-9 rounded-full bg-white/15 border border-white/35 flex items-center justify-center text-sm font-bold text-white shadow-md cursor-pointer overflow-hidden hover:border-white"
               >
                 {user?.avatar_url ? (
                   <img
-                    src={user.avatar_url}
+                    src={getMediaUrl(user.avatar_url)}
                     alt={user.full_name}
                     referrerPolicy="no-referrer"
                     className="h-full w-full object-cover"
@@ -459,7 +459,7 @@ export default function Layout() {
           </div>
 
           {/* Slim Pen Icon Rail with Bubble Hover Animations */}
-          <nav className="flex-1 flex flex-col items-center justify-start gap-2 w-full px-2 overflow-visible">
+          <nav className="flex-1 flex flex-col items-center justify-start gap-1 w-full px-1.5 overflow-visible">
             {nav.map((item) => {
               const Icon = item.icon;
               const active =
@@ -471,7 +471,7 @@ export default function Layout() {
                   key={item.to}
                   to={item.to}
                   aria-label={item.label}
-                  className="group relative flex items-center justify-center w-11 h-11 shrink-0"
+                  className="group relative flex items-center justify-center w-9 h-9 shrink-0"
                 >
                   {active && (
                     <motion.span
@@ -481,17 +481,17 @@ export default function Layout() {
                     />
                   )}
                   <motion.div
-                    whileHover={{ scale: 1.24, y: -2 }}
+                    whileHover={{ scale: 1.2, y: -1 }}
                     whileTap={{ scale: 0.92 }}
                     transition={{ type: 'spring', stiffness: 450, damping: 16 }}
                     className={cn(
-                      'relative z-10 flex items-center justify-center w-11 h-11 rounded-full transition-colors duration-200',
+                      'relative z-10 flex items-center justify-center w-9 h-9 rounded-full transition-colors duration-200',
                       active
                         ? 'text-[#1F1A1C]'
                         : 'text-white/80 group-hover:text-white group-hover:bg-white/20 group-hover:border group-hover:border-white/35 group-hover:shadow-[0_0_22px_rgba(255,255,255,0.32)]'
                     )}
                   >
-                    <Icon className="h-[19px] w-[19px]" />
+                    <Icon className="h-[17px] w-[17px]" />
                   </motion.div>
 
                   {/* Floating Glass Bubble Tooltip */}

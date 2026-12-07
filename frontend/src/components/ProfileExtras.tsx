@@ -149,7 +149,7 @@ export function ShareAppQRCard() {
       <CardHeader className="pb-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2 text-lg">
-            <QrCode className="h-5 w-5 text-primary" />
+            <QrCode className="h-5 w-5 text-[#5C162E] dark:text-[#F2C6D2]" />
             Share KRMU Campus App QR
           </CardTitle>
           <div className="flex rounded-xl bg-white/50 dark:bg-white/10 p-1 border border-white/40">
