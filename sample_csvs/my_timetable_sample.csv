@@ -1,0 +1,35 @@
+day,start_time,end_time,course_code,course_name,room_number,faculty_name
+Monday,08:30,09:30,MAT-301,Discrete Mathematics,A-103,Prof. Rajesh Kulkarni
+Monday,09:30,10:30,CSE-301,Design and Analysis of Algorithms,A-101,Dr. Ritu Sharma
+Monday,10:30,11:30,CSE-302,Operating Systems,A-102,Prof. Ankit Verma
+Monday,11:45,12:45,AIML-305,Machine Learning Fundamentals,B-202,Dr. Siddharth Kapoor
+Monday,13:30,15:30,CSE-311L,Algorithms & OS Lab,B-105,Prof. Ankit Verma
+Monday,15:30,16:30,HUM-301,Technical Communication & Ethics,C-102,Dr. Meera Joshi
+Tuesday,08:30,09:30,CSE-307,Compiler Design,A-104,Dr. Vikram Chauhan
+Tuesday,09:30,10:30,CSE-303,Database Management Systems,A-101,Dr. Neha Gupta
+Tuesday,10:30,11:30,CSE-304,Computer Networks,B-301,Prof. Karan Mehta
+Tuesday,11:45,12:45,MAT-302,Probability and Statistics,A-103,Dr. Kavita Rao
+Tuesday,13:30,15:30,AIML-313L,Python & ML Lab,B-202,Dr. Siddharth Kapoor
+Tuesday,15:30,16:30,MGT-302,Engineering Economics & Management,C-105,Prof. Rohit Khanna
+Wednesday,08:30,09:30,CSE-308,Cloud Computing & DevOps,B-302,Prof. Sneha Bansal
+Wednesday,09:30,10:30,CSE-301,Design and Analysis of Algorithms,A-101,Dr. Ritu Sharma
+Wednesday,10:30,11:30,CSE-306,Software Engineering & Agile,B-301,Prof. Priya Nair
+Wednesday,11:45,12:45,CSE-302,Operating Systems,A-102,Prof. Ankit Verma
+Wednesday,13:30,15:30,CSE-312L,DBMS & SQL Lab,B-106,Dr. Neha Gupta
+Wednesday,15:30,16:30,CSE-309,Web Technologies & React,B-304,Prof. Arjun Malhotra
+Thursday,08:30,09:30,CYB-310,Information & Network Security,C-201,Dr. Vikram Chauhan
+Thursday,09:30,10:30,AIML-305,Machine Learning Fundamentals,B-202,Dr. Siddharth Kapoor
+Thursday,10:30,11:30,CSE-303,Database Management Systems,A-101,Dr. Neha Gupta
+Thursday,11:45,12:45,CSE-304,Computer Networks,B-301,Prof. Karan Mehta
+Thursday,13:30,15:30,CSE-314L,Full Stack Web Lab,B-107,Prof. Arjun Malhotra
+Thursday,15:30,16:30,MAT-302,Probability and Statistics,A-103,Dr. Kavita Rao
+Friday,08:30,09:30,MAT-301,Discrete Mathematics,A-103,Prof. Rajesh Kulkarni
+Friday,09:30,10:30,CSE-306,Software Engineering & Agile,B-301,Prof. Priya Nair
+Friday,10:30,11:30,CSE-301,Design and Analysis of Algorithms,A-101,Dr. Ritu Sharma
+Friday,11:45,12:45,CSE-308,Cloud Computing & DevOps,B-302,Prof. Sneha Bansal
+Friday,13:30,14:30,CSE-309,Web Technologies & React,B-304,Prof. Arjun Malhotra
+Friday,14:30,15:30,HUM-301,Technical Communication & Ethics,C-102,Dr. Meera Joshi
+Friday,15:30,16:30,CSE-398,Minor Project Phase II,A-204,Dr. Ritu Sharma
+Saturday,09:30,11:30,CSE-399,Competitive Coding & Aptitude,A-204,Prof. Tarun Saxena
+Saturday,11:45,12:45,CYB-310,Information & Network Security,C-201,Dr. Vikram Chauhan
+Saturday,13:30,15:00,CSE-398,Minor Project Review & Mentoring,B-205,Dr. Neha Gupta

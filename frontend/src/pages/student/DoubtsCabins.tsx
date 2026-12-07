@@ -213,7 +213,7 @@ export default function DoubtsCabins() {
               onChange={(e) => setQuery(e.target.value)}
             />
           </div>
-          {tab === 'cabins' && (
+          {tab === 'cabins' && isStaff && (
             <div className="flex flex-wrap gap-2">
               <Button
                 type="button"

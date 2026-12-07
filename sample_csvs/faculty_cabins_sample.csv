@@ -1,0 +1,25 @@
+name,department,designation,cabin_number,block,status,office_hours,note
+Dr. Ritu Sharma,CSE,Professor & HOD,A-210,A-Block,available,09:30 AM - 04:30 PM,Available for minor project & DAA doubts
+Prof. Ankit Verma,CSE,Assistant Professor,B-112,B-Block,in_lecture,10:00 AM - 04:00 PM,Taking OS lecture in A-102
+Dr. Neha Gupta,AI & ML,Associate Professor,B-208,B-Block,available,09:30 AM - 04:30 PM,Open for DBMS & ML research guidance
+Prof. Karan Mehta,Computer Networks,Assistant Professor,C-103,C-Block,busy,11:00 AM - 04:00 PM,In department accreditation meeting
+Dr. Siddharth Kapoor,AI & ML,Professor,B-215,B-Block,available,10:00 AM - 04:30 PM,Available in AI Lab / Cabin B-215
+Prof. Priya Nair,Software Engineering,Assistant Professor,A-218,A-Block,available,09:30 AM - 03:30 PM,Reviewing sprint documentation
+Dr. Meera Joshi,Humanities,Associate Professor,C-109,C-Block,away,10:00 AM - 02:00 PM,On academic seminar duty today
+Prof. Rajesh Kulkarni,Mathematics,Assistant Professor,A-114,A-Block,available,09:30 AM - 04:00 PM,Available for Discrete Math doubts
+Dr. Vikram Chauhan,Cyber Security,Associate Professor,B-309,B-Block,in_lecture,10:30 AM - 04:30 PM,In Cyber Security Lab B-106
+Prof. Sneha Bansal,Cloud & DevOps,Assistant Professor,B-221,B-Block,available,09:30 AM - 04:00 PM,Open for Cloud & Docker mentoring
+Prof. Arjun Malhotra,Web Engineering,Assistant Professor,B-118,B-Block,available,10:00 AM - 04:30 PM,Reviewing React & Full Stack projects
+Dr. Kavita Rao,Mathematics,Associate Professor,A-116,A-Block,busy,09:30 AM - 03:30 PM,Evaluating mid-term answer scripts
+Prof. Rohit Khanna,Management,Assistant Professor,C-115,C-Block,available,10:00 AM - 04:00 PM,Available for Economics & Startup mentoring
+Prof. Tarun Saxena,Competitive Coding,Assistant Professor,A-214,A-Block,available,09:30 AM - 05:00 PM,Mock interviews & DSA practice open
+Prof. Deepak Yadav,IoT & Robotics,Assistant Professor,C-206,C-Block,in_lecture,09:30 AM - 04:00 PM,In Embedded & IoT Lab C-204
+Dr. Sunita Verma,Media & Comm,Professor & Dean,A-301,A-Block,busy,10:00 AM - 04:00 PM,Academic council review until 3 PM
+Dr. Ananya Sen,Legal Studies,Associate Professor,D-105,D-Block,available,09:30 AM - 04:00 PM,Open for Cyber Law & IPR queries
+Dr. Vivek Tiwari,Data Science,Associate Professor,B-219,B-Block,available,10:00 AM - 04:30 PM,Available for Big Data & Spark doubts
+Prof. Pooja Arora,CSE,Assistant Professor,A-212,A-Block,away,09:30 AM - 04:00 PM,On medical leave today
+Prof. Manish Bhatia,Electronics,Assistant Professor,C-107,C-Block,available,10:00 AM - 04:00 PM,Available for Digital Logic & VLSI doubts
+Dr. Shalini Menon,Biotech & Sciences,Professor,D-204,D-Block,available,09:30 AM - 04:30 PM,Open for research paper reviews
+Prof. Gaurav Chhabra,CSE,Assistant Professor,B-115,B-Block,in_lecture,10:00 AM - 04:00 PM,Taking Java Lab in B-107
+Dr. Harpreet Gill,AI & ML,Associate Professor,B-211,B-Block,available,09:30 AM - 04:00 PM,Available for Deep Learning & NLP projects
+Prof. Nidhi Agarwal,Management,Assistant Professor,C-118,C-Block,busy,10:30 AM - 04:00 PM,Placement cell coordination call

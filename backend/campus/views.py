@@ -15,6 +15,31 @@ from rest_framework.response import Response
 
 from todos.models import CampusXPBonus, StudentTask
 from todos.views import _compute_streak_and_badges
+from users.models import User
+
+
+def _is_faculty_or_admin(user) -> bool:
+    return getattr(user, 'role', '') in ('dept_admin', 'super_admin')
+
+
+def _resolve_target_students(request, row: dict):
+    """Resolve student(s) for faculty CSV upload via row student_email/student_id, request param, or batch scope."""
+    stu_email = _pick(row, 'student_email', 'email') or (request.data.get('target_student_email') or '').strip()
+    stu_id = _pick(row, 'student_id', 'roll_no', 'enrollment_no') or (request.data.get('target_student_id') or '').strip()
+    if stu_email:
+        matches = list(User.objects.filter(role=User.Role.STUDENT, is_active=True, email__iexact=stu_email))
+        if matches:
+            return matches
+    if stu_id:
+        matches = list(User.objects.filter(role=User.Role.STUDENT, is_active=True, student_id__iexact=stu_id))
+        if matches:
+            return matches
+    qs = User.objects.filter(role=User.Role.STUDENT, is_active=True)
+    if request.user.role == User.Role.DEPT_ADMIN and request.user.department_id:
+        dept_qs = qs.filter(department_id=request.user.department_id)
+        if dept_qs.exists():
+            return list(dept_qs)
+    return list(qs)
 from .models import (
     CampusRoom,
     DoubtPost,
@@ -376,10 +401,16 @@ def attendance_detail(request, pk):
 @permission_classes([IsAuthenticated])
 @parser_classes([MultiPartParser, FormParser, JSONParser])
 def attendance_import_csv(request):
+    if not _is_faculty_or_admin(request.user):
+        return Response(
+            {'detail': 'Only faculty or department admins can upload attendance CSV files.'},
+            status=status.HTTP_403_FORBIDDEN,
+        )
     rows = _read_csv_rows(request)
     if not rows:
         return Response({'detail': 'No valid CSV rows found.'}, status=status.HTTP_400_BAD_REQUEST)
     imported = 0
+    affected_students = set()
     with transaction.atomic():
         for r in rows:
             code = _pick(r, 'course_code', 'code', 'subject_code').upper()
@@ -392,22 +423,25 @@ def attendance_import_csv(request):
             attended = int(float(_pick(r, 'attended_classes', 'attended', 'present', default='0') or 0))
             target = int(float(_pick(r, 'target_percent', 'target', default='75') or 75))
             faculty = _pick(r, 'faculty_name', 'faculty', 'professor', default='')
-            StudentCourseAttendance.objects.update_or_create(
-                student=request.user,
-                course_code=code[:32],
-                defaults={
-                    'course_name': (name or code)[:160],
-                    'faculty_name': faculty[:120],
-                    'total_classes': max(0, total),
-                    'attended_classes': max(0, min(attended, total if total > 0 else attended)),
-                    'target_percent': max(50, min(95, target)),
-                },
-            )
+            targets = _resolve_target_students(request, r)
+            for stu in targets:
+                StudentCourseAttendance.objects.update_or_create(
+                    student=stu,
+                    course_code=code[:32],
+                    defaults={
+                        'course_name': (name or code)[:160],
+                        'faculty_name': faculty[:120],
+                        'total_classes': max(0, total),
+                        'attended_classes': max(0, min(attended, total if total > 0 else attended)),
+                        'target_percent': max(50, min(95, target)),
+                    },
+                )
+                affected_students.add(stu.id)
             imported += 1
-    qs = StudentCourseAttendance.objects.filter(student=request.user)
     return Response({
         'imported': imported,
-        'results': StudentCourseAttendanceSerializer(qs, many=True).data,
+        'students_updated': len(affected_students),
+        'results': [],
     })
 
 
@@ -435,14 +469,19 @@ def timetable_delete(request, pk):
 @permission_classes([IsAuthenticated])
 @parser_classes([MultiPartParser, FormParser, JSONParser])
 def timetable_import_csv(request):
+    if not _is_faculty_or_admin(request.user):
+        return Response(
+            {'detail': 'Only faculty or department admins can upload timetable CSV files.'},
+            status=status.HTTP_403_FORBIDDEN,
+        )
     rows = _read_csv_rows(request)
     if not rows:
         return Response({'detail': 'No valid CSV rows found.'}, status=status.HTTP_400_BAD_REQUEST)
     replace = str(request.data.get('replace', 'false')).lower() == 'true'
     imported = 0
+    cleared_students = set()
+    affected_students = set()
     with transaction.atomic():
-        if replace:
-            PersonalTimetableSlot.objects.filter(student=request.user).delete()
         for r in rows:
             code = _pick(r, 'course_code', 'code', 'subject_code', default='CLASS').upper()
             name = _pick(r, 'course_name', 'subject', 'subject_name', default=code)
@@ -451,21 +490,27 @@ def timetable_import_csv(request):
             et = _parse_time(_pick(r, 'end_time', 'end', 'to', default='10:00'))
             room = _pick(r, 'room_number', 'room', 'lab', default='')
             fac = _pick(r, 'faculty_name', 'faculty', 'professor', default='')
-            PersonalTimetableSlot.objects.create(
-                student=request.user,
-                day_of_week=day,
-                start_time=st,
-                end_time=et,
-                course_code=code[:32],
-                course_name=name[:160],
-                room_number=room[:40],
-                faculty_name=fac[:120],
-            )
+            targets = _resolve_target_students(request, r)
+            for stu in targets:
+                if replace and stu.id not in cleared_students:
+                    PersonalTimetableSlot.objects.filter(student=stu).delete()
+                    cleared_students.add(stu.id)
+                PersonalTimetableSlot.objects.create(
+                    student=stu,
+                    day_of_week=day,
+                    start_time=st,
+                    end_time=et,
+                    course_code=code[:32],
+                    course_name=name[:160],
+                    room_number=room[:40],
+                    faculty_name=fac[:120],
+                )
+                affected_students.add(stu.id)
             imported += 1
-    qs = PersonalTimetableSlot.objects.filter(student=request.user)
     return Response({
         'imported': imported,
-        'results': PersonalTimetableSlotSerializer(qs, many=True).data,
+        'students_updated': len(affected_students),
+        'results': [],
     })
 
 
@@ -543,6 +588,11 @@ def rooms_live_finder(request):
 @permission_classes([IsAuthenticated])
 @parser_classes([MultiPartParser, FormParser, JSONParser])
 def rooms_import_csv(request):
+    if not _is_faculty_or_admin(request.user):
+        return Response(
+            {'detail': 'Only faculty or department admins can upload the university room timetable CSV.'},
+            status=status.HTTP_403_FORBIDDEN,
+        )
     rows = _read_csv_rows(request)
     if not rows:
         return Response({'detail': 'No valid CSV rows found.'}, status=status.HTTP_400_BAD_REQUEST)
@@ -682,6 +732,11 @@ def cabins_list_create(request):
 @api_view(['PATCH'])
 @permission_classes([IsAuthenticated])
 def cabin_update_status(request, pk):
+    if not _is_faculty_or_admin(request.user):
+        return Response(
+            {'detail': 'Only faculty or department admins can update cabin availability.'},
+            status=status.HTTP_403_FORBIDDEN,
+        )
     obj = get_object_or_404(FacultyCabin, pk=pk)
     new_status = request.data.get('status')
     if new_status in dict(FacultyCabin.CabinStatus.choices):
@@ -697,6 +752,11 @@ def cabin_update_status(request, pk):
 @permission_classes([IsAuthenticated])
 @parser_classes([MultiPartParser, FormParser, JSONParser])
 def cabins_import_csv(request):
+    if not _is_faculty_or_admin(request.user):
+        return Response(
+            {'detail': 'Only faculty or department admins can upload faculty cabins CSV.'},
+            status=status.HTTP_403_FORBIDDEN,
+        )
     rows = _read_csv_rows(request)
     if not rows:
         return Response({'detail': 'No valid CSV rows found.'}, status=status.HTTP_400_BAD_REQUEST)

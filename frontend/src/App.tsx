@@ -122,6 +122,7 @@ function AppRoutes() {
         }
       >
         <Route index element={<AdminDashboard />} />
+        <Route path="attendance" element={<AttendanceTimetable />} />
         <Route path="rooms" element={<RoomFinder />} />
         <Route path="study-hub" element={<StudyHub />} />
         <Route path="doubts" element={<DoubtsCabins />} />

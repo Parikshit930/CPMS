@@ -59,6 +59,7 @@ const studentNav = [
 
 const adminNavFull = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/admin/attendance', label: 'Attendance & TT CSV', icon: CalendarCheck2 },
   { to: '/admin/rooms', label: 'Room & Lab CSV', icon: DoorOpen },
   { to: '/admin/study-hub', label: 'Study Hub & PYQs', icon: BookOpen },
   { to: '/admin/doubts', label: 'Cabins & Doubts', icon: HelpCircle },
@@ -77,6 +78,7 @@ const adminNavFull = [
 
 const adminNavDept = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/admin/attendance', label: 'Attendance & TT CSV', icon: CalendarCheck2 },
   { to: '/admin/rooms', label: 'Room & Lab CSV', icon: DoorOpen },
   { to: '/admin/study-hub', label: 'Study Hub & PYQs', icon: BookOpen },
   { to: '/admin/doubts', label: 'Cabins & Doubts', icon: HelpCircle },

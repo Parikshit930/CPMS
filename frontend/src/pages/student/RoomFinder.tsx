@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { CheckCircle2, Clock, DoorOpen, Download, FileSpreadsheet, Lock, Upload } from 'lucide-react';
 import { campusApi } from '../../lib/api';
+import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../components/Toast';
 import { Card, CardContent } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
@@ -32,7 +33,9 @@ const DAYS = [
 ];
 
 export default function RoomFinder() {
+  const { user } = useAuth();
   const { addToast } = useToast();
+  const isStaff = user?.role === 'dept_admin' || user?.role === 'super_admin';
   const [rooms, setRooms] = useState<LiveRoom[]>([]);
   const [blocks, setBlocks] = useState<string[]>([]);
   const [freeCount, setFreeCount] = useState(0);
@@ -110,15 +113,17 @@ export default function RoomFinder() {
             {freeCount} of {totalCount} rooms free {checkedTime ? `at ${checkedTime}` : 'right now'} — powered by university timetable data.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button type="button" size="sm" variant="outline" onClick={downloadTemplate} className="gap-1.5">
-            <Download className="h-3.5 w-3.5" /> Timetable CSV
-          </Button>
-          <Button type="button" size="sm" onClick={() => csvRef.current?.click()} className="gap-1.5">
-            <Upload className="h-3.5 w-3.5" /> Upload University CSV
-          </Button>
-          <input ref={csvRef} type="file" accept=".csv,text/csv" className="hidden" onChange={handleUploadCsv} />
-        </div>
+        {isStaff && (
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" size="sm" variant="outline" onClick={downloadTemplate} className="gap-1.5">
+              <Download className="h-3.5 w-3.5" /> Timetable CSV
+            </Button>
+            <Button type="button" size="sm" onClick={() => csvRef.current?.click()} className="gap-1.5">
+              <Upload className="h-3.5 w-3.5" /> Upload University CSV
+            </Button>
+            <input ref={csvRef} type="file" accept=".csv,text/csv" className="hidden" onChange={handleUploadCsv} />
+          </div>
+        )}
       </div>
 
       {/* Filters */}

@@ -1,0 +1,52 @@
+room_number,block,room_type,capacity,day,start_time,end_time,course_code,department,faculty_name
+A-101,A-Block,classroom,60,Monday,09:30,10:30,CSE-301,SOET,Dr. Ritu Sharma
+A-101,A-Block,classroom,60,Tuesday,09:30,10:30,CSE-303,SOET,Dr. Neha Gupta
+A-101,A-Block,classroom,60,Wednesday,09:30,10:30,CSE-301,SOET,Dr. Ritu Sharma
+A-101,A-Block,classroom,60,Thursday,10:30,11:30,CSE-303,SOET,Dr. Neha Gupta
+A-101,A-Block,classroom,60,Friday,10:30,11:30,CSE-301,SOET,Dr. Ritu Sharma
+A-102,A-Block,classroom,60,Monday,10:30,11:30,CSE-302,SOET,Prof. Ankit Verma
+A-102,A-Block,classroom,60,Wednesday,11:45,12:45,CSE-302,SOET,Prof. Ankit Verma
+A-102,A-Block,classroom,60,Thursday,11:45,12:45,CSE-204,SOET,Prof. Tarun Saxena
+A-103,A-Block,classroom,55,Monday,08:30,09:30,MAT-301,SBAS,Prof. Rajesh Kulkarni
+A-103,A-Block,classroom,55,Tuesday,11:45,12:45,MAT-302,SBAS,Dr. Kavita Rao
+A-103,A-Block,classroom,55,Thursday,15:30,16:30,MAT-302,SBAS,Dr. Kavita Rao
+A-103,A-Block,classroom,55,Friday,08:30,09:30,MAT-301,SBAS,Prof. Rajesh Kulkarni
+A-104,A-Block,classroom,60,Tuesday,08:30,09:30,CSE-307,SOET,Dr. Vikram Chauhan
+A-104,A-Block,classroom,60,Wednesday,14:00,15:00,ECE-201,SOET,Prof. Deepak Yadav
+A-204,A-Block,seminar_hall,140,Friday,15:30,16:30,CSE-398,SOET,Dr. Ritu Sharma
+A-204,A-Block,seminar_hall,140,Saturday,09:30,11:30,CSE-399,SOET,Prof. Tarun Saxena
+A-205,A-Block,seminar_hall,120,Tuesday,11:00,13:00,SOMC-101,SOMC,Dr. Sunita Verma
+A-205,A-Block,seminar_hall,120,Thursday,14:00,16:00,MBA-402,SOMC,Prof. Rohit Khanna
+B-105,B-Block,lab,45,Monday,13:30,15:30,CSE-311L,SOET,Prof. Ankit Verma
+B-105,B-Block,lab,45,Tuesday,10:00,12:00,CSE-210L,SOET,Prof. Karan Mehta
+B-105,B-Block,lab,45,Friday,11:00,13:00,CSE-110L,SOET,Prof. Tarun Saxena
+B-106,B-Block,lab,45,Wednesday,13:30,15:30,CSE-312L,SOET,Dr. Neha Gupta
+B-106,B-Block,lab,45,Thursday,10:00,12:00,CYB-210L,SOET,Dr. Vikram Chauhan
+B-107,B-Block,lab,40,Monday,10:00,12:00,WEB-101L,SOET,Prof. Arjun Malhotra
+B-107,B-Block,lab,40,Thursday,13:30,15:30,CSE-314L,SOET,Prof. Arjun Malhotra
+B-202,B-Block,lab,40,Monday,11:45,12:45,AIML-305,SOET,Dr. Siddharth Kapoor
+B-202,B-Block,lab,40,Tuesday,13:30,15:30,AIML-313L,SOET,Dr. Siddharth Kapoor
+B-202,B-Block,lab,40,Thursday,09:30,10:30,AIML-305,SOET,Dr. Siddharth Kapoor
+B-205,B-Block,study_zone,28,Saturday,13:30,15:00,CSE-398,SOET,Dr. Neha Gupta
+B-301,B-Block,classroom,55,Tuesday,10:30,11:30,CSE-304,SOET,Prof. Karan Mehta
+B-301,B-Block,classroom,55,Wednesday,10:30,11:30,CSE-306,SOET,Prof. Priya Nair
+B-301,B-Block,classroom,55,Thursday,11:45,12:45,CSE-304,SOET,Prof. Karan Mehta
+B-301,B-Block,classroom,55,Friday,09:30,10:30,CSE-306,SOET,Prof. Priya Nair
+B-302,B-Block,classroom,60,Wednesday,08:30,09:30,CSE-308,SOET,Prof. Sneha Bansal
+B-302,B-Block,classroom,60,Friday,11:45,12:45,CSE-308,SOET,Prof. Sneha Bansal
+B-304,B-Block,classroom,55,Wednesday,15:30,16:30,CSE-309,SOET,Prof. Arjun Malhotra
+B-304,B-Block,classroom,55,Friday,13:30,14:30,CSE-309,SOET,Prof. Arjun Malhotra
+C-102,C-Block,classroom,50,Monday,15:30,16:30,HUM-301,SOHS,Dr. Meera Joshi
+C-102,C-Block,classroom,50,Friday,14:30,15:30,HUM-301,SOHS,Dr. Meera Joshi
+C-104,C-Block,study_zone,32,Monday,16:00,17:00,CLUB-101,Student Council,Quiet Hours
+C-105,C-Block,classroom,50,Tuesday,15:30,16:30,MGT-302,SOMC,Prof. Rohit Khanna
+C-201,C-Block,classroom,60,Thursday,08:30,09:30,CYB-310,SOET,Dr. Vikram Chauhan
+C-201,C-Block,classroom,60,Saturday,11:45,12:45,CYB-310,SOET,Dr. Vikram Chauhan
+C-204,C-Block,lab,35,Tuesday,10:00,12:00,IOT-202L,SOET,Prof. Deepak Yadav
+C-204,C-Block,lab,35,Friday,14:00,16:00,ROB-301L,SOET,Prof. Deepak Yadav
+D-101,D-Block,classroom,70,Monday,11:00,12:00,LAW-105,SOLS,Dr. Ananya Sen
+D-101,D-Block,classroom,70,Wednesday,11:00,12:00,LAW-105,SOLS,Dr. Ananya Sen
+D-202,D-Block,seminar_hall,100,Wednesday,15:00,17:00,MOOT-101,SOLS,Dr. Ananya Sen
+LIB-1F,Central Library,study_zone,90,,,,SILENT-ZONE,Central Library,Open All Day
+LIB-2F,Central Library,study_zone,80,,,,GROUP-STUDY,Central Library,Open All Day
+LIB-3F,Central Library,study_zone,60,,,,RESEARCH-POD,Central Library,Open All Day

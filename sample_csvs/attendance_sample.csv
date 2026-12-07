@@ -1,0 +1,21 @@
+course_code,course_name,total_classes,attended_classes,target_percent,faculty_name
+CSE-301,Design and Analysis of Algorithms,36,31,75,Dr. Ritu Sharma
+CSE-302,Operating Systems,34,24,75,Prof. Ankit Verma
+CSE-303,Database Management Systems,32,28,75,Dr. Neha Gupta
+CSE-304,Computer Networks,30,20,75,Prof. Karan Mehta
+AIML-305,Machine Learning Fundamentals,28,25,75,Dr. Siddharth Kapoor
+CSE-306,Software Engineering & Agile,26,22,75,Prof. Priya Nair
+CSE-307,Compiler Design,24,16,75,Dr. Vikram Chauhan
+CSE-308,Cloud Computing & DevOps,22,19,75,Prof. Sneha Bansal
+CSE-309,Web Technologies & React,28,26,75,Prof. Arjun Malhotra
+CYB-310,Information & Network Security,20,14,75,Dr. Vikram Chauhan
+CSE-311L,Algorithms & OS Lab,16,15,75,Prof. Ankit Verma
+CSE-312L,DBMS & SQL Lab,16,11,75,Dr. Neha Gupta
+AIML-313L,Python & ML Lab,14,13,75,Dr. Siddharth Kapoor
+CSE-314L,Full Stack Web Lab,14,12,75,Prof. Arjun Malhotra
+MAT-301,Discrete Mathematics,30,21,75,Prof. Rajesh Kulkarni
+MAT-302,Probability and Statistics,28,19,75,Dr. Kavita Rao
+HUM-301,Technical Communication & Ethics,20,17,75,Dr. Meera Joshi
+MGT-302,Engineering Economics & Management,18,15,75,Prof. Rohit Khanna
+CSE-398,Minor Project Phase II,12,12,75,Dr. Ritu Sharma
+CSE-399,Competitive Coding & Aptitude,16,11,75,Prof. Tarun Saxena

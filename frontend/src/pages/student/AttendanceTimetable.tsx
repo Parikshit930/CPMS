@@ -12,6 +12,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { campusApi } from '../../lib/api';
+import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../components/Toast';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
@@ -58,8 +59,11 @@ function downloadSampleCsv(filename: string, content: string) {
 }
 
 export default function AttendanceTimetable() {
+  const { user } = useAuth();
   const { addToast } = useToast();
+  const isStaff = user?.role === 'dept_admin' || user?.role === 'super_admin';
   const [tab, setTab] = useState<'attendance' | 'timetable'>('attendance');
+  const [targetStudentEmail, setTargetStudentEmail] = useState('');
   const [courses, setCourses] = useState<AttendanceCourse[]>([]);
   const [slots, setSlots] = useState<TimetableSlot[]>([]);
   const [loading, setLoading] = useState(true);
@@ -149,9 +153,10 @@ export default function AttendanceTimetable() {
     try {
       const fd = new FormData();
       fd.append('file', file);
+      if (targetStudentEmail.trim()) fd.append('target_student_email', targetStudentEmail.trim());
       const { data } = await campusApi.attendanceImportCsv(fd);
-      setCourses(data.results || []);
-      addToast(`Imported ${data.imported} courses from CSV!`, 'success');
+      addToast(`Imported ${data.imported} subjects for ${data.students_updated ?? 1} student(s)!`, 'success');
+      loadAll();
     } catch {
       addToast('CSV import failed. Check column headers.', 'error');
     } finally {
@@ -198,9 +203,10 @@ export default function AttendanceTimetable() {
     try {
       const fd = new FormData();
       fd.append('file', file);
+      if (targetStudentEmail.trim()) fd.append('target_student_email', targetStudentEmail.trim());
       const { data } = await campusApi.timetableImportCsv(fd);
-      setSlots(data.results || []);
-      addToast(`Imported ${data.imported} classes from CSV!`, 'success');
+      addToast(`Imported ${data.imported} timetable slots for ${data.students_updated ?? 1} student(s)!`, 'success');
+      loadAll();
     } catch {
       addToast('Timetable CSV import failed.', 'error');
     } finally {
@@ -249,53 +255,61 @@ export default function AttendanceTimetable() {
 
       {tab === 'attendance' ? (
         <div className="space-y-6">
-          {/* CSV Auto-Import Bar */}
-          <Card className="glass-box">
-            <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                  <FileSpreadsheet className="h-5 w-5" />
+          {/* CSV Auto-Import Bar (Faculty / Department Only) */}
+          {isStaff && (
+            <Card className="glass-box">
+              <CardContent className="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="h-10 w-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                    <FileSpreadsheet className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold">Faculty / Department: Auto-Import Attendance CSV</p>
+                    <p className="text-xs text-slate-600 dark:text-slate-300">
+                      Columns: course_code, course_name, total_classes, attended_classes, target_percent, faculty_name (optional: student_email)
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-sm font-semibold">Auto-Import Attendance via CSV</p>
-                  <p className="text-xs text-slate-600 dark:text-slate-300">
-                    Columns: course_code, course_name, total_classes, attended_classes, target_percent, faculty_name
-                  </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Input
+                    className="w-56 h-8 text-xs"
+                    placeholder="Student email (blank = all dept)"
+                    value={targetStudentEmail}
+                    onChange={(e) => setTargetStudentEmail(e.target.value)}
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() =>
+                      downloadSampleCsv(
+                        'attendance_sample.csv',
+                        'course_code,course_name,total_classes,attended_classes,target_percent,faculty_name\nCSE-301,Design & Analysis of Algorithms,24,20,75,Dr. Ritu Sharma\nCSE-305,Operating Systems,22,15,75,Prof. Ankit Verma\nAIML-302,Machine Learning,18,16,75,Dr. Neha Gupta\n'
+                      )
+                    }
+                    className="gap-1.5"
+                  >
+                    <Download className="h-3.5 w-3.5" /> Sample CSV
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => attCsvRef.current?.click()}
+                    className="gap-1.5"
+                  >
+                    <Upload className="h-3.5 w-3.5" /> Upload CSV
+                  </Button>
+                  <input
+                    ref={attCsvRef}
+                    type="file"
+                    accept=".csv,text/csv"
+                    className="hidden"
+                    onChange={handleAttendanceCsv}
+                  />
                 </div>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() =>
-                    downloadSampleCsv(
-                      'attendance_sample.csv',
-                      'course_code,course_name,total_classes,attended_classes,target_percent,faculty_name\nCSE-301,Design & Analysis of Algorithms,24,20,75,Dr. Ritu Sharma\nCSE-305,Operating Systems,22,15,75,Prof. Ankit Verma\nAIML-302,Machine Learning,18,16,75,Dr. Neha Gupta\n'
-                    )
-                  }
-                  className="gap-1.5"
-                >
-                  <Download className="h-3.5 w-3.5" /> Sample CSV
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={() => attCsvRef.current?.click()}
-                  className="gap-1.5"
-                >
-                  <Upload className="h-3.5 w-3.5" /> Upload CSV
-                </Button>
-                <input
-                  ref={attCsvRef}
-                  type="file"
-                  accept=".csv,text/csv"
-                  className="hidden"
-                  onChange={handleAttendanceCsv}
-                />
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          )}
 
           <div className="grid gap-6 lg:grid-cols-12">
             {/* Add Course Form */}
@@ -406,41 +420,49 @@ export default function AttendanceTimetable() {
         </div>
       ) : (
         <div className="space-y-6">
-          <Card className="glass-box">
-            <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-                  <BellRing className="h-5 w-5" />
+          {isStaff && (
+            <Card className="glass-box">
+              <CardContent className="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="h-10 w-10 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                    <BellRing className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold">Faculty / Department: Upload Student Timetable CSV</p>
+                    <p className="text-xs text-slate-600 dark:text-slate-300">
+                      Columns: day, start_time, end_time, course_code, course_name, room_number, faculty_name (optional: student_email)
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-sm font-semibold">10-Minute Lecture Alerts & Timetable CSV</p>
-                  <p className="text-xs text-slate-600 dark:text-slate-300">
-                    Add classes once or upload CSV (day, start_time, end_time, course_code, course_name, room_number, faculty_name).
-                  </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Input
+                    className="w-56 h-8 text-xs"
+                    placeholder="Student email (blank = all dept)"
+                    value={targetStudentEmail}
+                    onChange={(e) => setTargetStudentEmail(e.target.value)}
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() =>
+                      downloadSampleCsv(
+                        'my_timetable_sample.csv',
+                        'day,start_time,end_time,course_code,course_name,room_number,faculty_name\nMonday,09:00,10:00,CSE-301,Algorithms,A-101,Dr. Ritu Sharma\nMonday,10:00,11:00,CSE-305,Operating Systems,B-105,Prof. Ankit Verma\nTuesday,11:00,12:00,AIML-302,Machine Learning,B-202,Dr. Neha Gupta\n'
+                      )
+                    }
+                    className="gap-1.5"
+                  >
+                    <Download className="h-3.5 w-3.5" /> Sample CSV
+                  </Button>
+                  <Button type="button" size="sm" onClick={() => ttCsvRef.current?.click()} className="gap-1.5">
+                    <Upload className="h-3.5 w-3.5" /> Upload CSV
+                  </Button>
+                  <input ref={ttCsvRef} type="file" accept=".csv,text/csv" className="hidden" onChange={handleTimetableCsv} />
                 </div>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() =>
-                    downloadSampleCsv(
-                      'my_timetable_sample.csv',
-                      'day,start_time,end_time,course_code,course_name,room_number,faculty_name\nMonday,09:00,10:00,CSE-301,Algorithms,A-101,Dr. Ritu Sharma\nMonday,10:00,11:00,CSE-305,Operating Systems,B-105,Prof. Ankit Verma\nTuesday,11:00,12:00,AIML-302,Machine Learning,B-202,Dr. Neha Gupta\n'
-                    )
-                  }
-                  className="gap-1.5"
-                >
-                  <Download className="h-3.5 w-3.5" /> Sample CSV
-                </Button>
-                <Button type="button" size="sm" onClick={() => ttCsvRef.current?.click()} className="gap-1.5">
-                  <Upload className="h-3.5 w-3.5" /> Upload CSV
-                </Button>
-                <input ref={ttCsvRef} type="file" accept=".csv,text/csv" className="hidden" onChange={handleTimetableCsv} />
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          )}
 
           <div className="grid gap-6 lg:grid-cols-12">
             <Card className="glass-box lg:col-span-4 h-fit">
