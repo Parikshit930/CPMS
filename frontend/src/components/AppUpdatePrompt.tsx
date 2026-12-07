@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Capacitor } from '@capacitor/core';
+import { Browser } from '@capacitor/browser';
 import { RefreshCw, Download, X } from 'lucide-react';
 import { Button } from './ui/button';
 import { useToast } from './Toast';
+import { sendAppNotification } from '../lib/notifications';
 import { easeSmooth } from '../lib/motion';
 import { APK_DOWNLOAD_URL } from '../lib/appInstall';
 
@@ -50,6 +52,17 @@ export function AppUpdatePrompt() {
       if (!data?.version) return;
       if (data.version !== __APP_VERSION__) {
         setAvailable(data);
+        if (isNative) {
+          const notifKey = `cpms_update_notified_${data.version}`;
+          if (!localStorage.getItem(notifKey)) {
+            localStorage.setItem(notifKey, '1');
+            void sendAppNotification({
+              title: 'CPMS Update Available',
+              body: `Version ${data.version} is live. Open CPMS and tap Download Update to install.`,
+              tag: `cpms-update-${data.version}`,
+            });
+          }
+        }
       }
     } catch {
       // Ignore transient network errors
@@ -105,7 +118,11 @@ export function AppUpdatePrompt() {
 
     if (isNative) {
       const targetUrl = available.apkUrl || APK_DOWNLOAD_URL;
-      window.open(targetUrl, '_blank', 'noopener,noreferrer');
+      try {
+        await Browser.open({ url: targetUrl });
+      } catch {
+        window.open(targetUrl, '_blank', 'noopener,noreferrer');
+      }
       setDismissedVersion(available.version);
       return;
     }
