@@ -150,6 +150,14 @@ export default function RoomFinder() {
 
       {loading ? (
         <Card className="glass-box"><CardContent className="p-8 text-center text-sm">Checking campus timetable...</CardContent></Card>
+      ) : rooms.length === 0 ? (
+        <Card className="glass-box">
+          <CardContent className="p-8 text-center text-sm text-slate-600 dark:text-slate-300">
+            {isStaff
+              ? 'No rooms or university timetable uploaded yet. Click "Upload University CSV" above to populate classrooms & open labs.'
+              : 'No university timetable uploaded yet. Live free rooms & open labs will appear here once your department uploads the schedule.'}
+          </CardContent>
+        </Card>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {rooms.map((rm) => (

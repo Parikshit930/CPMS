@@ -243,6 +243,15 @@ export default function DoubtsCabins() {
       </Card>
 
       {tab === 'cabins' ? (
+        cabins.length === 0 ? (
+          <Card className="glass-box">
+            <CardContent className="p-8 text-center text-sm text-slate-600 dark:text-slate-300">
+              {isStaff
+                ? 'No faculty cabins uploaded yet. Click "Upload CSV" above to publish the faculty cabin directory.'
+                : 'No faculty cabin directory uploaded yet. Live professor availability will appear here once published by your department.'}
+            </CardContent>
+          </Card>
+        ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {cabins.map((c) => {
             const st = STATUS_BADGE[c.status] || STATUS_BADGE.available;
@@ -285,6 +294,7 @@ export default function DoubtsCabins() {
             );
           })}
         </div>
+        )
       ) : (
         <div className="grid gap-6 lg:grid-cols-12">
           <Card className="glass-box lg:col-span-4 h-fit">

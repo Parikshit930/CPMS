@@ -120,61 +120,6 @@ def _pick(row: dict, *keys, default=''):
     return default
 
 
-def _ensure_campus_rooms_seeded():
-    if CampusRoom.objects.exists():
-        return
-    rooms_seed = [
-        ('A-101', 'A-Block', CampusRoom.RoomType.CLASSROOM, 60, 'Smart Board, AC, Wi-Fi'),
-        ('A-102', 'A-Block', CampusRoom.RoomType.CLASSROOM, 60, 'Projector, AC, Wi-Fi'),
-        ('A-204', 'A-Block', CampusRoom.RoomType.SEMINAR_HALL, 120, 'Audio System, Dual Projectors, AC'),
-        ('B-105', 'B-Block', CampusRoom.RoomType.LAB, 45, '45 i7 Workstations, High-Speed LAN'),
-        ('B-202', 'B-Block', CampusRoom.RoomType.LAB, 40, 'AI/ML GPU Lab, Dual Monitors'),
-        ('B-301', 'B-Block', CampusRoom.RoomType.CLASSROOM, 55, 'Projector, Whiteboard, Wi-Fi'),
-        ('C-104', 'C-Block', CampusRoom.RoomType.STUDY_ZONE, 30, 'Silent Reading Pods, Power Outlets'),
-        ('LIB-2F', 'Central Library', CampusRoom.RoomType.STUDY_ZONE, 50, 'Quiet Study Tables, Wi-Fi, Charging'),
-    ]
-    room_objs = {}
-    for num, blk, rtype, cap, fac in rooms_seed:
-        room_objs[num] = CampusRoom.objects.create(
-            room_number=num, block=blk, room_type=rtype, capacity=cap, facilities=fac
-        )
-    slots_seed = [
-        ('A-101', 0, '09:00', '10:00', 'CSE-301', 'SOET', 'Dr. R. Sharma'),
-        ('A-101', 0, '11:00', '12:00', 'CSE-305', 'SOET', 'Prof. A. Verma'),
-        ('A-101', 1, '10:00', '11:00', 'CSE-302', 'SOET', 'Dr. N. Gupta'),
-        ('B-105', 0, '10:00', '12:00', 'CSE-311L', 'SOET', 'Prof. K. Mehta'),
-        ('B-105', 2, '14:00', '16:00', 'CSE-312L', 'SOET', 'Prof. K. Mehta'),
-        ('B-202', 3, '09:00', '11:00', 'AIML-401L', 'SOET', 'Dr. S. Kapoor'),
-        ('A-204', 4, '11:00', '13:00', 'SEM-201', 'SOMC', 'Dr. P. Nair'),
-    ]
-    for rnum, day, st, et, code, dept, fac in slots_seed:
-        UniversityTimetableSlot.objects.create(
-            room=room_objs[rnum],
-            day_of_week=day,
-            start_time=_parse_time(st),
-            end_time=_parse_time(et),
-            course_code=code,
-            department=dept,
-            faculty_name=fac,
-        )
-
-
-def _ensure_cabins_seeded():
-    if FacultyCabin.objects.exists():
-        return
-    seed = [
-        ('Dr. Ritu Sharma', 'CSE', 'Professor & HOD', 'A-210', 'A-Block', FacultyCabin.CabinStatus.AVAILABLE, '10:00 AM - 04:00 PM', 'Open for project reviews'),
-        ('Prof. Ankit Verma', 'CSE', 'Assistant Professor', 'B-112', 'B-Block', FacultyCabin.CabinStatus.IN_LECTURE, '11:00 AM - 03:30 PM', 'In B-105 till 12:00 PM'),
-        ('Dr. Neha Gupta', 'AI & ML', 'Associate Professor', 'B-208', 'B-Block', FacultyCabin.CabinStatus.AVAILABLE, '09:30 AM - 04:30 PM', 'Available for doubt clearing'),
-        ('Prof. Karan Mehta', 'Electronics', 'Assistant Professor', 'C-103', 'C-Block', FacultyCabin.CabinStatus.BUSY, '12:00 PM - 04:00 PM', 'Department committee meeting'),
-    ]
-    for name, dept, desig, cab, blk, st, hrs, note in seed:
-        FacultyCabin.objects.create(
-            name=name, department=dept, designation=desig, cabin_number=cab,
-            block=blk, status=st, office_hours=hrs, note=note
-        )
-
-
 def _auto_tag_lost_found(title: str, description: str, block: str, filename: str = '') -> tuple[str, str]:
     text = f"{title} {description} {filename}".lower()
     tags = []
@@ -282,9 +227,6 @@ def _build_flashcards_for_resource(resource: StudyResource):
 @permission_classes([IsAuthenticated])
 def campus_hub_summary(request):
     """Aggregated live stats for the post-login Glass UI Campus Hub."""
-    _ensure_campus_rooms_seeded()
-    _ensure_cabins_seeded()
-
     now_local = timezone.localtime()
     day_idx = now_local.weekday()
     now_time = now_local.time()
@@ -578,7 +520,6 @@ def timetable_import_csv(request):
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def rooms_live_finder(request):
-    _ensure_campus_rooms_seeded()
     now_local = timezone.localtime()
     day_param = request.query_params.get('day')
     time_param = request.query_params.get('time')
@@ -774,7 +715,6 @@ def flashcard_complete_xp(request):
 @api_view(['GET', 'POST'])
 @permission_classes([IsAuthenticated])
 def cabins_list_create(request):
-    _ensure_cabins_seeded()
     if request.method == 'GET':
         qs = FacultyCabin.objects.all()
         q = (request.query_params.get('q') or '').strip()
