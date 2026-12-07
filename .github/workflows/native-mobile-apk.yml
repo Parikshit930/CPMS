@@ -43,15 +43,9 @@ jobs:
       - name: Configure compact Release APK (arm64 + R8 shrink + debug signing)
         working-directory: mobile/android
         run: |
-          python3 -c "
-          import re
-          gp = open('gradle.properties').read()
-          gp = re.sub(r'^reactNativeArchitectures=.*$', 'reactNativeArchitectures=arm64-v8a', gp, flags=re.M)
-          if 'reactNativeArchitectures=' not in gp:
-              gp += '\nreactNativeArchitectures=arm64-v8a\n'
-          gp += '\nandroid.enableMinifyInReleaseBuilds=true\nandroid.enableShrinkResourcesInReleaseBuilds=true\n'
-          open('gradle.properties', 'w').write(gp)
-          "
+          sed -i 's/^reactNativeArchitectures=.*/reactNativeArchitectures=arm64-v8a/' gradle.properties
+          echo "android.enableMinifyInReleaseBuilds=true" >> gradle.properties
+          echo "android.enableShrinkResourcesInReleaseBuilds=true" >> gradle.properties
 
       - name: Build Android Release APK
         working-directory: mobile/android
