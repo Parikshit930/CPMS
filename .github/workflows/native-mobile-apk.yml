@@ -40,15 +40,29 @@ jobs:
           EXPO_PUBLIC_BUILD_SHA: ${{ github.sha }}
         run: npx expo prebuild --platform android --non-interactive
 
-      - name: Build Android APK
+      - name: Configure compact Release APK (arm64 + R8 shrink + debug signing)
+        working-directory: mobile/android
+        run: |
+          python3 -c "
+          import re
+          gp = open('gradle.properties').read()
+          gp = re.sub(r'^reactNativeArchitectures=.*$', 'reactNativeArchitectures=arm64-v8a', gp, flags=re.M)
+          if 'reactNativeArchitectures=' not in gp:
+              gp += '\nreactNativeArchitectures=arm64-v8a\n'
+          gp += '\nandroid.enableMinifyInReleaseBuilds=true\nandroid.enableShrinkResourcesInReleaseBuilds=true\n'
+          open('gradle.properties', 'w').write(gp)
+          "
+
+      - name: Build Android Release APK
         working-directory: mobile/android
         env:
           EXPO_PUBLIC_API_BASE_URL: ${{ vars.VITE_API_BASE_URL || 'https://krmu-cpms-api.onrender.com/api' }}
           EXPO_PUBLIC_BUILD_SHA: ${{ github.sha }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk ../../krmu-cpms-native.apk
+          ./gradlew assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk ../../krmu-cpms-native.apk
+          ls -lh ../../krmu-cpms-native.apk
 
       - name: Upload Native APK artifact
         uses: actions/upload-artifact@v4
@@ -61,5 +75,5 @@ jobs:
         with:
           tag_name: mobile-latest
           name: KRMU CPMS Native Android App (Latest)
-          body: Direct installable React Native (Expo) Android APK built automatically from `main`.
+          body: Direct installable React Native (Expo) Release Android APK built automatically from `main`.
           files: krmu-cpms-native.apk
