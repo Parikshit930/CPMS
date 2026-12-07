@@ -102,6 +102,11 @@ export default function GoogleSignInButton({
         res.is_new_user ? 'Account created & signed in with Google!' : 'Signed in with Google!',
         'success'
       );
+      const mobileRedirect = new URLSearchParams(window.location.search).get('mobile_redirect');
+      if (mobileRedirect === 'krmucpms://auth') {
+        window.location.href = `krmucpms://auth?access=${encodeURIComponent(res.access)}&refresh=${encodeURIComponent(res.refresh)}`;
+        return;
+      }
       navigate(res.role === 'student' ? '/student' : '/admin', { replace: true });
     } catch (err: unknown) {
       const e = err as {

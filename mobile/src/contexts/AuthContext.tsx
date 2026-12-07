@@ -27,6 +27,7 @@ type AuthContextType = {
   loading: boolean;
   signIn: (email: string, password: string, portal: 'student' | 'admin') => Promise<void>;
   signInWithGoogle: (accessToken: string, portal: 'student' | 'admin') => Promise<void>;
+  completeExternalSession: (access: string, refresh: string) => Promise<void>;
   signUpStudent: (data: {
     email: string;
     full_name: string;
@@ -92,6 +93,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     registerExpoPushToken().catch(() => {});
   };
 
+  const completeExternalSession = async (access: string, refresh: string) => {
+    await saveAuthSession(access, refresh, {});
+    const res = await authApi.me();
+    await saveAuthSession(access, refresh, res.data);
+    setUser(res.data);
+    registerExpoPushToken().catch(() => {});
+  };
+
   const signUpStudent = async (data: {
     email: string;
     full_name: string;
@@ -117,7 +126,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, signIn, signInWithGoogle, signUpStudent, signOut, refreshUser }}>
+    <AuthContext.Provider value={{ user, loading, signIn, signInWithGoogle, completeExternalSession, signUpStudent, signOut, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

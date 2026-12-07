@@ -38,14 +38,14 @@ function RootNavigator() {
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarStyle: {
-          backgroundColor: '#180E13',
-          borderTopColor: 'rgba(255,255,255,0.12)',
-          height: 62,
+          backgroundColor: '#4A2B2F',
+          borderTopColor: 'rgba(255,255,255,0.18)',
+          height: 64,
           paddingBottom: 8,
           paddingTop: 6,
         },
-        tabBarActiveTintColor: THEME.emerald,
-        tabBarInactiveTintColor: THEME.textMuted,
+        tabBarActiveTintColor: '#FFFFFF',
+        tabBarInactiveTintColor: '#D6B8C0',
         tabBarIcon: ({ color, size }) => {
           let iconName: keyof typeof Ionicons.glyphMap = 'grid-outline';
           if (route.name === 'Dashboard') iconName = 'grid-outline';
@@ -71,7 +71,7 @@ export default function App() {
     <SafeAreaProvider>
       <AuthProvider>
         <NavigationContainer>
-          <StatusBar style="light" />
+          <StatusBar style="dark" />
           <RootNavigator />
           <UpdateModal />
         </NavigationContainer>

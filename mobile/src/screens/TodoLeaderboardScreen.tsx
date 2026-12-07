@@ -118,11 +118,11 @@ export default function TodoLeaderboardScreen() {
   };
 
   return (
-    <LinearGradient colors={['#2B1418', '#140B0E', '#0B1120']} style={styles.flex}>
+    <LinearGradient colors={[...THEME.bgGradient]} style={styles.flex}>
       <SafeAreaView style={styles.flex} edges={['top']}>
         <ScrollView
           contentContainerStyle={styles.scroll}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={load} tintColor={THEME.emerald} />}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={load} tintColor={THEME.primary} />}
         >
           <View style={styles.headerRow}>
             <View>
@@ -270,23 +270,23 @@ const styles = StyleSheet.create({
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   title: { color: THEME.text, fontSize: 22, fontWeight: '700' },
   sub: { color: THEME.emerald, fontSize: 13, fontWeight: '600', marginTop: 2 },
-  tabs: { flexDirection: 'row', backgroundColor: 'rgba(0,0,0,0.3)', borderRadius: 12, padding: 4 },
+  tabs: { flexDirection: 'row', backgroundColor: 'rgba(92,22,46,0.12)', borderRadius: 12, padding: 4 },
   tab: { flex: 1, paddingVertical: 9, borderRadius: 9, alignItems: 'center' },
-  tabActive: { backgroundColor: THEME.primaryBright },
+  tabActive: { backgroundColor: THEME.primary },
   tabText: { color: THEME.textMuted, fontWeight: '600', fontSize: 13 },
   tabTextActive: { color: '#fff' },
   card: {
     backgroundColor: THEME.card,
     borderRadius: 18,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: THEME.cardBorder,
     padding: 14,
     gap: 10,
   },
   input: {
-    backgroundColor: 'rgba(0,0,0,0.35)',
+    backgroundColor: THEME.inputBg,
     borderWidth: 1,
-    borderColor: THEME.cardBorder,
+    borderColor: THEME.inputBorder,
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -298,18 +298,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 8,
     borderRadius: 10,
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: 'rgba(92,22,46,0.1)',
   },
-  chipActive: { backgroundColor: THEME.emerald },
-  chipText: { color: THEME.textMuted, fontSize: 11.5, fontWeight: '700', textTransform: 'capitalize' },
+  chipActive: { backgroundColor: THEME.primary },
+  chipText: { color: THEME.text, fontSize: 11.5, fontWeight: '700', textTransform: 'capitalize' },
   btnPrimary: {
     width: '100%',
-    backgroundColor: THEME.emerald,
+    backgroundColor: THEME.primary,
     borderRadius: 12,
     paddingVertical: 12,
     alignItems: 'center',
   },
-  btnPrimaryText: { color: '#06281E', fontWeight: '700', fontSize: 14.5 },
+  btnPrimaryText: { color: '#fff', fontWeight: '700', fontSize: 14.5 },
   taskRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -359,10 +359,10 @@ const styles = StyleSheet.create({
   giftCard: {
     width: '100%',
     maxWidth: 360,
-    backgroundColor: '#1E1217',
+    backgroundColor: THEME.cardSolid,
     borderRadius: 24,
-    borderWidth: 1,
-    borderColor: THEME.amber,
+    borderWidth: 2,
+    borderColor: THEME.primary,
     padding: 24,
     alignItems: 'center',
     gap: 12,

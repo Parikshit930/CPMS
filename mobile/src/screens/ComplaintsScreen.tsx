@@ -142,11 +142,11 @@ export default function ComplaintsScreen() {
   };
 
   return (
-    <LinearGradient colors={['#2B1418', '#140B0E', '#0B1120']} style={styles.flex}>
+    <LinearGradient colors={[...THEME.bgGradient]} style={styles.flex}>
       <SafeAreaView style={styles.flex} edges={['top']}>
         <ScrollView
           contentContainerStyle={styles.scroll}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={load} tintColor={THEME.emerald} />}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={load} tintColor={THEME.primary} />}
         >
           <View style={styles.headerRow}>
             <Text style={styles.title}>{isStudent ? 'My Complaints' : 'Complaints'}</Text>
@@ -292,16 +292,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: THEME.emerald,
+    backgroundColor: THEME.primary,
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 8,
   },
-  btnAddText: { color: '#06281E', fontWeight: '700', fontSize: 13 },
+  btnAddText: { color: '#fff', fontWeight: '700', fontSize: 13 },
   input: {
-    backgroundColor: 'rgba(0,0,0,0.35)',
+    backgroundColor: THEME.inputBg,
     borderWidth: 1,
-    borderColor: THEME.cardBorder,
+    borderColor: THEME.inputBorder,
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -311,40 +311,40 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: THEME.card,
     borderRadius: 18,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: THEME.cardBorder,
     padding: 15,
     gap: 6,
   },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  compId: { color: THEME.cyan, fontWeight: '700', fontSize: 12 },
+  compId: { color: THEME.primary, fontWeight: '700', fontSize: 12 },
   badge: { color: THEME.emerald, fontSize: 11, fontWeight: '700' },
   compTitle: { color: THEME.text, fontSize: 15, fontWeight: '700' },
   muted: { color: THEME.textMuted, fontSize: 12 },
   rowGap: { flexDirection: 'row', gap: 8, alignItems: 'center', marginTop: 4 },
   btnSmall: { flex: 1, borderRadius: 10, paddingVertical: 10, alignItems: 'center' },
-  btnSmallText: { color: '#06281E', fontWeight: '700', fontSize: 13 },
-  modalBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.75)', justifyContent: 'center', padding: 18 },
+  btnSmallText: { color: '#fff', fontWeight: '700', fontSize: 13 },
+  modalBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.65)', justifyContent: 'center', padding: 18 },
   modalCard: {
-    backgroundColor: '#1E1217',
+    backgroundColor: THEME.cardSolid,
     borderRadius: 22,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: THEME.cardBorder,
     padding: 18,
     gap: 12,
   },
   modalTitle: { color: THEME.text, fontSize: 18, fontWeight: '700' },
   mlBox: {
-    backgroundColor: 'rgba(16,185,129,0.14)',
+    backgroundColor: 'rgba(5,150,105,0.12)',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(16,185,129,0.4)',
+    borderColor: 'rgba(5,150,105,0.35)',
     padding: 10,
     gap: 3,
   },
   mlTitle: { color: THEME.emerald, fontWeight: '700', fontSize: 12 },
   mlText: { color: THEME.text, fontSize: 12.5 },
-  chip: { paddingHorizontal: 11, paddingVertical: 8, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.1)' },
-  chipActive: { backgroundColor: THEME.emerald },
+  chip: { paddingHorizontal: 11, paddingVertical: 8, borderRadius: 10, backgroundColor: 'rgba(92,22,46,0.12)' },
+  chipActive: { backgroundColor: THEME.primary },
   chipText: { color: THEME.text, fontSize: 12, fontWeight: '600', textTransform: 'capitalize' },
 });

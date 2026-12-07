@@ -106,13 +106,13 @@ export default function DashboardScreen({ navigation }: { navigation: { navigate
   }, [loadData]);
 
   return (
-    <LinearGradient colors={['#2B1418', '#140B0E', '#0B1120']} style={styles.flex}>
+    <LinearGradient colors={[...THEME.bgGradient]} style={styles.flex}>
       <SafeAreaView style={styles.flex} edges={['top']}>
         <ScrollView
           contentContainerStyle={styles.scroll}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={loadData} tintColor={THEME.emerald} />}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={loadData} tintColor={THEME.primary} />}
         >
-          <View style={styles.header}>
+          <LinearGradient colors={[...THEME.headerGradient]} style={styles.header}>
             <View style={{ flex: 1 }}>
               <Text style={styles.greeting}>Welcome back,</Text>
               <Text style={styles.userName}>{user?.full_name}</Text>
@@ -124,7 +124,7 @@ export default function DashboardScreen({ navigation }: { navigation: { navigate
               <Text style={styles.clockLabel}>IST LIVE</Text>
               <Text style={styles.clockText}>{istTime}</Text>
             </View>
-          </View>
+          </LinearGradient>
 
           {/* KPI Grid */}
           <View style={styles.grid}>
@@ -215,21 +215,28 @@ export default function DashboardScreen({ navigation }: { navigation: { navigate
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   scroll: { padding: 18, gap: 16, paddingBottom: 32 },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  greeting: { color: THEME.textMuted, fontSize: 13 },
-  userName: { color: THEME.text, fontSize: 22, fontWeight: '700' },
-  roleTag: { color: THEME.emerald, fontSize: 12, fontWeight: '600', marginTop: 2 },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    borderRadius: 20,
+    padding: 16,
+  },
+  greeting: { color: '#F2C6D2', fontSize: 12.5 },
+  userName: { color: '#FFFFFF', fontSize: 21, fontWeight: '700' },
+  roleTag: { color: '#F7BC62', fontSize: 12, fontWeight: '600', marginTop: 2 },
   clockPill: {
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: 'rgba(255,255,255,0.14)',
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: THEME.cardBorder,
+    borderColor: 'rgba(255,255,255,0.28)',
     paddingHorizontal: 12,
     paddingVertical: 8,
     alignItems: 'flex-end',
   },
-  clockLabel: { color: THEME.emerald, fontSize: 9, fontWeight: '700', letterSpacing: 1 },
-  clockText: { color: THEME.text, fontSize: 13, fontWeight: '700' },
+  clockLabel: { color: '#F7BC62', fontSize: 9, fontWeight: '700', letterSpacing: 1 },
+  clockText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   kpiCard: {
     width: '48%',

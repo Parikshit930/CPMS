@@ -41,7 +41,7 @@ export default function ProfileScreen() {
   };
 
   return (
-    <LinearGradient colors={['#2B1418', '#140B0E', '#0B1120']} style={styles.flex}>
+    <LinearGradient colors={[...THEME.bgGradient]} style={styles.flex}>
       <SafeAreaView style={styles.flex} edges={['top']}>
         <ScrollView contentContainerStyle={styles.scroll}>
           <Text style={styles.title}>Profile &amp; Settings</Text>
@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: THEME.card,
     borderRadius: 18,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: THEME.cardBorder,
     padding: 16,
     gap: 10,
@@ -111,20 +111,20 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: THEME.primaryBright,
+    backgroundColor: THEME.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarText: { color: '#fff', fontSize: 22, fontWeight: '800' },
   name: { color: THEME.text, fontSize: 18, fontWeight: '700' },
   muted: { color: THEME.textMuted, fontSize: 13 },
-  role: { color: THEME.emerald, fontSize: 12, fontWeight: '700' },
+  role: { color: THEME.primary, fontSize: 12, fontWeight: '700' },
   apiTag: { color: THEME.textDim, fontSize: 11 },
   section: { color: THEME.text, fontSize: 15, fontWeight: '700' },
   input: {
-    backgroundColor: 'rgba(0,0,0,0.35)',
+    backgroundColor: THEME.inputBg,
     borderWidth: 1,
-    borderColor: THEME.cardBorder,
+    borderColor: THEME.inputBorder,
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -132,12 +132,12 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   btnPrimary: {
-    backgroundColor: THEME.emerald,
+    backgroundColor: THEME.primary,
     borderRadius: 12,
     paddingVertical: 12,
     alignItems: 'center',
   },
-  btnPrimaryText: { color: '#06281E', fontWeight: '700', fontSize: 14 },
+  btnPrimaryText: { color: '#fff', fontWeight: '700', fontSize: 14 },
   btnDanger: {
     backgroundColor: 'rgba(244,63,94,0.2)',
     borderWidth: 1,
