@@ -17,6 +17,6 @@ export const API_ORIGIN = API_BASE.replace(/\/api$/, '');
 
 export function getMediaUrl(path: string | undefined | null): string {
   if (!path) return '';
-  if (/^https?:\/\//i.test(path)) return path;
+  if (/^(https?:|data:|blob:)/i.test(path)) return path;
   return `${API_ORIGIN}${path.startsWith('/') ? '' : '/'}${path}`;
 }

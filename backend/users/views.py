@@ -292,7 +292,7 @@ def google_login(request):
                 {'detail': 'This email is linked to a different Google account.'},
                 status=status.HTTP_403_FORBIDDEN,
             )
-        if info['avatar_url'] and user.avatar_url != info['avatar_url']:
+        if info['avatar_url'] and not user.avatar_data and user.avatar_url != info['avatar_url']:
             user.avatar_url = info['avatar_url']
             updated_fields.append('avatar_url')
         if not user.full_name and info['full_name']:
@@ -352,7 +352,11 @@ def me_update(request):
 @permission_classes([IsAuthenticated])
 @parser_classes([MultiPartParser, FormParser])
 def me_avatar(request):
-    """Upload and save a profile picture for the logged-in user."""
+    """Upload and persist a profile picture in the database so it stays across logins and restarts."""
+    import base64
+    import io
+    from PIL import Image, ImageOps
+
     file_obj = request.FILES.get('avatar')
     if not file_obj:
         return Response({'detail': 'Please select an image file.'}, status=status.HTTP_400_BAD_REQUEST)
@@ -362,13 +366,24 @@ def me_avatar(request):
     if ext not in ('.jpg', '.jpeg', '.png', '.webp', '.gif'):
         return Response({'detail': 'Supported formats: JPG, PNG, WEBP, GIF.'}, status=status.HTTP_400_BAD_REQUEST)
 
-    saved_path = default_storage.save(
-        f"avatars/{request.user.id}_{uuid.uuid4().hex[:10]}{ext}",
-        file_obj,
-    )
-    media_url = f"{settings.MEDIA_URL.rstrip('/')}/{saved_path.lstrip('/')}"
-    request.user.avatar_url = request.build_absolute_uri(media_url)
-    request.user.save(update_fields=['avatar_url'])
+    try:
+        img = Image.open(file_obj)
+        img = ImageOps.exif_transpose(img)
+        if img.mode not in ('RGB', 'RGBA'):
+            img = img.convert('RGB')
+        elif img.mode == 'RGBA':
+            bg = Image.new('RGB', img.size, (255, 255, 255))
+            bg.paste(img, mask=img.split()[3])
+            img = bg
+        img.thumbnail((256, 256), Image.Resampling.LANCZOS)
+        buf = io.BytesIO()
+        img.save(buf, format='JPEG', quality=85, optimize=True)
+        b64 = base64.b64encode(buf.getvalue()).decode('ascii')
+        request.user.avatar_data = f"data:image/jpeg;base64,{b64}"
+        request.user.save(update_fields=['avatar_data'])
+    except Exception:
+        return Response({'detail': 'Could not process the uploaded image.'}, status=status.HTTP_400_BAD_REQUEST)
+
     return Response(UserSerializer(request.user).data, status=status.HTTP_200_OK)
 
 

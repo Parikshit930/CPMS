@@ -66,6 +66,7 @@ class User(AbstractBaseUser, PermissionsMixin):
         max_length=20, choices=AuthProvider.choices, default=AuthProvider.EMAIL
     )
     avatar_url = models.URLField(max_length=500, blank=True, default='')
+    avatar_data = models.TextField(blank=True, default='')
     is_email_verified = models.BooleanField(default=False)
     two_factor_enabled = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)

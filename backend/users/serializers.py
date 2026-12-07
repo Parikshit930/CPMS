@@ -9,14 +9,41 @@ User = get_user_model()
 
 
 class DepartmentSerializer(serializers.ModelSerializer):
+    users_count = serializers.SerializerMethodField()
+    students_count = serializers.SerializerMethodField()
+    staff_count = serializers.SerializerMethodField()
+    complaints_count = serializers.SerializerMethodField()
+    open_complaints_count = serializers.SerializerMethodField()
+
     class Meta:
         model = Department
-        fields = ['id', 'name', 'SLA_days', 'active', 'created_at', 'updated_at']
+        fields = [
+            'id', 'name', 'SLA_days', 'active',
+            'users_count', 'students_count', 'staff_count',
+            'complaints_count', 'open_complaints_count',
+            'created_at', 'updated_at',
+        ]
+
+    def get_users_count(self, obj):
+        return obj.users.filter(is_active=True).count()
+
+    def get_students_count(self, obj):
+        return obj.users.filter(is_active=True, role='student').count()
+
+    def get_staff_count(self, obj):
+        return obj.users.filter(is_active=True, role__in=['dept_admin', 'super_admin']).count()
+
+    def get_complaints_count(self, obj):
+        return obj.assigned_complaints.count()
+
+    def get_open_complaints_count(self, obj):
+        return obj.assigned_complaints.filter(status__in=['pending', 'in_progress', 'escalated']).count()
 
 
 class UserSerializer(serializers.ModelSerializer):
     department_name = serializers.CharField(source='department.name', read_only=True)
     has_password = serializers.SerializerMethodField()
+    avatar_url = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -32,6 +59,9 @@ class UserSerializer(serializers.ModelSerializer):
 
     def get_has_password(self, obj):
         return obj.has_usable_password()
+
+    def get_avatar_url(self, obj):
+        return obj.avatar_data or obj.avatar_url or ''
 
 
 class ProfileUpdateSerializer(serializers.ModelSerializer):
