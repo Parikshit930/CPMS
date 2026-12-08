@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
+  ArrowRightLeft,
   BookOpen,
   CalendarCheck2,
   DoorOpen,
@@ -10,6 +11,7 @@ import {
   HelpCircle,
   ListTodo,
   PackageSearch,
+  PlusCircle,
   SlidersHorizontal,
   Sparkles,
 } from 'lucide-react';
@@ -115,6 +117,26 @@ export default function StudentDashboard() {
       icon: ListTodo,
       glow: 'from-orange-500/25 via-amber-500/10 to-transparent',
       iconBg: 'from-orange-500 to-red-600',
+    },
+    {
+      to: '/student/movement',
+      title: 'Movement Pass',
+      subtitle: 'Request digital hall pass with live timer',
+      badge: 'Digital Pass',
+      badgeTone: 'bg-indigo-500/20 text-indigo-800 dark:text-indigo-300',
+      icon: ArrowRightLeft,
+      glow: 'from-indigo-500/25 via-blue-500/10 to-transparent',
+      iconBg: 'from-indigo-500 to-blue-600',
+    },
+    {
+      to: '/student/raise',
+      title: 'Raise Complaint',
+      subtitle: 'Report a campus issue with AI auto-triage',
+      badge: 'Report Issue',
+      badgeTone: 'bg-primary/15 text-[#5C162E] dark:bg-white/15 dark:text-white',
+      icon: PlusCircle,
+      glow: 'from-[#8C2345]/25 via-[#5C162E]/10 to-transparent',
+      iconBg: 'from-[#5C162E] to-[#8C2345]',
     },
   ];
 
