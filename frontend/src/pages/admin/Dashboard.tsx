@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { FileText, TrendingUp, AlertCircle, CheckCircle, Brain, AlertTriangle, Clock, CalendarCheck2, DoorOpen, BookOpen, HelpCircle, PackageSearch, ArrowRightLeft, QrCode, Users, Settings } from 'lucide-react';
+import { FileText, TrendingUp, AlertCircle, CheckCircle, AlertTriangle, Clock, CalendarCheck2, DoorOpen, BookOpen, HelpCircle, PackageSearch, SlidersHorizontal } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
 import { StaggerGrid, StaggerItem, AnimatedNumber } from '../../components/ui/motion';
@@ -77,33 +77,26 @@ export default function AdminDashboard() {
             </span>
             <span className="text-[#6E6266] dark:text-[#C4B2B8]">IST</span>
           </div>
-          <Link to="/admin/ml-studio">
+          <Link to="/admin/settings">
             <Button variant="outline" className="gap-2">
-              <Brain className="h-4 w-4 text-[#805600] dark:text-[#F7BC62]" /> ML &amp; AI Studio
+              <SlidersHorizontal className="h-4 w-4 text-[#5C162E] dark:text-[#F2C6D2]" /> Settings &amp; More
             </Button>
           </Link>
           <Link to="/admin/complaints">
-            <Button variant="accent" className="gap-2">Manage Complaints</Button>
+            <Button variant="accent" className="gap-2">Complaints</Button>
           </Link>
         </div>
       </div>
 
-      {/* Role-Defined Glass UI Command Hub — 2 columns on mobile, 4 on desktop */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
+      {/* Role-Defined Glass UI Command Hub — Core 6 Actions (2 columns on mobile, 3 on desktop) */}
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3.5">
         {[
-          { to: '/admin/attendance', title: 'Attendance & TT CSV', sub: 'Upload & mark student records', icon: CalendarCheck2, grad: 'from-emerald-500 to-teal-600' },
+          { to: '/admin/attendance', title: 'Attendance & Live QR', sub: 'Start QR session & upload CSV', icon: CalendarCheck2, grad: 'from-emerald-500 to-teal-600' },
           { to: '/admin/rooms', title: 'University Room CSV', sub: 'Manage classrooms & open labs', icon: DoorOpen, grad: 'from-cyan-500 to-blue-600' },
           { to: '/admin/doubts', title: 'Cabins & Doubt Board', sub: 'Toggle cabin status & CSV', icon: HelpCircle, grad: 'from-amber-500 to-orange-600' },
           { to: '/admin/study-hub', title: 'PYQs & Notes Verify', sub: 'Publish & verify study sets', icon: BookOpen, grad: 'from-violet-500 to-purple-600' },
           { to: '/admin/lost-found', title: 'Lost & Found', sub: 'Verify campus item handovers', icon: PackageSearch, grad: 'from-pink-500 to-rose-600' },
-          { to: '/admin/movements', title: 'Movement Passes', sub: 'Approve & verify hall passes', icon: ArrowRightLeft, grad: 'from-indigo-500 to-blue-600' },
           { to: '/admin/complaints', title: 'Campus Complaints', sub: `${stats?.by_status?.pending ?? 0} pending review`, icon: FileText, grad: 'from-[#5C162E] to-[#8C2345]' },
-          ...(user?.role === 'super_admin'
-            ? [
-                { to: '/admin/users', title: 'Users & Roles', sub: 'Manage students & staff', icon: Users, grad: 'from-slate-700 to-slate-900' },
-                { to: '/admin/settings', title: 'System Settings', sub: 'Departments & SLA config', icon: Settings, grad: 'from-zinc-700 to-zinc-900' },
-              ]
-            : [{ to: '/admin/profile', title: 'Profile & Share QR', sub: 'Avatar, APK QR & alerts', icon: QrCode, grad: 'from-slate-700 to-slate-900' }]),
         ].map((item) => {
           const Icon = item.icon;
           return (

@@ -5,21 +5,13 @@ import { easeSmooth } from '../lib/motion';
 import {
   LayoutDashboard,
   FileText,
-  PlusCircle,
   Bell,
-  User,
   LogOut,
   Menu,
   X,
   Moon,
   Sun,
-  BarChart3,
-  Building2,
-  Tags,
   Settings,
-  ClipboardList,
-  Brain,
-  ArrowRightLeft,
   ListTodo,
   CalendarCheck2,
   DoorOpen,
@@ -36,6 +28,7 @@ import { campusApi, complaintsApi, movementsApi, todosApi } from '../lib/api';
 import {
   type AppNotifPermission,
   getAppNotificationPermission,
+  readNotifPrefs,
   requestAppNotificationPermission,
   sendAppNotification,
   subscribeToWebPush,
@@ -44,52 +37,27 @@ import { cn, getMediaUrl } from '../lib/utils';
 
 const studentNav = [
   { to: '/student', label: 'Campus Hub', icon: LayoutDashboard },
-  { to: '/student/attendance', label: 'Attendance & Alerts', icon: CalendarCheck2 },
-  { to: '/student/rooms', label: 'Empty Room Finder', icon: DoorOpen },
+  { to: '/student/attendance', label: 'Attendance & QR', icon: CalendarCheck2 },
+  { to: '/student/rooms', label: 'Empty Rooms', icon: DoorOpen },
   { to: '/student/study-hub', label: 'PYQs & Flashcards', icon: BookOpen },
   { to: '/student/doubts', label: 'Doubts & Cabins', icon: HelpCircle },
   { to: '/student/lost-found', label: 'Lost & Found', icon: PackageSearch },
   { to: '/student/todos', label: 'To-Do & Streaks', icon: ListTodo },
-  { to: '/student/movement', label: 'Student Movement', icon: ArrowRightLeft },
-  { to: '/student/complaints', label: 'My Complaints', icon: FileText },
-  { to: '/student/raise', label: 'Raise Complaint', icon: PlusCircle },
-  { to: '/student/notifications', label: 'Notifications', icon: Bell },
-  { to: '/student/profile', label: 'Profile & QR', icon: User },
+  { to: '/student/settings', label: 'Settings & More', icon: Settings },
 ];
 
 const adminNavFull = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/admin/attendance', label: 'Attendance & TT CSV', icon: CalendarCheck2 },
+  { to: '/admin/attendance', label: 'Attendance & QR', icon: CalendarCheck2 },
   { to: '/admin/rooms', label: 'Room & Lab CSV', icon: DoorOpen },
   { to: '/admin/study-hub', label: 'Study Hub & PYQs', icon: BookOpen },
   { to: '/admin/doubts', label: 'Cabins & Doubts', icon: HelpCircle },
   { to: '/admin/lost-found', label: 'Lost & Found', icon: PackageSearch },
-  { to: '/admin/movements', label: 'Student Movement', icon: ArrowRightLeft },
   { to: '/admin/complaints', label: 'Complaints', icon: FileText },
-  { to: '/admin/ml-studio', label: 'ML & AI Studio', icon: Brain },
-  { to: '/admin/analytics', label: 'Analytics', icon: BarChart3 },
-  { to: '/admin/departments', label: 'Departments', icon: Building2 },
-  { to: '/admin/categories', label: 'Categories', icon: Tags },
-  { to: '/admin/users', label: 'Users', icon: User },
-  { to: '/admin/reports', label: 'Reports', icon: ClipboardList },
-  { to: '/admin/settings', label: 'Settings', icon: Settings },
-  { to: '/admin/profile', label: 'Profile', icon: User },
+  { to: '/admin/settings', label: 'Settings & More', icon: Settings },
 ];
 
-const adminNavDept = [
-  { to: '/admin', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/admin/attendance', label: 'Attendance & TT CSV', icon: CalendarCheck2 },
-  { to: '/admin/rooms', label: 'Room & Lab CSV', icon: DoorOpen },
-  { to: '/admin/study-hub', label: 'Study Hub & PYQs', icon: BookOpen },
-  { to: '/admin/doubts', label: 'Cabins & Doubts', icon: HelpCircle },
-  { to: '/admin/lost-found', label: 'Lost & Found', icon: PackageSearch },
-  { to: '/admin/movements', label: 'Student Movement', icon: ArrowRightLeft },
-  { to: '/admin/complaints', label: 'Department Complaints', icon: FileText },
-  { to: '/admin/ml-studio', label: 'ML & AI Studio', icon: Brain },
-  { to: '/admin/analytics', label: 'Analytics', icon: BarChart3 },
-  { to: '/admin/reports', label: 'Reports', icon: ClipboardList },
-  { to: '/admin/profile', label: 'Profile', icon: User },
-];
+const adminNavDept = adminNavFull;
 
 export default function Layout() {
   const { user, logout } = useAuth();
@@ -108,6 +76,13 @@ export default function Layout() {
   const nav = isStudent ? studentNav : isDeptAdmin ? adminNavDept : adminNavFull;
 
   useEffect(() => {
+    try {
+      if (localStorage.getItem('cpms_perf_tier') === 'lite') {
+        document.documentElement.setAttribute('data-perf-tier', 'lite');
+      }
+    } catch {
+      // ignore
+    }
     getAppNotificationPermission().then((perm) => {
       setNotifPerm(perm);
       if (perm === 'granted') {
@@ -139,10 +114,11 @@ export default function Layout() {
     const runChecks = async () => {
       const now = Date.now();
       const fired = readFired();
+      const prefs = readNotifPrefs();
       let changed = false;
 
       // 1. Student To-Do task reminders
-      if (isStudent) {
+      if (isStudent && prefs.todoReminders) {
         try {
           const todoRes = await todosApi.list();
           const tasks = (todoRes.data?.results || []) as Array<{
@@ -172,6 +148,7 @@ export default function Layout() {
         }
 
         // 1b. 10-minute Timetable Class Alerts with room number
+        if (prefs.class10m) {
         try {
           const ttRes = await campusApi.timetableList();
           const slots = (ttRes.data?.results || []) as Array<{
@@ -209,9 +186,11 @@ export default function Layout() {
         } catch {
           // ignore transient timetable errors
         }
+        }
       }
 
       // 2. Movement Pass timeout & 5-minute expiry warning
+      if (prefs.movementAlerts) {
       try {
         const movRes = await movementsApi.list();
         const movs = (movRes.data?.results || []) as Array<{
@@ -272,6 +251,7 @@ export default function Layout() {
         }
       } catch {
         // ignore transient poll errors
+      }
       }
 
       // 3. New Movement & Complaint updates

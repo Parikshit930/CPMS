@@ -45,7 +45,7 @@ const AdminDepartments = lazy(() => import('./pages/admin/Departments'));
 const AdminCategories = lazy(() => import('./pages/admin/Categories'));
 const AdminUsers = lazy(() => import('./pages/admin/Users'));
 const AdminReports = lazy(() => import('./pages/admin/Reports'));
-const AdminSettings = lazy(() => import('./pages/admin/Settings'));
+const AppSettings = lazy(() => import('./pages/Settings'));
 const AdminProfile = lazy(() => import('./pages/admin/Profile'));
 const MLStudio = lazy(() => import('./pages/admin/MLStudio'));
 
@@ -121,6 +121,7 @@ function AppRoutes() {
         <Route path="raise" element={<RaiseComplaint />} />
         <Route path="notifications" element={<Notifications />} />
         <Route path="profile" element={<StudentProfile />} />
+        <Route path="settings" element={<AppSettings />} />
       </Route>
       <Route
         path="/admin"
@@ -166,14 +167,7 @@ function AppRoutes() {
           }
         />
         <Route path="reports" element={<AdminReports />} />
-        <Route
-          path="settings"
-          element={
-            <PrivateRoute allowedRoles={['super_admin']}>
-              <AdminSettings />
-            </PrivateRoute>
-          }
-        />
+        <Route path="settings" element={<AppSettings />} />
         <Route path="profile" element={<AdminProfile />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

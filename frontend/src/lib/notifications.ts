@@ -228,3 +228,24 @@ export async function sendAppNotification(opts: {
     return false;
   }
 }
+
+export type NotifPrefs = {
+  class10m: boolean;
+  todoReminders: boolean;
+  movementAlerts: boolean;
+};
+
+export const NOTIF_PREFS_KEY = 'cpms_notif_prefs_v1';
+
+export function readNotifPrefs(): NotifPrefs {
+  try {
+    const raw = JSON.parse(localStorage.getItem(NOTIF_PREFS_KEY) || '{}');
+    return {
+      class10m: raw.class10m !== false,
+      todoReminders: raw.todoReminders !== false,
+      movementAlerts: raw.movementAlerts !== false,
+    };
+  } catch {
+    return { class10m: true, todoReminders: true, movementAlerts: true };
+  }
+}
