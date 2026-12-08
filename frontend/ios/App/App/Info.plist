@@ -45,6 +45,23 @@
 	</dict>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
+	<key>NSCameraUsageDescription</key>
+	<string>CPMS uses the camera to scan Zero-Proxy attendance QR codes and capture campus photos.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>CPMS uses the microphone to verify the SonicLock classroom audio beacon during attendance.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>CPMS uses your photo library to upload profile pictures, Lost &amp; Found photos, and study materials.</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.krmu.cpms</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.krmu.cpms</string>
+			</array>
+		</dict>
+	</array>
 	<key>UIMainStoryboardFile</key>
 	<string>Main</string>
 	<key>UIRequiredDeviceCapabilities</key>
