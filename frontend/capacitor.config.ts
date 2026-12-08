@@ -5,7 +5,9 @@ const config: CapacitorConfig = {
   appName: 'CPMS',
   webDir: 'dist',
   server: {
+    url: 'https://krmu-cpms-web.onrender.com',
     androidScheme: 'https',
+    cleartext: false,
   },
   android: {
     allowMixedContent: false,

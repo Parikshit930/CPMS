@@ -61,73 +61,61 @@ export function AppInstallPrompt() {
           transition={{ duration: 0.25, ease: easeSmooth }}
           className="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-md pb-[env(safe-area-inset-bottom)]"
         >
-          <div className="glass-box border-[#8B5CF6]/40 p-4 shadow-2xl">
+          <div className="glass-box border-[#5C162E]/35 p-4 shadow-2xl">
             <div className="flex items-start gap-3">
               <img
                 src="/krmu-logo.png"
                 alt="KRMU CPMS"
-                className="h-11 w-11 shrink-0 rounded-2xl bg-white p-1 border border-[#DDD6FE] object-contain shadow-md"
+                className="h-11 w-11 shrink-0 rounded-2xl bg-white p-1 border border-white/60 object-contain shadow-md"
               />
 
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-2">
-                  <h3 className="font-heading text-sm font-bold text-[#1E1B4B] dark:text-[#F3E8FF]">
-                    Get the CPMS App
+                  <h3 className="font-heading text-sm font-bold text-[#1F1A1C] dark:text-[#F7F2F0]">
+                    Install KRMU Campus App (PWA)
                   </h3>
                   <button
                     type="button"
                     onClick={dismiss}
                     aria-label="Close app download prompt"
-                    className="rounded-full p-1 text-[#4C1D95]/70 hover:bg-black/5 dark:text-[#C4B5FD] dark:hover:bg-white/10"
+                    className="rounded-full p-1 text-slate-600 hover:bg-black/5 dark:text-slate-300 dark:hover:bg-white/10"
                   >
                     <X className="h-4 w-4" />
                   </button>
                 </div>
 
                 {ios ? (
-                  <p className="mt-1 text-xs text-[#4C1D95]/80 dark:text-[#C4B5FD] leading-relaxed">
-                    Tap <Share className="inline h-3.5 w-3.5 mx-0.5 text-[#4F46E5] dark:text-[#A78BFA]" />{' '}
+                  <p className="mt-1 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                    Tap <Share className="inline h-3.5 w-3.5 mx-0.5 text-[#5C162E] dark:text-[#F2C6D2]" />{' '}
                     <strong>Share</strong> in Safari, then choose <strong>Add to Home Screen</strong> to
-                    run full-screen like a native app.
+                    run full-screen with auto-updates.
                   </p>
                 ) : (
                   <>
-                    <p className="mt-1 text-xs text-[#4C1D95]/80 dark:text-[#C4B5FD]">
-                      Install the standalone app on your phone for instant access and smooth performance.
+                    <p className="mt-1 text-xs text-slate-700 dark:text-slate-300">
+                      Install as an auto-updating PWA on your home screen for instant speed and notifications.
                     </p>
                     <div className="mt-3 flex flex-wrap items-center gap-2">
+                      {canPromptPwa && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          onClick={handlePwaInstall}
+                          className="h-8 rounded-xl bg-gradient-to-r from-[#5C162E] to-[#8C2345] text-white text-xs gap-1.5"
+                        >
+                          <Download className="h-3.5 w-3.5" />
+                          Install PWA App
+                        </Button>
+                      )}
                       {android && (
                         <a
                           href={apkUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#4F46E5] via-[#7C3AED] to-[#EC4899] px-3.5 py-2 text-xs font-semibold text-white shadow-md hover:opacity-95 transition-opacity"
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-[#5C162E]/30 dark:border-white/25 px-3 py-1.5 text-xs font-semibold hover:bg-white/40 dark:hover:bg-white/10 transition-colors"
                         >
                           <Download className="h-3.5 w-3.5" />
-                          Download Android App (.apk)
-                        </a>
-                      )}
-                      {canPromptPwa && (
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant={android ? 'outline' : 'default'}
-                          onClick={handlePwaInstall}
-                          className="h-8 rounded-xl text-xs gap-1.5"
-                        >
-                          <Download className="h-3.5 w-3.5" />
-                          {android ? 'Quick Install' : 'Install App'}
-                        </Button>
-                      )}
-                      {!android && !canPromptPwa && (
-                        <a
-                          href={apkUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#4F46E5] via-[#7C3AED] to-[#EC4899] px-3.5 py-2 text-xs font-semibold text-white shadow-md hover:opacity-95 transition-opacity"
-                        >
-                          <Download className="h-3.5 w-3.5" />
-                          Download Android App (.apk)
+                          Android APK
                         </a>
                       )}
                     </div>

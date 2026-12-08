@@ -112,7 +112,7 @@ export function ProfileAvatarBanner() {
 
 export function ShareAppQRCard() {
   const { addToast } = useToast();
-  const [mode, setMode] = useState<'apk' | 'web'>('apk');
+  const [mode, setMode] = useState<'web' | 'apk'>('web');
   const [copied, setCopied] = useState(false);
 
   const targetUrl = mode === 'apk' ? APK_DOWNLOAD_URL : WEB_APP_URL;

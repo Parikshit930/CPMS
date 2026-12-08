@@ -225,42 +225,42 @@ export default function StudentDashboard() {
         </div>
       </motion.div>
 
-      {/* Glass UI Launcher Grid */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {/* Glass UI Launcher Grid — 2 columns on mobile, 3 on desktop */}
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
         {hubCards.map((item, idx) => {
           const Icon = item.icon;
           return (
             <motion.div
               key={item.to}
-              initial={{ opacity: 0, y: 12 }}
+              initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: idx * 0.03 }}
+              transition={{ delay: Math.min(idx * 0.02, 0.16) }}
             >
               <Link
                 to={item.to}
-                className="group glass-box-hover relative block p-5 h-full overflow-hidden"
+                className="group glass-box-hover relative block p-3 sm:p-5 h-full overflow-hidden"
               >
                 <div
                   className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${item.glow} opacity-60 group-hover:opacity-100 transition-opacity`}
                 />
-                <div className="relative flex flex-col justify-between h-full gap-4">
-                  <div className="flex items-start justify-between gap-3">
+                <div className="relative flex flex-col justify-between h-full gap-2.5 sm:gap-4">
+                  <div className="flex items-start justify-between gap-1.5 sm:gap-3">
                     <div
-                      className={`h-12 w-12 rounded-2xl bg-gradient-to-br ${item.iconBg} text-white flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform`}
+                      className={`h-9 w-9 sm:h-11 sm:w-11 rounded-xl sm:rounded-2xl bg-gradient-to-br ${item.iconBg} text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform shrink-0`}
                     >
-                      <Icon className="h-6 w-6" />
+                      <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
                     </div>
-                    <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${item.badgeTone}`}>
+                    <span className={`text-[9px] sm:text-[11px] font-bold px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full truncate max-w-[96px] sm:max-w-none ${item.badgeTone}`}>
                       {item.badge}
                     </span>
                   </div>
 
                   <div>
-                    <h2 className="font-heading text-lg font-bold flex items-center justify-between gap-2">
-                      <span>{item.title}</span>
-                      <ArrowRight className="h-4 w-4 opacity-50 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
+                    <h2 className="font-heading text-xs sm:text-base font-bold flex items-center justify-between gap-1 leading-snug">
+                      <span className="line-clamp-2">{item.title}</span>
+                      <ArrowRight className="hidden sm:block h-4 w-4 shrink-0 opacity-50 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
                     </h2>
-                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
+                    <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 mt-1 leading-snug line-clamp-2">
                       {item.subtitle}
                     </p>
                   </div>

@@ -88,8 +88,8 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      {/* Role-Defined Glass UI Command Hub */}
-      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+      {/* Role-Defined Glass UI Command Hub — 2 columns on mobile, 4 on desktop */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
         {[
           { to: '/admin/attendance', title: 'Attendance & TT CSV', sub: 'Upload & mark student records', icon: CalendarCheck2, grad: 'from-emerald-500 to-teal-600' },
           { to: '/admin/rooms', title: 'University Room CSV', sub: 'Manage classrooms & open labs', icon: DoorOpen, grad: 'from-cyan-500 to-blue-600' },
@@ -107,13 +107,13 @@ export default function AdminDashboard() {
         ].map((item) => {
           const Icon = item.icon;
           return (
-            <Link key={item.to} to={item.to} className="group glass-box-hover p-4 flex items-center gap-3.5">
-              <div className={`h-11 w-11 rounded-2xl bg-gradient-to-br ${item.grad} text-white flex items-center justify-center shadow-md shrink-0 group-hover:scale-105 transition-transform`}>
-                <Icon className="h-5 w-5" />
+            <Link key={item.to} to={item.to} className="group glass-box-hover p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3.5">
+              <div className={`h-9 w-9 sm:h-11 sm:w-11 rounded-xl sm:rounded-2xl bg-gradient-to-br ${item.grad} text-white flex items-center justify-center shadow-md shrink-0 group-hover:scale-105 transition-transform`}>
+                <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
               </div>
               <div className="min-w-0">
-                <p className="font-heading font-bold text-sm truncate">{item.title}</p>
-                <p className="text-xs text-slate-600 dark:text-slate-300 truncate">{item.sub}</p>
+                <p className="font-heading font-bold text-xs sm:text-sm leading-snug line-clamp-2">{item.title}</p>
+                <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 truncate mt-0.5">{item.sub}</p>
               </div>
             </Link>
           );

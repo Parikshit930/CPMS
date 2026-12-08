@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cpms-shell-v5';
+const CACHE_NAME = 'cpms-shell-v6';
 const SHELL_ASSETS = ['/manifest.webmanifest', '/krmu-logo.png', '/icons/icon-192.png'];
 
 self.addEventListener('install', (event) => {

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import { Capacitor } from '@capacitor/core';
@@ -11,43 +11,51 @@ import { EntranceIntro } from './components/EntranceIntro';
 import { AppInstallPrompt } from './components/AppInstallPrompt';
 import { AppUpdatePrompt } from './components/AppUpdatePrompt';
 import Layout from './components/Layout';
-import Landing from './pages/Landing';
-import About from './pages/About';
-import Help from './pages/Help';
-import Contact from './pages/Contact';
-import Privacy from './pages/Privacy';
-import Terms from './pages/Terms';
-import StudentLogin from './pages/StudentLogin';
-import AdminLogin from './pages/AdminLogin';
-import Signup from './pages/Signup';
-import AdminSignup from './pages/AdminSignup';
-import ForgotPassword from './pages/ForgotPassword';
-import ResetPassword from './pages/ResetPassword';
-import StudentDashboard from './pages/student/Dashboard';
-import RaiseComplaint from './pages/student/RaiseComplaint';
-import MyComplaints from './pages/student/MyComplaints';
-import ComplaintDetail from './pages/student/ComplaintDetail';
-import Notifications from './pages/student/Notifications';
-import StudentProfile from './pages/student/Profile';
-import StudentMovement from './pages/student/StudentMovement';
-import TodoLeaderboard from './pages/student/TodoLeaderboard';
-import AttendanceTimetable from './pages/student/AttendanceTimetable';
-import RoomFinder from './pages/student/RoomFinder';
-import StudyHub from './pages/student/StudyHub';
-import DoubtsCabins from './pages/student/DoubtsCabins';
-import LostFound from './pages/student/LostFound';
-import AdminDashboard from './pages/admin/Dashboard';
-import MovementManagement from './pages/admin/MovementManagement';
-import AdminComplaints from './pages/admin/Complaints';
-import AdminComplaintDetail from './pages/admin/ComplaintDetail';
-import AdminAnalytics from './pages/admin/Analytics';
-import AdminDepartments from './pages/admin/Departments';
-import AdminCategories from './pages/admin/Categories';
-import AdminUsers from './pages/admin/Users';
-import AdminReports from './pages/admin/Reports';
-import AdminSettings from './pages/admin/Settings';
-import AdminProfile from './pages/admin/Profile';
-import MLStudio from './pages/admin/MLStudio';
+const Landing = lazy(() => import('./pages/Landing'));
+const About = lazy(() => import('./pages/About'));
+const Help = lazy(() => import('./pages/Help'));
+const Contact = lazy(() => import('./pages/Contact'));
+const Privacy = lazy(() => import('./pages/Privacy'));
+const Terms = lazy(() => import('./pages/Terms'));
+const StudentLogin = lazy(() => import('./pages/StudentLogin'));
+const AdminLogin = lazy(() => import('./pages/AdminLogin'));
+const Signup = lazy(() => import('./pages/Signup'));
+const AdminSignup = lazy(() => import('./pages/AdminSignup'));
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
+const ResetPassword = lazy(() => import('./pages/ResetPassword'));
+const StudentDashboard = lazy(() => import('./pages/student/Dashboard'));
+const RaiseComplaint = lazy(() => import('./pages/student/RaiseComplaint'));
+const MyComplaints = lazy(() => import('./pages/student/MyComplaints'));
+const ComplaintDetail = lazy(() => import('./pages/student/ComplaintDetail'));
+const Notifications = lazy(() => import('./pages/student/Notifications'));
+const StudentProfile = lazy(() => import('./pages/student/Profile'));
+const StudentMovement = lazy(() => import('./pages/student/StudentMovement'));
+const TodoLeaderboard = lazy(() => import('./pages/student/TodoLeaderboard'));
+const AttendanceTimetable = lazy(() => import('./pages/student/AttendanceTimetable'));
+const RoomFinder = lazy(() => import('./pages/student/RoomFinder'));
+const StudyHub = lazy(() => import('./pages/student/StudyHub'));
+const DoubtsCabins = lazy(() => import('./pages/student/DoubtsCabins'));
+const LostFound = lazy(() => import('./pages/student/LostFound'));
+const AdminDashboard = lazy(() => import('./pages/admin/Dashboard'));
+const MovementManagement = lazy(() => import('./pages/admin/MovementManagement'));
+const AdminComplaints = lazy(() => import('./pages/admin/Complaints'));
+const AdminComplaintDetail = lazy(() => import('./pages/admin/ComplaintDetail'));
+const AdminAnalytics = lazy(() => import('./pages/admin/Analytics'));
+const AdminDepartments = lazy(() => import('./pages/admin/Departments'));
+const AdminCategories = lazy(() => import('./pages/admin/Categories'));
+const AdminUsers = lazy(() => import('./pages/admin/Users'));
+const AdminReports = lazy(() => import('./pages/admin/Reports'));
+const AdminSettings = lazy(() => import('./pages/admin/Settings'));
+const AdminProfile = lazy(() => import('./pages/admin/Profile'));
+const MLStudio = lazy(() => import('./pages/admin/MLStudio'));
+
+function RouteLoader() {
+  return (
+    <div className="flex min-h-[50vh] items-center justify-center">
+      <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#5C162E] dark:border-[#F2C6D2] border-t-transparent" />
+    </div>
+  );
+}
 
 function PrivateRoute({
   children,
@@ -77,7 +85,8 @@ function PrivateRoute({
 
 function AppRoutes() {
   return (
-    <Routes>
+    <Suspense fallback={<RouteLoader />}>
+      <Routes>
       <Route path="/" element={<Landing />} />
       <Route path="/about" element={<About />} />
       <Route path="/help" element={<Help />} />
@@ -169,6 +178,7 @@ function AppRoutes() {
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </Suspense>
   );
 }
 
