@@ -1,6 +1,11 @@
 import csv
+import hashlib
+import hmac
 import io
+import json
 import re
+import secrets
+import time
 from datetime import datetime, time as dt_time
 
 from django.db import transaction
@@ -41,6 +46,8 @@ def _resolve_target_students(request, row: dict):
             return list(dept_qs)
     return list(qs)
 from .models import (
+    AttendanceCheckIn,
+    AttendanceSession,
     CampusRoom,
     DoubtPost,
     DoubtReply,
@@ -882,3 +889,214 @@ def lost_found_handover(request, pk):
     obj.handed_over_at = timezone.now()
     obj.save(update_fields=['status', 'handed_over_to', 'handed_over_at'])
     return Response(LostFoundItemSerializer(obj, context={'request': request}).data)
+
+
+CHALLENGE_EMOJIS = ['🦁', '🚀', '⚡', '🔥']
+
+
+def _session_slice_info(session: AttendanceSession, slice_idx: int):
+    msg = f"{session.id}:{slice_idx}".encode('utf-8')
+    token = hmac.new(session.secret_key.encode('utf-8'), msg, hashlib.sha256).hexdigest()[:16]
+    emoji_digest = hashlib.sha256(f"{session.secret_key}:{slice_idx}:emoji".encode('utf-8')).digest()
+    challenge_emoji = CHALLENGE_EMOJIS[emoji_digest[0] % len(CHALLENGE_EMOJIS)]
+    sonic_freq_hz = 18500 if (emoji_digest[1] % 2 == 0) else 19200
+    return token, challenge_emoji, sonic_freq_hz
+
+
+def _serialize_session_live(session: AttendanceSession):
+    now_ts = time.time()
+    slice_idx = int(now_ts // 5)
+    seconds_left = max(1, 5 - int(now_ts % 5))
+    token, challenge_emoji, sonic_freq_hz = _session_slice_info(session, slice_idx)
+    qr_payload = json.dumps(
+        {'sid': session.id, 'tok': token, 'son': session.sonic_enabled},
+        separators=(',', ':'),
+    )
+    checkins = [
+        {
+            'id': ci.id,
+            'student_id': ci.student.student_id or '—',
+            'full_name': ci.student.full_name,
+            'avatar_url': ci.student.avatar_data or ci.student.avatar_url or '',
+            'sonic_verified': ci.sonic_verified,
+            'biometric_verified': ci.biometric_verified,
+            'checked_in_at': ci.checked_in_at.isoformat(),
+        }
+        for ci in session.checkins.select_related('student').all()
+    ]
+    return {
+        'id': session.id,
+        'course_code': session.course_code,
+        'course_name': session.course_name,
+        'room_number': session.room_number,
+        'sonic_enabled': session.sonic_enabled,
+        'is_active': session.is_active,
+        'qr_payload': qr_payload,
+        'challenge_emoji': challenge_emoji,
+        'sonic_freq_hz': sonic_freq_hz,
+        'seconds_left': seconds_left,
+        'checkins_count': len(checkins),
+        'checkins': checkins,
+    }
+
+
+def _as_bool(val, default=False) -> bool:
+    if val is None:
+        return default
+    if isinstance(val, bool):
+        return val
+    return str(val).strip().lower() in ('1', 'true', 'yes', 'on')
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def attendance_session_start(request):
+    if not _is_faculty_or_admin(request.user):
+        return Response(
+            {'detail': 'Only faculty or department admins can start live attendance sessions.'},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+    course_code = (request.data.get('course_code') or '').strip().upper()
+    course_name = (request.data.get('course_name') or course_code).strip()
+    room_number = (request.data.get('room_number') or '').strip()
+    sonic_enabled = _as_bool(request.data.get('sonic_enabled'), default=True)
+    if not course_code:
+        return Response({'detail': 'Course code is required.'}, status=status.HTTP_400_BAD_REQUEST)
+
+    session = AttendanceSession.objects.create(
+        faculty=request.user,
+        course_code=course_code[:32],
+        course_name=course_name[:160],
+        room_number=room_number[:40],
+        secret_key=secrets.token_hex(24),
+        sonic_enabled=sonic_enabled,
+    )
+    return Response(_serialize_session_live(session), status=status.HTTP_201_CREATED)
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def attendance_session_live(request, pk):
+    if not _is_faculty_or_admin(request.user):
+        return Response({'detail': 'Forbidden.'}, status=status.HTTP_403_FORBIDDEN)
+    session = get_object_or_404(AttendanceSession, pk=pk)
+    return Response(_serialize_session_live(session))
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def attendance_session_close(request, pk):
+    if not _is_faculty_or_admin(request.user):
+        return Response({'detail': 'Forbidden.'}, status=status.HTTP_403_FORBIDDEN)
+    session = get_object_or_404(AttendanceSession, pk=pk)
+    if session.is_active:
+        with transaction.atomic():
+            session.is_active = False
+            session.ended_at = timezone.now()
+            session.save(update_fields=['is_active', 'ended_at'])
+            present_ids = set(session.checkins.values_list('student_id', flat=True))
+            StudentCourseAttendance.objects.filter(
+                course_code=session.course_code
+            ).exclude(student_id__in=present_ids).update(
+                total_classes=F('total_classes') + 1
+            )
+    return Response(_serialize_session_live(session))
+
+
+@api_view(['DELETE'])
+@permission_classes([IsAuthenticated])
+def attendance_session_revoke(request, pk, checkin_id):
+    if not _is_faculty_or_admin(request.user):
+        return Response({'detail': 'Forbidden.'}, status=status.HTTP_403_FORBIDDEN)
+    session = get_object_or_404(AttendanceSession, pk=pk)
+    ci = get_object_or_404(AttendanceCheckIn, pk=checkin_id, session=session)
+    with transaction.atomic():
+        StudentCourseAttendance.objects.filter(
+            student=ci.student, course_code=session.course_code, attended_classes__gt=0
+        ).update(attended_classes=F('attended_classes') - 1)
+        ci.delete()
+    return Response(_serialize_session_live(session))
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def attendance_session_checkin(request):
+    session_id = request.data.get('session_id')
+    token = (request.data.get('token') or '').strip()
+    challenge_emoji = (request.data.get('challenge_emoji') or '').strip()
+    device_hash = (request.data.get('device_hash') or '').strip()[:128]
+    sonic_verified = _as_bool(request.data.get('sonic_verified'), default=False)
+    biometric_verified = _as_bool(request.data.get('biometric_verified'), default=False)
+
+    if not session_id or not token or not device_hash:
+        return Response(
+            {'detail': 'Invalid QR scan or missing device lock token.'},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    session = get_object_or_404(AttendanceSession, pk=session_id)
+    if not session.is_active:
+        return Response({'detail': 'This attendance session has already closed.'}, status=status.HTTP_400_BAD_REQUEST)
+
+    now_slice = int(time.time() // 5)
+    matched_slice = False
+    for offset in (0, -1, -2):
+        expected_tok, expected_emoji, _ = _session_slice_info(session, now_slice + offset)
+        if hmac.compare_digest(token, expected_tok):
+            if challenge_emoji and challenge_emoji != expected_emoji:
+                return Response(
+                    {'detail': 'Live projector symbol mismatch! Look at the classroom screen and tap the glowing icon.'},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+            matched_slice = True
+            break
+
+    if not matched_slice:
+        return Response(
+            {'detail': 'QR code expired (>10s old). Scan the live QR directly from the classroom projector.'},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+
+    if session.sonic_enabled and not sonic_verified:
+        return Response(
+            {'detail': 'SonicLock room audio beacon was not detected. Make sure you are inside the classroom with mic allowed.'},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+
+    if AttendanceCheckIn.objects.filter(session=session, student=request.user).exists():
+        return Response({'detail': 'Your attendance is already marked for this session.'}, status=status.HTTP_400_BAD_REQUEST)
+
+    if AttendanceCheckIn.objects.filter(session=session, device_hash=device_hash).exists():
+        return Response(
+            {'detail': 'Proxy Blocked: This phone/device already marked attendance for another student in this session.'},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+
+    with transaction.atomic():
+        AttendanceCheckIn.objects.create(
+            session=session,
+            student=request.user,
+            device_hash=device_hash,
+            sonic_verified=sonic_verified,
+            biometric_verified=biometric_verified,
+        )
+        course, created = StudentCourseAttendance.objects.get_or_create(
+            student=request.user,
+            course_code=session.course_code,
+            defaults={
+                'course_name': session.course_name,
+                'faculty_name': session.faculty.full_name,
+                'total_classes': 1,
+                'attended_classes': 1,
+                'target_percent': 75,
+            },
+        )
+        if not created:
+            course.total_classes += 1
+            course.attended_classes += 1
+            course.save(update_fields=['total_classes', 'attended_classes', 'updated_at'])
+
+    return Response({
+        'detail': f'Verified & Marked Present for {session.course_code}!',
+        'course': StudentCourseAttendanceSerializer(course).data,
+    }, status=status.HTTP_201_CREATED)

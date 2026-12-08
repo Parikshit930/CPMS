@@ -208,3 +208,35 @@ class LostFoundItem(models.Model):
 
     class Meta:
         ordering = ['-created_at']
+
+
+class AttendanceSession(models.Model):
+    faculty = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='attendance_sessions'
+    )
+    course_code = models.CharField(max_length=32)
+    course_name = models.CharField(max_length=160)
+    room_number = models.CharField(max_length=40, blank=True, default='')
+    secret_key = models.CharField(max_length=64)
+    sonic_enabled = models.BooleanField(default=True)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    ended_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+
+class AttendanceCheckIn(models.Model):
+    session = models.ForeignKey(AttendanceSession, on_delete=models.CASCADE, related_name='checkins')
+    student = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='attendance_checkins'
+    )
+    device_hash = models.CharField(max_length=128)
+    sonic_verified = models.BooleanField(default=False)
+    biometric_verified = models.BooleanField(default=False)
+    checked_in_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = [('session', 'student'), ('session', 'device_hash')]
+        ordering = ['-checked_in_at']

@@ -120,3 +120,54 @@ class CampusFeaturesTests(TestCase):
         ok = self.client.post(f'/api/campus/lost-found/{item_id}/handover/', {'handed_over_to': 'Owner'})
         self.assertEqual(ok.status_code, 200)
         self.assertEqual(ok.data['status'], LostFoundItem.ItemStatus.HANDED_OVER)
+
+    def test_zero_proxy_qr_session_device_lock_and_auto_sync(self):
+        import json
+        self.client.force_authenticate(user=self.faculty)
+        start = self.client.post('/api/campus/attendance-session/start/', {
+            'course_code': 'CSE-401',
+            'course_name': 'Distributed Systems',
+            'room_number': 'A-101',
+            'sonic_enabled': True,
+        })
+        self.assertEqual(start.status_code, 201)
+        sid = start.data['id']
+        qr = json.loads(start.data['qr_payload'])
+        emoji = start.data['challenge_emoji']
+
+        # Student 1 fails without SonicLock when sonic_enabled=True
+        self.client.force_authenticate(user=self.student)
+        no_sonic = self.client.post('/api/campus/attendance-session/checkin/', {
+            'session_id': sid, 'token': qr['tok'], 'challenge_emoji': emoji,
+            'device_hash': 'dev-abc', 'sonic_verified': False, 'biometric_verified': True,
+        })
+        self.assertEqual(no_sonic.status_code, 403)
+
+        # Student 1 succeeds with all checks
+        ok = self.client.post('/api/campus/attendance-session/checkin/', {
+            'session_id': sid, 'token': qr['tok'], 'challenge_emoji': emoji,
+            'device_hash': 'dev-abc', 'sonic_verified': True, 'biometric_verified': True,
+        })
+        self.assertEqual(ok.status_code, 201)
+        self.assertEqual(ok.data['course']['attended_classes'], 1)
+        self.assertEqual(ok.data['course']['total_classes'], 1)
+
+        # Student 2 using same device_hash is blocked as proxy!
+        self.client.force_authenticate(user=self.other_student)
+        proxy = self.client.post('/api/campus/attendance-session/checkin/', {
+            'session_id': sid, 'token': qr['tok'], 'challenge_emoji': emoji,
+            'device_hash': 'dev-abc', 'sonic_verified': True, 'biometric_verified': True,
+        })
+        self.assertEqual(proxy.status_code, 403)
+
+        # Faculty closes session -> absent enrolled student gets total_classes incremented if enrolled
+        StudentCourseAttendance.objects.create(
+            student=self.other_student, course_code='CSE-401', course_name='Distributed Systems', total_classes=1, attended_classes=1
+        )
+        self.client.force_authenticate(user=self.faculty)
+        closed = self.client.post(f'/api/campus/attendance-session/{sid}/close/')
+        self.assertEqual(closed.status_code, 200)
+        self.assertFalse(closed.data['is_active'])
+        other_rec = StudentCourseAttendance.objects.get(student=self.other_student, course_code='CSE-401')
+        self.assertEqual(other_rec.total_classes, 2)
+        self.assertEqual(other_rec.attended_classes, 1)

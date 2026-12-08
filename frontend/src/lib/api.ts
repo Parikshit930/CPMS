@@ -244,6 +244,22 @@ export const campusApi = {
       ? api.post('/campus/attendance/import-csv/', data, { headers: { 'Content-Type': 'multipart/form-data' } })
       : api.post('/campus/attendance/import-csv/', data),
 
+  // Zero-Proxy Smart QR + SonicLock Attendance
+  sessionStart: (data: { course_code: string; course_name?: string; room_number?: string; sonic_enabled?: boolean }) =>
+    api.post('/campus/attendance-session/start/', data),
+  sessionLive: (id: number) => api.get(`/campus/attendance-session/${id}/live/`),
+  sessionClose: (id: number) => api.post(`/campus/attendance-session/${id}/close/`, {}),
+  sessionRevoke: (id: number, checkinId: number) =>
+    api.delete(`/campus/attendance-session/${id}/revoke/${checkinId}/`),
+  sessionCheckIn: (data: {
+    session_id: number;
+    token: string;
+    challenge_emoji: string;
+    device_hash: string;
+    sonic_verified: boolean;
+    biometric_verified: boolean;
+  }) => api.post('/campus/attendance-session/checkin/', data),
+
   timetableList: () => api.get('/campus/timetable/'),
   timetableCreate: (data: Record<string, unknown>) => api.post('/campus/timetable/', data),
   timetableDelete: (id: number) => api.delete(`/campus/timetable/${id}/`),

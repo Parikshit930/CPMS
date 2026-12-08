@@ -8,12 +8,14 @@ import {
   Download,
   FileSpreadsheet,
   Plus,
+  QrCode,
   Trash2,
   Upload,
 } from 'lucide-react';
 import { campusApi } from '../../lib/api';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../components/Toast';
+import { FacultyLiveQRSection, StudentQRScannerModal } from '../../components/ZeroProxyAttendance';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
@@ -64,6 +66,7 @@ export default function AttendanceTimetable() {
   const isStaff = user?.role === 'dept_admin' || user?.role === 'super_admin';
 
   const [tab, setTab] = useState<'attendance' | 'timetable'>('attendance');
+  const [scanOpen, setScanOpen] = useState(false);
   const [selectedDay, setSelectedDay] = useState<number>(() => {
     const pyDay = (new Date().getDay() + 6) % 7;
     return pyDay < 6 ? pyDay : 0;
@@ -237,36 +240,48 @@ export default function AttendanceTimetable() {
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-300 mt-0.5">
             {isStaff
-              ? 'Upload attendance & timetable CSVs or mark subject records.'
-              : '75% safe margin predictor & weekly class schedule with 10-min alerts.'}
+              ? 'Start live zero-proxy QR sessions, upload CSVs, or mark subject records.'
+              : '75% safe margin predictor, zero-proxy QR check-in & weekly class alerts.'}
           </p>
         </div>
-        <div className="flex rounded-2xl glass-subtle p-1 self-start">
-          <button
-            type="button"
-            onClick={() => setTab('attendance')}
-            className={cn(
-              'px-4 py-2 rounded-xl text-xs font-semibold transition-all',
-              tab === 'attendance' ? 'bg-primary text-white shadow' : 'text-slate-700 dark:text-slate-300'
-            )}
-          >
-            Attendance ({overallPct}%)
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab('timetable')}
-            className={cn(
-              'px-4 py-2 rounded-xl text-xs font-semibold transition-all',
-              tab === 'timetable' ? 'bg-primary text-white shadow' : 'text-slate-700 dark:text-slate-300'
-            )}
-          >
-            Timetable ({slots.length})
-          </button>
+        <div className="flex flex-wrap items-center gap-2 self-start">
+          {!isStaff && (
+            <Button
+              type="button"
+              onClick={() => setScanOpen(true)}
+              className="gap-1.5 bg-gradient-to-r from-[#5C162E] to-[#8C2345] text-white shadow-md"
+            >
+              <QrCode className="h-4 w-4" /> Scan Attendance QR
+            </Button>
+          )}
+          <div className="flex rounded-2xl glass-subtle p-1">
+            <button
+              type="button"
+              onClick={() => setTab('attendance')}
+              className={cn(
+                'px-4 py-2 rounded-xl text-xs font-semibold transition-all',
+                tab === 'attendance' ? 'bg-primary text-white shadow' : 'text-slate-700 dark:text-slate-300'
+              )}
+            >
+              Attendance ({overallPct}%)
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab('timetable')}
+              className={cn(
+                'px-4 py-2 rounded-xl text-xs font-semibold transition-all',
+                tab === 'timetable' ? 'bg-primary text-white shadow' : 'text-slate-700 dark:text-slate-300'
+              )}
+            >
+              Timetable ({slots.length})
+            </button>
+          </div>
         </div>
       </div>
 
       {tab === 'attendance' ? (
         <div className="space-y-5">
+          {isStaff && <FacultyLiveQRSection onSessionClosed={loadAll} />}
           {/* Clean Summary Strip */}
           {courses.length > 0 && (
             <div className="grid grid-cols-3 gap-3">
@@ -609,6 +624,11 @@ export default function AttendanceTimetable() {
           </div>
         </div>
       )}
+      <StudentQRScannerModal
+        open={scanOpen}
+        onClose={() => setScanOpen(false)}
+        onSuccess={loadAll}
+      />
     </div>
   );
 }
