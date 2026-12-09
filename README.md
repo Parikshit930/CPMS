@@ -27,6 +27,22 @@ Full-stack AI/ML-enabled **Smart Campus PWA & Mobile Platform** built with **Dja
 
 ---
 
+## Screenshots
+
+| Desktop Landing (IST Clock & Portals) | Mobile PWA View |
+| --- | --- |
+| ![Desktop Landing](docs/screenshots/01_landing_desktop.png) | ![Mobile Landing](docs/screenshots/02_landing_mobile.png) |
+
+| Student Glass UI Portal | To-Do, Streaks & Leaderboard |
+| --- | --- |
+| ![Student Portal](docs/screenshots/03_student_portal.png) | ![To-Do & Streaks](docs/screenshots/04_student_todo_glass_ui.png) |
+
+| Admin Analytics & ML Studio | Movement Pass Verification |
+| --- | --- |
+| ![Admin Analytics](docs/screenshots/05_admin_analytics_ml.png) | ![Movement Verification](docs/screenshots/06_movement_verification.png) |
+
+---
+
 ## Machine Learning Highlights
 
 1. **Automated Category & Department Routing (NLP Multi-Class Classification)** — Benchmarks `LinearSVC (Calibrated)`, `Logistic Regression`, `Complement Naive Bayes`, and `Random Forest` over TF-IDF `(1,2)`-grams across campus categories & departments.
