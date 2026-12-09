@@ -1,25 +1,29 @@
-# KRMU Smart College Problem Management System (CPMS)
+# KRMU Smart Campus OS & Problem Management System (CPMS)
 
-**Tagline:** Report. Track. Resolve. Making Campus Life Better.
+**Tagline:** One Smart Campus App — Zero-Proxy Attendance, Live Rooms, Study Hub, Movement Pass & AI Grievance Triage.
 
-Full-stack AI/ML-enabled campus grievance management platform built with **Django REST Framework**, **Scikit-Learn**, **React (Vite + TypeScript + Tailwind CSS + Framer Motion)**, and **Capacitor 8** (Web, PWA, Android & iOS).
+Full-stack AI/ML-enabled **Smart Campus PWA & Mobile Platform** built with **Django REST Framework**, **Scikit-Learn**, **React 19 (Vite + TypeScript + Tailwind CSS + Framer Motion)**, and **Capacitor 8** (auto-updating PWA, Android APK & iOS).
 
 ---
 
 ## Key Features
 
-- **Frosted Glass UI, Slide-Down Mobile Drawer & Ambient Corner Lights**: Translucent glassmorphism (`backdrop-blur-2xl`), a smooth spring-animated glass slide-down navigation panel on mobile, subtle 4-corner ambient studio edge lighting, adaptive light/dark mode, and GPU-accelerated animations (`transform-gpu`).
-- **Student To-Do List, Campus Rank Leaderboard & Daily Gift Box** (`/student/todos`):
-  - Personal checklist with categories, priorities, due dates, and device reminder timestamps.
-  - Browser & mobile Web Notification reminders (`Notification` API + Service Worker) so students never miss a task on laptop or phone.
-  - Live **Campus Student Rank Leaderboard** ranking all active students by completed tasks.
-  - Completing the **last task of the day** unlocks an interactive **Daily Gift Box** revealing a unique, non-repeatable daily motivational quote per student (`DailyQuoteClaim` + 60-quote pool).
-- **Smart Student Movement & Attendance Verification** (`/student/movement`, `/admin/movements`): Dual-approval class exit pass (requested faculty → current lecturer release), live camera arrival photo verification, separate verified visit records, and return-to-class confirmation.
-- **Real-Time Cross-Device Live Sync**: Changes made on one device (raising a complaint, updating status, reassigning departments, or adding timeline notes) automatically appear on connected Student and Department portals without manual refreshing via `GET /api/complaints/sync-state/`, `useLiveSync`, and `BroadcastChannel`.
-- **India Time (IST) Digital Watch & Time-Based Greetings**: Live `Asia/Kolkata` digital clock and time-of-day greeting on the home page and dashboards, plus personalized profile-name greetings inside Student and Department portals.
-- **Daily Thought of the Day**: Displays one curated thought per day from 382 unique entries, rotating automatically at **12:00 AM IST**.
-- **Glass Portal Modals & Google Sign-Up / Sign-In**: Dedicated **Student Portal** and **Department Portal** buttons open a heavily blurred animated glass login modal supporting email/password as well as one-tap Google Sign-In / Student Auto-Sign-Up.
-- **Mobile-First & Auto-Rotate Ready**: Full portrait and landscape auto-rotate support across Android (`fullUser`), iOS (`Info.plist`), and installed PWAs (`manifest.webmanifest` `"orientation": "any"`), plus automatic in-app update notifications when new commits ship.
+- **Post-Login Glass UI Campus Hub**: 2-column mobile / 3-column desktop frosted Glass UI (`backdrop-blur-md`) launcher with `Attendance & QR`, `Empty Room Finder`, `PYQs & Flashcards`, `Doubts & Cabins`, `Lost & Found`, `To-Do & Streaks`, `Movement Pass`, and `Raise Complaint`, plus a unified **Settings & Campus Tools** hub (`/student/settings`, `/admin/settings`) with Lite Performance Mode.
+- **4-Layer Zero-Proxy Smart Attendance & 75% Safe Margin Predictor** (`/student/attendance`, `/admin/attendance`):
+  - **5-Second Rotating HMAC QR + Live Projector Symbol Challenge**: QR refreshes every 5s with a synchronized glowing symbol (`🦁`, `🚀`, `⚡`, `🔥`) to block WhatsApp screenshot forwarding.
+  - **SonicLock Classroom Audio Beacon (Web Audio API)**: Faculty speaker emits an inaudible 18.5 / 19.2 kHz room tone verified via FFT on the student's phone mic.
+  - **Biometric Pass + 1-Device Lock**: WebAuthn Fingerprint/FaceID + SHA-256 `device_hash` blocks bringing a second phone (`403 Proxy Blocked`).
+  - **Live Photo Grid & Auto-Sync**: Faculty sees student profile pics live, can revoke in 1 tap, and closing a session automatically updates **75% Safe Margin** (`Safe: can miss X classes` vs `Attend next X classes`).
+  - **Faculty-Only CSV Import**: Department/Faculty admins can bulk-import attendance and weekly student timetables (`sample_csvs/`) with 10-minute pre-lecture room alerts.
+- **Live Empty Study Room & Open Lab Finder** (`/student/rooms`, `/admin/rooms`): Calculates live free vs occupied classrooms, computer/AI labs, seminar halls, and quiet study zones from the Faculty-uploaded university timetable CSV (`sample_csvs/university_rooms_timetable_sample.csv`).
+- **Verified PYQ, Notes & 5-Min AI Flashcard Hub** (`/student/study-hub`): Share & verify PYQs, unit notes, and lab manuals; launch interactive 5-minute AI flashcards (`+25 Leaderboard XP` on completion).
+- **Peer Doubt Board & Faculty Cabin Availability** (`/student/doubts`, `/admin/doubts`): Check live professor cabin status (`Available in Cabin`, `In Lecture`, `Busy`, `Away`) populated via Faculty CSV (`sample_csvs/faculty_cabins_sample.csv`), ask subject doubts, and earn `+15 XP` + **Doubt Solver** badge for helpful answers.
+- **Smart Campus Lost & Found (Photo + Auto-Tag)** (`/student/lost-found`): Upload item photos; backend auto-tags item category (`ID Card`, `Earbuds / Audio`, `Notebook`, etc.) and campus block, and logs verified handovers.
+- **Student To-Do, Daily Streaks, Badges & Leaderboard** (`/student/todos`): Daily streaks, campus badges (`3-Day Streak`, `7-Day Streak`, `Quiz Master`, `Doubt Solver`, `Top 3 Campus`), XP leaderboard, and Daily Gift Box motivational quotes.
+- **Smart Student Movement Pass** (`/student/movement`, `/admin/movements`): Dual-approval class exit pass (requested faculty → current lecturer release), live camera arrival photo verification, and return-to-class confirmation.
+- **Profile Picture Persistence & In-App Share App QR** (`/student/profile`, `/admin/profile`): Uploaded profile photos are resized and stored in the database (`avatar_data`) so they persist across Google logins and server restarts, paired with an in-app **Share App QR** card (PWA & APK).
+- **PWA-First & Code-Split Performance**: Lazy-loaded React routes (`React.lazy` + Vite `manualChunks`), Service Worker caching (`sw.js`), Lite Performance Mode (`data-perf-tier="lite"`), and a PWA-backed Capacitor Android shell (`server.url`) that auto-updates on deploy.
+- **India Time (IST) Digital Watch & Daily Thought**: Live `Asia/Kolkata` clock, time-based greetings, and 382 daily thoughts rotating at 12:00 AM IST on [Landing.tsx](frontend/src/pages/Landing.tsx).
 
 ---
 
