@@ -7,7 +7,6 @@ import { Browser } from '@capacitor/browser';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ToastProvider } from './components/Toast';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { EntranceIntro } from './components/EntranceIntro';
 import { AppInstallPrompt } from './components/AppInstallPrompt';
 import { AppUpdatePrompt } from './components/AppUpdatePrompt';
 import Layout from './components/Layout';
@@ -227,7 +226,6 @@ export default function App() {
           <AuthProvider>
             <ToastProvider>
               <NativeBackHandler />
-              <EntranceIntro />
               <AppUpdatePrompt />
               <AppRoutes />
               <AppInstallPrompt />
