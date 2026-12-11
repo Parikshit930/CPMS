@@ -24,7 +24,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 
 from .google_auth import GoogleTokenError, verify_google_access_token, verify_google_id_token
-from .models import Department, ExpoPushToken, PushSubscription
+from .models import Department, ExpoPushToken, PushSubscription, WhatsAppOTP
 from .permissions import IsSuperAdmin, IsSuperAdminOrDeptAdmin
 from .push import get_vapid_keys, send_web_push_to_user
 from .serializers import (
@@ -737,3 +737,162 @@ def expo_push_register(request):
         defaults={'user': request.user, 'platform': platform},
     )
     return Response({'status': 'registered'}, status=status.HTTP_200_OK)
+
+
+def _normalize_whatsapp_phone(raw: str) -> str:
+    digits = ''.join(ch for ch in str(raw or '') if ch.isdigit())
+    if len(digits) == 10:
+        digits = f"91{digits}"
+    if len(digits) < 10 or len(digits) > 15:
+        return ''
+    return f"+{digits}"
+
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+@throttle_classes([AuthRateThrottle])
+def whatsapp_send_otp(request):
+    """Send a 6-digit OTP via Meta WhatsApp Cloud API."""
+    import secrets
+    from datetime import timedelta
+    import requests as http_requests
+    from django.contrib.auth.hashers import make_password
+    from django.utils import timezone
+
+    phone = _normalize_whatsapp_phone(request.data.get('phone_number') or '')
+    portal = (request.data.get('portal') or 'student').strip().lower()
+    if not phone:
+        return Response({'detail': 'Enter a valid 10-digit mobile number (e.g. 9897762440).'}, status=status.HTTP_400_BAD_REQUEST)
+    if portal not in ('student', 'admin'):
+        return Response({'detail': 'Invalid portal specified.'}, status=status.HTTP_400_BAD_REQUEST)
+
+    existing_user = User.objects.filter(phone_number=phone).first()
+    if portal == 'admin' and not existing_user:
+        return Response(
+            {'detail': 'No authorized staff account is linked to this WhatsApp number.'},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+    if existing_user:
+        portal_err = _validate_portal_role(existing_user, portal)
+        if portal_err is not None:
+            return portal_err
+
+    if not settings.WHATSAPP_PHONE_NUMBER_ID or not settings.WHATSAPP_ACCESS_TOKEN:
+        return Response(
+            {'detail': 'WhatsApp Cloud API is not configured on the server yet.'},
+            status=status.HTTP_503_SERVICE_UNAVAILABLE,
+        )
+
+    code = f"{secrets.randbelow(900000) + 100000}"
+    WhatsAppOTP.objects.filter(phone_number=phone, is_used=False).update(is_used=True)
+    WhatsAppOTP.objects.create(
+        user=existing_user,
+        phone_number=phone,
+        code_hash=make_password(code),
+        expires_at=timezone.now() + timedelta(minutes=10),
+    )
+
+    api_url = f"https://graph.facebook.com/{settings.WHATSAPP_API_VERSION}/{settings.WHATSAPP_PHONE_NUMBER_ID}/messages"
+    try:
+        resp = http_requests.post(
+            api_url,
+            headers={
+                'Authorization': f"Bearer {settings.WHATSAPP_ACCESS_TOKEN}",
+                'Content-Type': 'application/json',
+            },
+            json={
+                'messaging_product': 'whatsapp',
+                'to': phone.lstrip('+'),
+                'type': 'text',
+                'text': {
+                    'body': f"Your KRMU CPMS verification OTP is: *{code}*\nValid for 10 minutes. Do not share this code.",
+                },
+            },
+            timeout=12,
+        )
+        if resp.status_code >= 400:
+            err_data = resp.json().get('error', {}) if resp.content else {}
+            err_code = err_data.get('code')
+            if err_code == 131047:
+                return Response(
+                    {'detail': 'Send "Hi" once on WhatsApp to +1 555 640 7021 to activate the 24h test window, then tap Send OTP again.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            return Response(
+                {'detail': err_data.get('message') or 'Failed to send WhatsApp OTP.'},
+                status=status.HTTP_502_BAD_GATEWAY,
+            )
+    except Exception:
+        return Response({'detail': 'Could not reach Meta WhatsApp Cloud API.'}, status=status.HTTP_502_BAD_GATEWAY)
+
+    return Response({'detail': f'OTP sent to {phone} on WhatsApp!', 'phone_number': phone}, status=status.HTTP_200_OK)
+
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+@throttle_classes([AuthRateThrottle])
+def whatsapp_verify_otp(request):
+    """Verify a 6-digit WhatsApp OTP and issue JWT tokens."""
+    from django.contrib.auth.hashers import check_password
+    from django.utils import timezone
+
+    phone = _normalize_whatsapp_phone(request.data.get('phone_number') or '')
+    otp_code = (request.data.get('otp') or '').strip()
+    portal = (request.data.get('portal') or 'student').strip().lower()
+    full_name = (request.data.get('full_name') or '').strip()
+
+    if not phone or len(otp_code) != 6 or not otp_code.isdigit():
+        return Response({'detail': 'Enter your phone number and 6-digit OTP.'}, status=status.HTTP_400_BAD_REQUEST)
+
+    record = WhatsAppOTP.objects.filter(phone_number=phone, is_used=False).first()
+    if not record or record.expires_at < timezone.now():
+        return Response({'detail': 'OTP expired or invalid. Please request a new code.'}, status=status.HTTP_400_BAD_REQUEST)
+
+    if record.attempts >= 5:
+        record.is_used = True
+        record.save(update_fields=['is_used'])
+        return Response({'detail': 'Too many wrong attempts. Request a new OTP.'}, status=status.HTTP_429_TOO_MANY_REQUESTS)
+
+    if not check_password(otp_code, record.code_hash):
+        record.attempts += 1
+        record.save(update_fields=['attempts'])
+        return Response({'detail': 'Incorrect OTP. Try again.'}, status=status.HTTP_400_BAD_REQUEST)
+
+    record.is_used = True
+    record.save(update_fields=['is_used'])
+
+    user = User.objects.select_related('department').filter(phone_number=phone).first()
+    is_new_user = False
+    if not user:
+        if portal == 'admin':
+            return Response({'detail': 'No staff account linked to this number.'}, status=status.HTTP_403_FORBIDDEN)
+        digits = phone.lstrip('+')
+        with transaction.atomic():
+            user = User.objects.create_user(
+                email=f"wa_{digits}@krmu.local",
+                phone_number=phone,
+                full_name=full_name or f"Student {digits[-4:]}",
+                role=User.Role.STUDENT,
+                is_email_verified=True,
+            )
+            is_new_user = True
+
+    portal_err = _validate_portal_role(user, portal)
+    if portal_err is not None:
+        return portal_err
+
+    if not user.is_active:
+        return Response({'detail': 'Account is deactivated.'}, status=status.HTTP_403_FORBIDDEN)
+
+    update_last_login(None, user)
+    refresh = RefreshToken.for_user(user)
+    return Response(
+        {
+            'access': str(refresh.access_token),
+            'refresh': str(refresh),
+            'user': UserSerializer(user).data,
+            'role': user.role,
+            'is_new_user': is_new_user,
+        },
+        status=status.HTTP_201_CREATED if is_new_user else status.HTTP_200_OK,
+    )

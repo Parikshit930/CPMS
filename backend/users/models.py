@@ -53,6 +53,7 @@ class User(AbstractBaseUser, PermissionsMixin):
         GOOGLE = 'google', 'Google'
 
     email = models.EmailField(unique=True)
+    phone_number = models.CharField(max_length=20, unique=True, null=True, blank=True)
     full_name = models.CharField(max_length=255)
     role = models.CharField(max_length=20, choices=Role.choices, default=Role.STUDENT)
     student_id = models.CharField(max_length=50, blank=True, null=True)
@@ -173,3 +174,22 @@ class ExpoPushToken(models.Model):
 
     def __str__(self):
         return f"ExpoPushToken(user={self.user_id}, {self.platform})"
+
+
+class WhatsAppOTP(models.Model):
+    """Hashed 6-digit OTP sent via Meta WhatsApp Cloud API."""
+    user = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='whatsapp_otps', null=True, blank=True
+    )
+    phone_number = models.CharField(max_length=20, db_index=True)
+    code_hash = models.CharField(max_length=128)
+    expires_at = models.DateTimeField()
+    attempts = models.PositiveSmallIntegerField(default=0)
+    is_used = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"WhatsAppOTP({self.phone_number}, used={self.is_used})"

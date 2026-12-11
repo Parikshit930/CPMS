@@ -24,12 +24,16 @@ from .views import (
     push_vapid_key,
     reset_password,
     student_register,
+    whatsapp_send_otp,
+    whatsapp_verify_otp,
 )
 
 urlpatterns = [
     path('login/', CustomTokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('google/', google_login, name='google_login'),
     path('google/config/', google_config, name='google_config'),
+    path('whatsapp/send-otp/', whatsapp_send_otp, name='whatsapp_send_otp'),
+    path('whatsapp/verify-otp/', whatsapp_verify_otp, name='whatsapp_verify_otp'),
     path('refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     path('logout/', logout_view, name='logout'),
     path('register/student/', student_register, name='student_register'),

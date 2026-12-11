@@ -16,6 +16,7 @@ import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import GoogleSignInButton from '../components/GoogleSignInButton';
+import WhatsAppOtpLogin from '../components/WhatsAppOtpLogin';
 
 const passwordSchema = z.object({
   email: z.string().email('Invalid email'),
@@ -121,8 +122,9 @@ export default function StudentLogin() {
                 {loading ? 'Signing in...' : 'Sign in to Student Portal'}
               </Button>
             </form>
-            <div className="mt-4">
+            <div className="mt-4 space-y-2.5">
               <GoogleSignInButton portal="student" />
+              <WhatsAppOtpLogin portal="student" />
             </div>
             <p className="mt-4 text-center text-sm text-[#44474D] dark:text-[#C4C6CE]">
               New student? <Link to="/signup" className="text-[#0B1F3A] dark:text-[#B5C7EA] font-semibold hover:underline">Sign up</Link>

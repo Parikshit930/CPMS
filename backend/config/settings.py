@@ -234,6 +234,11 @@ ALLOW_OPEN_ADMIN_SIGNUP = _env_bool('ALLOW_OPEN_ADMIN_SIGNUP', default=False)
 GOOGLE_CLIENT_ID = os.environ.get('GOOGLE_CLIENT_ID', '').strip()
 GOOGLE_ALLOWED_DOMAINS = _env_list('GOOGLE_ALLOWED_DOMAINS', [])
 
+# Meta WhatsApp Cloud API (OTP Login)
+WHATSAPP_PHONE_NUMBER_ID = os.environ.get('WHATSAPP_PHONE_NUMBER_ID', '').strip()
+WHATSAPP_ACCESS_TOKEN = os.environ.get('WHATSAPP_ACCESS_TOKEN', '').strip()
+WHATSAPP_API_VERSION = os.environ.get('WHATSAPP_API_VERSION', 'v22.0').strip()
+
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = 'DENY'
 SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'

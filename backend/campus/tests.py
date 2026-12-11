@@ -171,3 +171,45 @@ class CampusFeaturesTests(TestCase):
         other_rec = StudentCourseAttendance.objects.get(student=self.other_student, course_code='CSE-401')
         self.assertEqual(other_rec.total_classes, 2)
         self.assertEqual(other_rec.attended_classes, 1)
+
+    def test_whatsapp_otp_send_and_verify_student_login(self):
+        from unittest.mock import MagicMock, patch
+        from django.test import override_settings
+
+        mock_resp = MagicMock()
+        mock_resp.status_code = 200
+        captured = {}
+
+        def fake_post(url, headers=None, json=None, timeout=12):
+            captured['body'] = json['text']['body']
+            return mock_resp
+
+        self.client.force_authenticate(user=None)
+        with override_settings(WHATSAPP_PHONE_NUMBER_ID='1486198787916281', WHATSAPP_ACCESS_TOKEN='test-tok'):
+            with patch('requests.post', side_effect=fake_post):
+                send_res = self.client.post('/api/auth/whatsapp/send-otp/', {
+                    'phone_number': '9897762440',
+                    'portal': 'student',
+                })
+        self.assertEqual(send_res.status_code, 200)
+        import re
+        otp_match = re.search(r'(\d{6})', captured['body'])
+        self.assertIsNotNone(otp_match)
+        otp = otp_match.group(1)
+
+        bad_res = self.client.post('/api/auth/whatsapp/verify-otp/', {
+            'phone_number': '9897762440',
+            'otp': '000000' if otp != '000000' else '111111',
+            'portal': 'student',
+        })
+        self.assertEqual(bad_res.status_code, 400)
+
+        ok_res = self.client.post('/api/auth/whatsapp/verify-otp/', {
+            'phone_number': '9897762440',
+            'otp': otp,
+            'portal': 'student',
+            'full_name': 'Parikshit',
+        })
+        self.assertEqual(ok_res.status_code, 201)
+        self.assertIn('access', ok_res.data)
+        self.assertEqual(ok_res.data['user']['full_name'], 'Parikshit')
