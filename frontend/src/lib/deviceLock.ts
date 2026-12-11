@@ -42,7 +42,7 @@ export async function verifyBiometricPass(userEmail: string): Promise<{ verified
     const cred = await navigator.credentials.create({
       publicKey: {
         challenge,
-        rp: { name: 'KRMU CPMS Attendance' },
+        rp: { name: 'Nexora Attendance' },
         user: {
           id: userBytes.slice(0, 32),
           name: userEmail || 'student@krmu.edu.in',

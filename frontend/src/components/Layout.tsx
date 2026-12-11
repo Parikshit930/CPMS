@@ -136,7 +136,7 @@ export default function Layout() {
               fired[key] = true;
               changed = true;
               await sendAppNotification({
-                title: 'CPMS Task Reminder',
+                title: 'Nexora Task Reminder',
                 body: `Time to complete: ${t.title}`,
                 tag: key,
               });
@@ -263,7 +263,7 @@ export default function Layout() {
         const unread = mSync.data?.unread_notifications ?? 0;
         if (lastUnreadMovRef.current !== null && unread > lastUnreadMovRef.current) {
           await sendAppNotification({
-            title: 'New CPMS Movement Update',
+            title: 'New Nexora Movement Update',
             body: `You have ${unread} unread movement notification(s).`,
             tag: `mov-sync-${unread}`,
           });
@@ -274,7 +274,7 @@ export default function Layout() {
         const cVer = cSync.data?.version ?? null;
         if (lastComplaintVerRef.current !== null && cVer && cVer !== lastComplaintVerRef.current) {
           await sendAppNotification({
-            title: 'CPMS Complaint Update',
+            title: 'Nexora Update',
             body: 'A complaint status or timeline entry was updated.',
             tag: `comp-sync-${cVer}`,
           });
@@ -297,7 +297,7 @@ export default function Layout() {
     setNotifPerm(res);
     if (res === 'granted') {
       await sendAppNotification({
-        title: 'CPMS Sound & Pop-Up Alerts Active',
+        title: 'Nexora Sound & Pop-Up Alerts Active',
         body: 'You will receive alerts for tasks, movement timeouts, and campus updates.',
         tag: 'cpms-welcome-alert',
       });
@@ -328,12 +328,12 @@ export default function Layout() {
             >
               <img
                 src="/krmu-logo.png"
-                alt="KRMU"
+                alt="Nexora"
                 className="h-9 w-9 rounded-lg bg-white p-0.5 border border-[#805600] object-contain shrink-0"
               />
               <div className="flex flex-col min-w-0">
                 <span className="truncate text-sm sm:text-base font-semibold text-white leading-tight">
-                  K.R. Mangalam University
+                  Nexora
                 </span>
                 <span className="truncate text-[11px] font-semibold text-[#B5C7EA]">
                   {isStudent ? 'Student Portal' : isDeptAdmin ? 'Department Portal' : 'Super Admin Portal'}

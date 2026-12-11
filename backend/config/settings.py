@@ -1,5 +1,5 @@
 """
-Django settings for KRMU Smart College Problem Management System.
+Django settings for Nexora Smart Campus OS.
 """
 import importlib.util
 import os
@@ -215,7 +215,7 @@ EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
 EMAIL_USE_TLS = _env_bool('EMAIL_USE_TLS', default=True)
 EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
-DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', EMAIL_HOST_USER or 'noreply@krmu.edu')
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', EMAIL_HOST_USER or 'noreply@nexora.app')
 
 # Free HTTPS Email OTP Providers (Brevo 300/day, Resend 3000/mo, or free Google Apps Script Gmail webhook)
 BREVO_API_KEY = os.environ.get('BREVO_API_KEY', '').strip()

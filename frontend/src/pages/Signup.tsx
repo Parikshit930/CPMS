@@ -126,7 +126,7 @@ export default function Signup() {
               </div>
               <div>
                 <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" placeholder="you@krmu.edu.in" {...register('email')} className="mt-1" />
+                <Input id="email" type="email" placeholder="you@nexora.app" {...register('email')} className="mt-1" />
                 {errors.email && <p className="text-sm text-destructive mt-1">{errors.email.message}</p>}
               </div>
               <div>

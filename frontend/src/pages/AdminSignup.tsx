@@ -141,7 +141,7 @@ export default function AdminSignup() {
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               <div>
                 <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" {...register('email')} className="mt-1" placeholder="your.name@krmu.edu" />
+                <Input id="email" type="email" {...register('email')} className="mt-1" placeholder="your.name@nexora.app" />
                 {errors.email && <p className="text-sm text-rose-600 mt-1">{errors.email.message}</p>}
               </div>
               <div>

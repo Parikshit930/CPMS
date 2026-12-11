@@ -132,8 +132,8 @@ export function ShareAppQRCard() {
     if (navigator.share) {
       try {
         await navigator.share({
-          title: 'KRMU Smart Campus App',
-          text: 'Download KRMU CPMS Android App or open the Smart Campus Hub:',
+          title: 'Nexora Smart Campus App',
+          text: 'Download Nexora Android App or open the Smart Campus Hub:',
           url: targetUrl,
         });
         return;
@@ -150,7 +150,7 @@ export function ShareAppQRCard() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2 text-lg">
             <QrCode className="h-5 w-5 text-[#5C162E] dark:text-[#F2C6D2]" />
-            Share KRMU Campus App QR
+            Share Nexora App QR
           </CardTitle>
           <div className="flex rounded-xl bg-white/50 dark:bg-white/10 p-1 border border-white/40">
             <button
@@ -191,8 +191,8 @@ export function ShareAppQRCard() {
         <div className="space-y-3 text-center sm:text-left flex-1 min-w-0">
           <p className="text-sm text-slate-700 dark:text-slate-200">
             {mode === 'apk'
-              ? 'Scan with any Android phone camera to directly download & install the KRMU Smart Campus APK.'
-              : 'Scan to open the KRMU Smart Campus web portal on any device.'}
+              ? 'Scan with any Android phone camera to directly download & install the Nexora Android APK.'
+              : 'Scan to open the Nexora web app on any device.'}
           </p>
           <p className="text-xs font-mono bg-white/60 dark:bg-black/25 px-3 py-1.5 rounded-xl truncate border border-white/40">
             {targetUrl}

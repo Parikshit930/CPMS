@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'edu.krmu.cpms',
-  appName: 'CPMS',
+  appName: 'Nexora',
   webDir: 'dist',
   server: {
     url: 'https://krmu-cpms-web.onrender.com',

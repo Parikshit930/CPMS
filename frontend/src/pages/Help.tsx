@@ -18,7 +18,7 @@ export default function Help() {
       <header className="sticky top-0 z-40 border-b border-white/15 bg-gradient-to-r from-[#4A2B2F] via-[#5C162E] to-[#751C3A] md:backdrop-blur-md text-white">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
           <Link to="/" className="font-headline text-xl font-semibold text-white">
-            KRMU Problem Management System
+            Nexora Smart Campus OS
           </Link>
           <Link to="/">
             <Button variant="outline" size="sm" className="border-white/30 text-white hover:bg-white/10">Back to Home</Button>

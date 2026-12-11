@@ -1,4 +1,4 @@
-# KRMU Smart Campus OS & Problem Management System (CPMS)
+# Nexora Smart Campus OS & Problem Management System (CPMS)
 
 **Tagline:** One Smart Campus App — Zero-Proxy Attendance, Live Rooms, Study Hub, Movement Pass & AI Grievance Triage.
 

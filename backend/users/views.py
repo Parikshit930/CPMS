@@ -617,7 +617,7 @@ def forgot_password(request):
 
     try:
         send_mail(
-            subject='KRMU CPMS — Password Reset Request',
+            subject='Nexora — Password Reset Request',
             message=(
                 f"Hello {user.full_name},\n\n"
                 f"Use the link below to reset your password:\n{reset_url}\n\n"
@@ -716,7 +716,7 @@ def push_test(request):
     """Send a test Web Push notification to the current user's subscribed devices."""
     send_web_push_to_user(
         request.user.id,
-        title='CPMS Push Active',
+        title='Nexora Push Active',
         body='Background notifications are working even when the app is closed!',
         url='/student/todos' if request.user.role == User.Role.STUDENT else '/admin',
         tag='cpms-push-test',
@@ -805,7 +805,7 @@ def whatsapp_send_otp(request):
                 'to': phone.lstrip('+'),
                 'type': 'text',
                 'text': {
-                    'body': f"Your KRMU CPMS verification OTP is: *{code}*\nValid for 10 minutes. Do not share this code.",
+                    'body': f"Your Nexora verification OTP is: *{code}*\nValid for 10 minutes. Do not share this code.",
                 },
             },
             timeout=12,

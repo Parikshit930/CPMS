@@ -65,14 +65,14 @@ export function AppInstallPrompt() {
             <div className="flex items-start gap-3">
               <img
                 src="/krmu-logo.png"
-                alt="KRMU CPMS"
+                alt="Nexora"
                 className="h-11 w-11 shrink-0 rounded-2xl bg-white p-1 border border-white/60 object-contain shadow-md"
               />
 
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="font-heading text-sm font-bold text-[#1F1A1C] dark:text-[#F7F2F0]">
-                    Install KRMU Campus App (PWA)
+                    Install Nexora App (PWA)
                   </h3>
                   <button
                     type="button"

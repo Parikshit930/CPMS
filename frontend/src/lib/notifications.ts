@@ -60,7 +60,7 @@ async function ensureNativeChannel() {
   try {
     await LocalNotifications.createChannel({
       id: 'cpms-alerts',
-      name: 'CPMS Task & Pass Alerts',
+      name: 'Nexora Task & Pass Alerts',
       description: 'Task reminders, movement pass timeouts, and campus updates',
       importance: 5,
       visibility: 1,

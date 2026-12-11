@@ -97,7 +97,7 @@ export default function StudentProfile() {
     setNotifPerm(perm);
     if (perm === 'granted') {
       await sendAppNotification({
-        title: 'CPMS Reminders Active',
+        title: 'Nexora Reminders Active',
         body: 'Task, movement timeout, and campus updates enabled with sound!',
         tag: 'cpms-profile-alert',
       });

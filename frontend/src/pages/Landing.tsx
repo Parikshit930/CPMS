@@ -118,15 +118,15 @@ export default function Landing() {
           <Link to="/" className="flex items-center gap-3 group">
             <img
               src="/krmu-logo.png"
-              alt="K.R. Mangalam University Emblem"
+              alt="Nexora Logo"
               className="w-10 h-10 rounded-xl object-contain bg-white p-0.5 border border-white/30 shrink-0 shadow-sm"
             />
             <div className="flex flex-col">
               <span className="text-base font-semibold text-white leading-tight">
-                K.R. Mangalam University
+                Nexora
               </span>
               <span className="text-xs font-medium text-[#F2C6D2]">
-                CPMS · Problem Management System
+                Smart Campus OS
               </span>
             </div>
           </Link>
@@ -183,7 +183,7 @@ export default function Landing() {
                 <div className="space-y-4 max-w-2xl">
                   <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-semibold text-[#F2C6D2]">
                     <ShieldCheck className="w-3.5 h-3.5 text-[#E5A952]" aria-hidden="true" />
-                    <span>{ist.greeting} · KRMU Campus Portal</span>
+                    <span>{ist.greeting} · Nexora Campus OS</span>
                   </span>
 
                   <h1 className="font-heading text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.12] text-white">
@@ -244,7 +244,7 @@ export default function Landing() {
                       type="button"
                       onClick={async () => {
                         const ok = await triggerPwaInstall();
-                        if (ok) addToast('Installing CPMS App...', 'success');
+                        if (ok) addToast('Installing Nexora App...', 'success');
                       }}
                       className="inline-flex items-center gap-2 rounded-full bg-[#E5A952] px-5 py-3 text-sm font-semibold text-[#1F1A1C] shadow-md hover:opacity-95 active:scale-[0.97] transition-all transform-gpu"
                     >
@@ -513,7 +513,7 @@ export default function Landing() {
       <footer className="bg-white/35 md:backdrop-blur-md dark:bg-[#1E1116]/45 border-t border-white/40 dark:border-white/10 py-4">
         <div className="max-w-7xl mx-auto px-4 lg:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <span className="text-xs text-[#6E6266] dark:text-[#C4B2B8]">
-            K.R. Mangalam University · Sohna Road, Gurugram
+            Nexora · Smart Campus OS
           </span>
           <div className="flex flex-wrap items-center gap-4 text-xs text-[#6E6266] dark:text-[#C4B2B8]">
             <span>Need help? Contact your department office or IT helpdesk.</span>

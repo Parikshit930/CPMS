@@ -11,7 +11,7 @@ export default function Contact() {
       <header className="sticky top-0 z-40 border-b border-white/15 bg-gradient-to-r from-[#4A2B2F] via-[#5C162E] to-[#751C3A] md:backdrop-blur-md text-white">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
           <Link to="/" className="font-headline text-xl font-semibold text-white">
-            KRMU Problem Management System
+            Nexora Smart Campus OS
           </Link>
           <Link to="/">
             <Button variant="outline" size="sm" className="border-white/30 text-white hover:bg-white/10">Back to Home</Button>
@@ -34,7 +34,7 @@ export default function Contact() {
             transition={{ duration: 0.2 }}
             className="glass-box-hover mt-8 p-6"
           >
-            <p className="font-semibold text-[#1B1C1A] dark:text-[#E4E2DF]">K.R. Mangalam University · Sohna Road, Gurugram</p>
+            <p className="font-semibold text-[#1B1C1A] dark:text-[#E4E2DF]">Nexora · Smart Campus OS</p>
             <p className="mt-1 text-sm text-[#44474D] dark:text-[#C4C6CE]">
               Submit a grievance directly through the Student Portal for department-specific tracking.
             </p>

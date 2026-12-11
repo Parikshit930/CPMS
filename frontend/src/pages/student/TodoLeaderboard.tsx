@@ -155,7 +155,7 @@ export default function TodoLeaderboard() {
           fired[key] = true;
           changed = true;
           await sendAppNotification({
-            title: 'CPMS Task Reminder',
+            title: 'Nexora Task Reminder',
             body: `Time to complete: ${task.title}`,
             tag: key,
           });
@@ -181,7 +181,7 @@ export default function TodoLeaderboard() {
     setNotifPerm(perm);
     if (perm === 'granted') {
       await sendAppNotification({
-        title: 'CPMS Reminders Active',
+        title: 'Nexora Reminders Active',
         body: 'You will receive task reminders with sound on this device!',
         tag: 'cpms-todo-test',
       });
@@ -214,7 +214,7 @@ export default function TodoLeaderboard() {
         const dt = new Date(reminderIso);
         if (!Number.isNaN(dt.getTime())) {
           await sendAppNotification({
-            title: 'CPMS Task Reminder',
+            title: 'Nexora Task Reminder',
             body: `Time to complete: ${title.trim()}`,
             scheduleAt: dt,
             playSound: false,

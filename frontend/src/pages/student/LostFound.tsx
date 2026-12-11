@@ -152,7 +152,7 @@ export default function LostFound() {
               </div>
               <div>
                 <Label>Item Name</Label>
-                <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Boat Earbuds / KRMU ID Card" required />
+                <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Boat Earbuds / Nexora ID Card" required />
               </div>
               <div>
                 <Label>Block (optional — AI detects too)</Label>

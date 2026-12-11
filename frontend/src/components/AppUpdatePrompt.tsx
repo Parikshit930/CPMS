@@ -34,7 +34,7 @@ export function AppUpdatePrompt() {
       const updatedFrom = sessionStorage.getItem(JUST_UPDATED_KEY);
       if (updatedFrom) {
         sessionStorage.removeItem(JUST_UPDATED_KEY);
-        addToast('CPMS updated to the latest version!', 'success');
+        addToast('Nexora updated to the latest version!', 'success');
       }
     } catch {
       // Ignore storage errors
@@ -57,8 +57,8 @@ export function AppUpdatePrompt() {
           if (!localStorage.getItem(notifKey)) {
             localStorage.setItem(notifKey, '1');
             void sendAppNotification({
-              title: 'CPMS Update Available',
-              body: `Version ${data.version} is live. Open CPMS and tap Download Update to install.`,
+              title: 'Nexora Update Available',
+              body: `Version ${data.version} is live. Open Nexora and tap Download Update to install.`,
               tag: `cpms-update-${data.version}`,
             });
           }
@@ -171,14 +171,14 @@ export function AppUpdatePrompt() {
             <div className="flex items-start gap-3">
               <img
                 src="/krmu-logo.png"
-                alt="CPMS"
+                alt="Nexora"
                 className="h-10 w-10 shrink-0 rounded-xl bg-white p-0.5 border border-[#A7F3D0] object-contain shadow-sm"
               />
 
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="font-heading text-sm font-bold text-[#1E1B4B] dark:text-[#F3E8FF]">
-                    CPMS Update Available
+                    Nexora Update Available
                   </h3>
                   <button
                     type="button"
@@ -191,7 +191,7 @@ export function AppUpdatePrompt() {
                 </div>
 
                 <p className="mt-0.5 text-xs text-[#4C1D95]/80 dark:text-[#C4B5FD]">
-                  A new version of CPMS is live. Update now to get the latest fixes and features.
+                  A new version of Nexora is live. Update now to get the latest fixes and features.
                 </p>
 
                 <div className="mt-3 flex items-center gap-2">

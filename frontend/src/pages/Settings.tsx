@@ -114,7 +114,7 @@ export default function AppSettings() {
     setNotifPerm(perm);
     if (perm === 'granted') {
       await sendAppNotification({
-        title: 'KRMU CPMS Alerts Ready',
+        title: 'Nexora Alerts Ready',
         body: 'Class alerts, task reminders, and campus updates are active.',
         tag: 'cpms-settings-test',
       });

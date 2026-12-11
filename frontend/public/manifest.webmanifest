@@ -1,7 +1,7 @@
 {
-  "name": "CPMS",
-  "short_name": "CPMS",
-  "description": "Smart Campus Problem Management System for Students and Department Staff",
+  "name": "Nexora",
+  "short_name": "Nexora",
+  "description": "Nexora Smart Campus OS for Students and Department Staff",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles } from 'lucide-react';
 import { easeSmooth } from '../lib/motion';
 
-const BRAND_TITLE = 'K.R. MANGALAM';
+const BRAND_TITLE = 'NEXORA';
 const SUBTITLE_TEXT = 'PROBLEM MANAGEMENT SYSTEM';
 
 const LETTER_COLORS = [

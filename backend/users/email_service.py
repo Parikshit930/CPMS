@@ -39,16 +39,16 @@ def send_otp_email_free(recipient_email: str, full_name: str, otp: str, purpose:
         EmailOTP.Purpose.LOGIN_2FA: 'Your Login Verification Code',
         EmailOTP.Purpose.PASSWORD_RESET: 'Password Reset Verification Code',
     }
-    subject = f"KRMU CPMS — {purpose_titles.get(purpose, 'Verification Code')}"
-    sender_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@krmu.edu')
-    sender_name = 'KRMU Smart CPMS'
+    subject = f"Nexora — {purpose_titles.get(purpose, 'Verification Code')}"
+    sender_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@nexora.app')
+    sender_name = 'Nexora'
 
     text_body = (
         f"Hello {full_name or 'User'},\n\n"
         f"Your 6-digit verification code is: {otp}\n\n"
         f"This code expires in {OTP_EXPIRY_MINUTES} minutes. "
         f"Never share this code with anyone.\n\n"
-        f"— KRMU Smart College Problem Management System"
+        f"— Nexora Smart Campus OS"
     )
     html_body = (
         f"<div style='font-family:Inter,Arial,sans-serif;max-width:480px;margin:auto;padding:24px;"
