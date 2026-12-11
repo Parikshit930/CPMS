@@ -64,9 +64,9 @@ export function AppInstallPrompt() {
           <div className="glass-box border-[#5C162E]/35 p-4 shadow-2xl">
             <div className="flex items-start gap-3">
               <img
-                src="/krmu-logo.png"
+                src="/nexora-logo.png"
                 alt="Nexora"
-                className="h-11 w-11 shrink-0 rounded-2xl bg-white p-1 border border-white/60 object-contain shadow-md"
+                className="h-11 w-11 shrink-0 rounded-2xl bg-[#050811] border border-cyan-400/30 object-cover shadow-md"
               />
 
               <div className="min-w-0 flex-1">

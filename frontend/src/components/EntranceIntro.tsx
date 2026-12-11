@@ -2,17 +2,18 @@ import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles } from 'lucide-react';
 import { easeSmooth } from '../lib/motion';
+import { NexoraGlitchLogo } from './NexoraGlitchLogo';
 
 const BRAND_TITLE = 'NEXORA';
-const SUBTITLE_TEXT = 'PROBLEM MANAGEMENT SYSTEM';
+const SUBTITLE_TEXT = 'SMART CAMPUS OS';
 
 const LETTER_COLORS = [
-  'from-[#F7F2F0] to-[#F2C6D2]',
-  'from-[#F2C6D2] to-[#E06C75]',
-  'from-[#E5A952] to-[#F2C6D2]',
-  'from-[#FFF5F7] to-[#B8526B]',
-  'from-[#F2C6D2] to-[#FFFFFF]',
-  'from-[#E06C75] to-[#E5A952]',
+  'from-cyan-300 to-sky-400',
+  'from-sky-300 to-indigo-400',
+  'from-indigo-300 to-violet-400',
+  'from-violet-300 to-fuchsia-400',
+  'from-fuchsia-300 to-cyan-300',
+  'from-cyan-200 to-white',
 ];
 
 const HERO_COLORS = [
@@ -22,7 +23,7 @@ const HERO_COLORS = [
   'from-[#5C162E] to-[#A63A5B] dark:from-[#FFF5F7] dark:to-[#B8526B]',
 ];
 
-const INTRO_SEEN_KEY = 'krmu_intro_seen';
+const INTRO_SEEN_KEY = 'nexora_intro_seen';
 
 export function EntranceIntro() {
   const [visible, setVisible] = useState(() => {
@@ -46,7 +47,7 @@ export function EntranceIntro() {
     if (!visible) return;
     const timer = setTimeout(() => {
       dismiss();
-    }, 2400);
+    }, 2600);
     return () => clearTimeout(timer);
   }, [visible]);
 
@@ -60,11 +61,11 @@ export function EntranceIntro() {
           role="dialog"
           aria-label="Welcome animation"
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
+          exit={{ opacity: 0, scale: 1.04 }}
           transition={{ duration: 0.4, ease: easeSmooth }}
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-[#12080B]/[0.98] md:backdrop-blur-xl px-4 select-none transform-gpu"
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-[#050811]/[0.98] md:backdrop-blur-xl px-4 select-none transform-gpu"
         >
-          {/* Warm Burgundy Studio Glows (GPU-composited) */}
+          {/* Holographic Cyan & Violet Studio Glows */}
           <motion.div
             aria-hidden="true"
             animate={{
@@ -75,7 +76,7 @@ export function EntranceIntro() {
             transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
             style={{
               willChange: 'transform',
-              background: 'radial-gradient(circle, rgba(140,35,69,0.42) 0%, rgba(92,22,46,0.24) 45%, transparent 72%)',
+              background: 'radial-gradient(circle, rgba(6,182,212,0.28) 0%, rgba(79,70,229,0.2) 45%, transparent 72%)',
             }}
             className="pointer-events-none absolute -top-24 -left-20 h-[28rem] w-[28rem] rounded-full transform-gpu"
           />
@@ -89,23 +90,26 @@ export function EntranceIntro() {
             transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
             style={{
               willChange: 'transform',
-              background: 'radial-gradient(circle, rgba(229,169,82,0.28) 0%, rgba(184,82,107,0.22) 45%, transparent 72%)',
+              background: 'radial-gradient(circle, rgba(168,85,247,0.28) 0%, rgba(79,70,229,0.18) 45%, transparent 72%)',
             }}
             className="pointer-events-none absolute -bottom-24 -right-20 h-[32rem] w-[32rem] rounded-full transform-gpu"
           />
 
           {/* Center Motion Graphics Stage */}
           <div className="relative z-10 flex flex-col items-center text-center max-w-4xl">
+            {/* Interactive 3D Zoom-Glitch Nexora Logo */}
+            <NexoraGlitchLogo size="intro" autoGlitch showHint={false} className="mb-6" />
+
             {/* Emblem Badge */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.5, rotate: -18 }}
-              animate={{ opacity: 1, scale: 1, rotate: 0 }}
-              transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-              className="mb-6 flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 backdrop-blur-xl shadow-[0_0_30px_rgba(247,188,98,0.25)]"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, delay: 0.15 }}
+              className="mb-4 flex items-center gap-2 rounded-full border border-cyan-400/25 bg-white/5 px-4 py-1.5 backdrop-blur-xl shadow-[0_0_24px_rgba(6,182,212,0.2)]"
             >
-              <Sparkles className="h-4 w-4 text-[#F7BC62]" />
-              <span className="text-xs font-semibold tracking-widest uppercase text-white/90">
-                University Campus Portal
+              <Sparkles className="h-3.5 w-3.5 text-cyan-300" />
+              <span className="text-[11px] font-semibold tracking-widest uppercase text-cyan-100/90">
+                Nexora Campus Platform
               </span>
             </motion.div>
 
@@ -126,7 +130,7 @@ export function EntranceIntro() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     transition={{
                       duration: 0.35,
-                      delay: 0.1 + idx * 0.035,
+                      delay: 0.18 + idx * 0.04,
                       ease: easeSmooth,
                     }}
                     className={`inline-block transform-gpu font-headline text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight bg-gradient-to-br ${grad} bg-clip-text text-transparent`}
@@ -137,20 +141,20 @@ export function EntranceIntro() {
               })}
             </div>
 
-            {/* Sweeping Burgundy-Gold Light Bar */}
+            {/* Sweeping Cyan-Indigo-Violet Light Bar */}
             <motion.div
               initial={{ scaleX: 0, opacity: 0 }}
               animate={{ scaleX: 1, opacity: 1 }}
-              transition={{ duration: 0.7, delay: 0.65, ease: easeSmooth }}
-              className="mt-5 h-1 w-56 sm:w-80 origin-center rounded-full bg-gradient-to-r from-[#5C162E] via-[#E5A952] to-[#B8526B] shadow-[0_0_20px_rgba(229,169,82,0.45)]"
+              transition={{ duration: 0.65, delay: 0.5, ease: easeSmooth }}
+              className="mt-4 h-1 w-56 sm:w-80 origin-center rounded-full bg-gradient-to-r from-cyan-400 via-indigo-500 to-purple-500 shadow-[0_0_20px_rgba(6,182,212,0.5)]"
             />
 
             {/* Letter-by-Letter Subtitle Reveal */}
             <motion.div
               initial={{ opacity: 0, letterSpacing: '0.35em' }}
-              animate={{ opacity: 1, letterSpacing: '0.16em' }}
-              transition={{ duration: 0.75, delay: 0.8, ease: easeSmooth }}
-              className="mt-4 flex flex-wrap items-center justify-center text-xs sm:text-sm font-semibold uppercase text-white/85"
+              animate={{ opacity: 1, letterSpacing: '0.18em' }}
+              transition={{ duration: 0.65, delay: 0.65, ease: easeSmooth }}
+              className="mt-3.5 flex flex-wrap items-center justify-center text-xs sm:text-sm font-semibold uppercase text-white/80"
               aria-label={SUBTITLE_TEXT}
             >
               {subtitleLetters.map((char, idx) => (
@@ -159,8 +163,8 @@ export function EntranceIntro() {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{
-                    duration: 0.28,
-                    delay: 0.78 + idx * 0.02,
+                    duration: 0.25,
+                    delay: 0.65 + idx * 0.02,
                     ease: easeSmooth,
                   }}
                   className={char === ' ' ? 'w-2' : 'inline-block'}
@@ -169,6 +173,14 @@ export function EntranceIntro() {
                 </motion.span>
               ))}
             </motion.div>
+
+            <button
+              type="button"
+              onClick={dismiss}
+              className="mt-6 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs font-medium text-white/80 hover:bg-white/20 hover:text-white transition"
+            >
+              Enter Nexora →
+            </button>
           </div>
         </motion.div>
       )}

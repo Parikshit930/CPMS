@@ -327,9 +327,9 @@ export default function Layout() {
               className="flex items-center gap-2.5 min-w-0"
             >
               <img
-                src="/krmu-logo.png"
+                src="/nexora-logo.png"
                 alt="Nexora"
-                className="h-9 w-9 rounded-lg bg-white p-0.5 border border-[#805600] object-contain shrink-0"
+                className="h-9 w-9 rounded-xl bg-[#050811] border border-cyan-400/35 object-cover shrink-0 shadow-sm"
               />
               <div className="flex flex-col min-w-0">
                 <span className="truncate text-sm sm:text-base font-semibold text-white leading-tight">

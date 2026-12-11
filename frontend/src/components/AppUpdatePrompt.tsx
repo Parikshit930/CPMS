@@ -170,9 +170,9 @@ export function AppUpdatePrompt() {
           <div className="glass-box border-[#10B981]/50 p-4 shadow-2xl">
             <div className="flex items-start gap-3">
               <img
-                src="/krmu-logo.png"
+                src="/nexora-logo.png"
                 alt="Nexora"
-                className="h-10 w-10 shrink-0 rounded-xl bg-white p-0.5 border border-[#A7F3D0] object-contain shadow-sm"
+                className="h-10 w-10 shrink-0 rounded-xl bg-[#050811] border border-cyan-400/30 object-cover shadow-sm"
               />
 
               <div className="min-w-0 flex-1">

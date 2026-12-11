@@ -26,6 +26,7 @@ import { useAppInstall } from '../lib/appInstall';
 import GoogleSignInButton from '../components/GoogleSignInButton';
 import WhatsAppOtpLogin from '../components/WhatsAppOtpLogin';
 import { AmbientBackdrop } from '../components/ui/motion';
+import { NexoraGlitchLogo } from '../components/NexoraGlitchLogo';
 import { easeSmooth } from '../lib/motion';
 
 export default function Landing() {
@@ -117,9 +118,9 @@ export default function Landing() {
         <div className="max-w-7xl mx-auto px-4 lg:px-6 py-3.5 flex items-center justify-between gap-4">
           <Link to="/" className="flex items-center gap-3 group">
             <img
-              src="/krmu-logo.png"
+              src="/nexora-logo.png"
               alt="Nexora Logo"
-              className="w-10 h-10 rounded-xl object-contain bg-white p-0.5 border border-white/30 shrink-0 shadow-sm"
+              className="w-10 h-10 rounded-xl object-cover bg-[#050811] border border-cyan-400/35 shrink-0 shadow-[0_0_16px_rgba(6,182,212,0.28)]"
             />
             <div className="flex flex-col">
               <span className="text-base font-semibold text-white leading-tight">
@@ -195,9 +196,10 @@ export default function Landing() {
                   </p>
                 </div>
 
-                {/* Live India Standard Time (IST) Digital Watch */}
-                <div className="shrink-0 self-start md:self-center">
-                  <div className="rounded-2xl border border-white/25 bg-white/12 backdrop-blur-md px-5 py-4 shadow-lg min-w-[215px]">
+                {/* Interactive 3D Zoom-Glitch Logo + Live IST Digital Watch */}
+                <div className="shrink-0 self-center md:self-center flex flex-col sm:flex-row md:flex-col items-center gap-5">
+                  <NexoraGlitchLogo size="hero" autoGlitch showHint />
+                  <div className="rounded-2xl border border-white/25 bg-white/12 backdrop-blur-md px-5 py-3.5 shadow-lg min-w-[215px]">
                     <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#F2C6D2]">
                       <span className="inline-flex items-center gap-1.5">
                         <Clock className="w-3.5 h-3.5 text-[#E5A952]" aria-hidden="true" />
@@ -206,12 +208,12 @@ export default function Landing() {
                       <span className="inline-block w-2 h-2 rounded-full bg-[#10B981] animate-pulse" />
                     </div>
                     <p
-                      className="mt-1.5 font-mono text-2xl sm:text-3xl font-bold tracking-tight text-white tabular-nums"
+                      className="mt-1 font-mono text-2xl font-bold tracking-tight text-white tabular-nums"
                       aria-live="off"
                     >
                       {ist.time}
                     </p>
-                    <p className="mt-1 text-xs text-white/80 font-medium">
+                    <p className="mt-0.5 text-xs text-white/80 font-medium">
                       {ist.greeting} · {ist.date}
                     </p>
                   </div>

@@ -1,5 +1,5 @@
-const CACHE_NAME = 'cpms-shell-v6';
-const SHELL_ASSETS = ['/manifest.webmanifest', '/krmu-logo.png', '/icons/icon-192.png'];
+const CACHE_NAME = 'nexora-shell-v7';
+const SHELL_ASSETS = ['/manifest.webmanifest', '/nexora-logo.png', '/nexora-logo-3d.webp', '/icons/icon-192.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
