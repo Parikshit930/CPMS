@@ -213,3 +213,31 @@ class CampusFeaturesTests(TestCase):
         self.assertEqual(ok_res.status_code, 201)
         self.assertIn('access', ok_res.data)
         self.assertEqual(ok_res.data['user']['full_name'], 'Parikshit')
+
+    def test_email_otp_passwordless_login(self):
+        from unittest.mock import patch
+
+        captured = {}
+
+        def fake_send(recipient_email, full_name, otp, purpose):
+            captured['otp'] = otp
+            return True, 'brevo'
+
+        self.client.force_authenticate(user=None)
+        with patch('users.email_service.send_otp_email_free', side_effect=fake_send):
+            send_res = self.client.post('/api/auth/email/send-otp/', {
+                'email': 'newstu@gmail.com',
+                'portal': 'student',
+            })
+        self.assertEqual(send_res.status_code, 200)
+        otp = captured['otp']
+
+        ok_res = self.client.post('/api/auth/email/verify-otp/', {
+            'email': 'newstu@gmail.com',
+            'otp': otp,
+            'portal': 'student',
+            'full_name': 'Gmail Student',
+        })
+        self.assertEqual(ok_res.status_code, 201)
+        self.assertIn('access', ok_res.data)
+        self.assertEqual(ok_res.data['user']['full_name'], 'Gmail Student')

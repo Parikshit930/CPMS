@@ -85,6 +85,10 @@ export const authApi = {
     api.post('/auth/whatsapp/send-otp/', data),
   whatsappVerifyOtp: (data: { phone_number: string; otp: string; portal?: 'student' | 'admin'; full_name?: string }) =>
     api.post('/auth/whatsapp/verify-otp/', data),
+  emailSendOtp: (data: { email: string; portal?: 'student' | 'admin' }) =>
+    api.post('/auth/email/send-otp/', data),
+  emailVerifyOtp: (data: { email: string; otp: string; portal?: 'student' | 'admin'; full_name?: string }) =>
+    api.post('/auth/email/verify-otp/', data),
   logout: (refresh?: string | null) =>
     api.post('/auth/logout/', { refresh }),
   register: (data: Record<string, unknown>) =>

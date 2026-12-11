@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CheckCircle2, MessageCircle, Send, Sparkles } from 'lucide-react';
+import { CheckCircle2, Mail, MessageCircle, Send, Sparkles } from 'lucide-react';
 import { authApi } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from './Toast';
@@ -34,8 +34,10 @@ export default function WhatsAppOtpLogin({
   const { addToast } = useToast();
 
   const [open, setOpen] = useState(false);
+  const [channel, setChannel] = useState<'whatsapp' | 'email'>('whatsapp');
   const [step, setStep] = useState<'phone' | 'otp'>('phone');
   const [phone, setPhone] = useState('');
+  const [emailInput, setEmailInput] = useState('');
   const [fullName, setFullName] = useState('');
   const [digits, setDigits] = useState<string[]>(['', '', '', '', '', '']);
   const [phase, setPhase] = useState<Phase>('idle');
@@ -44,21 +46,22 @@ export default function WhatsAppOtpLogin({
 
   const handleSendOtp = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    if (!phone.trim()) return;
+    const target = channel === 'whatsapp' ? phone.trim() : emailInput.trim();
+    if (!target) return;
     setSending(true);
     try {
-      const { data } = await authApi.whatsappSendOtp({
-        phone_number: phone.trim(),
-        portal,
-      });
-      addToast(data.detail || 'OTP sent on WhatsApp!', 'success');
+      const { data } =
+        channel === 'whatsapp'
+          ? await authApi.whatsappSendOtp({ phone_number: target, portal })
+          : await authApi.emailSendOtp({ email: target, portal });
+      addToast(data.detail || 'OTP sent!', 'success');
       setStep('otp');
       setDigits(['', '', '', '', '', '']);
       setPhase('idle');
       setTimeout(() => inputRefs.current[0]?.focus(), 120);
     } catch (err: unknown) {
       const msg = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail;
-      addToast(msg || 'Failed to send WhatsApp OTP', 'error');
+      addToast(msg || 'Failed to send OTP', 'error');
     } finally {
       setSending(false);
     }
@@ -68,18 +71,26 @@ export default function WhatsAppOtpLogin({
     setPhase('collecting');
     await new Promise((r) => setTimeout(r, 380));
     try {
-      const { data } = await authApi.whatsappVerifyOtp({
-        phone_number: phone.trim(),
-        otp: otpString,
-        portal,
-        ...(fullName.trim() ? { full_name: fullName.trim() } : {}),
-      });
+      const { data } =
+        channel === 'whatsapp'
+          ? await authApi.whatsappVerifyOtp({
+              phone_number: phone.trim(),
+              otp: otpString,
+              portal,
+              ...(fullName.trim() ? { full_name: fullName.trim() } : {}),
+            })
+          : await authApi.emailVerifyOtp({
+              email: emailInput.trim(),
+              otp: otpString,
+              portal,
+              ...(fullName.trim() ? { full_name: fullName.trim() } : {}),
+            });
       setPhase('boom');
       await new Promise((r) => setTimeout(r, 900));
       localStorage.setItem('access', data.access);
       localStorage.setItem('refresh', data.refresh);
       setUser(data.user);
-      addToast('WhatsApp OTP Verified!', 'success');
+      addToast('OTP Verified!', 'success');
       onSuccess?.();
       navigate(data.role === 'student' ? '/student' : '/admin', { replace: true });
     } catch (err: unknown) {
@@ -140,17 +151,42 @@ export default function WhatsAppOtpLogin({
         className="w-full gap-2 border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-500/20"
       >
         <MessageCircle className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-        Continue with WhatsApp OTP
+        Continue with WhatsApp / Gmail OTP
       </Button>
     );
   }
 
   return (
     <div className="rounded-2xl border border-emerald-500/35 bg-emerald-500/5 p-3.5 space-y-3">
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
-          <MessageCircle className="h-3.5 w-3.5" /> WhatsApp OTP Login
-        </span>
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex rounded-xl bg-white/60 dark:bg-white/10 p-0.5 border border-white/40">
+          <button
+            type="button"
+            onClick={() => {
+              setChannel('whatsapp');
+              setStep('phone');
+            }}
+            className={cn(
+              'px-2.5 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1 transition-all',
+              channel === 'whatsapp' ? 'bg-emerald-600 text-white shadow' : 'text-slate-600 dark:text-slate-300'
+            )}
+          >
+            <MessageCircle className="h-3 w-3" /> WhatsApp
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setChannel('email');
+              setStep('phone');
+            }}
+            className={cn(
+              'px-2.5 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1 transition-all',
+              channel === 'email' ? 'bg-[#5C162E] text-white shadow' : 'text-slate-600 dark:text-slate-300'
+            )}
+          >
+            <Mail className="h-3 w-3" /> Gmail / Email
+          </button>
+        </div>
         <button
           type="button"
           onClick={() => {
@@ -165,13 +201,23 @@ export default function WhatsAppOtpLogin({
 
       {step === 'phone' ? (
         <form onSubmit={handleSendOtp} className="space-y-2.5">
-          <Input
-            type="tel"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            placeholder="WhatsApp number (e.g. 9897762440)"
-            required
-          />
+          {channel === 'whatsapp' ? (
+            <Input
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="WhatsApp number (e.g. 9897762440)"
+              required
+            />
+          ) : (
+            <Input
+              type="email"
+              value={emailInput}
+              onChange={(e) => setEmailInput(e.target.value)}
+              placeholder="Gmail / Email (e.g. name@gmail.com)"
+              required
+            />
+          )}
           {portal === 'student' && (
             <Input
               value={fullName}
@@ -182,16 +228,19 @@ export default function WhatsAppOtpLogin({
           <Button
             type="submit"
             disabled={sending}
-            className="w-full gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white"
+            className={cn(
+              'w-full gap-1.5 text-white',
+              channel === 'whatsapp' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-[#5C162E] hover:bg-[#751C3A]'
+            )}
           >
             <Send className="h-3.5 w-3.5" />
-            {sending ? 'Sending OTP...' : 'Send WhatsApp OTP'}
+            {sending ? 'Sending OTP...' : channel === 'whatsapp' ? 'Send WhatsApp OTP' : 'Send Gmail / Email OTP'}
           </Button>
         </form>
       ) : (
         <div className="space-y-3">
           <p className="text-[11px] text-center text-slate-600 dark:text-slate-300">
-            Enter 6-digit OTP sent to <strong>{phone}</strong>
+            Enter 6-digit OTP sent to <strong>{channel === 'whatsapp' ? phone : emailInput}</strong>
           </p>
 
           {/* Animated 6-Card OTP Deck */}

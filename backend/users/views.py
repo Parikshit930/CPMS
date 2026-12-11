@@ -896,3 +896,94 @@ def whatsapp_verify_otp(request):
         },
         status=status.HTTP_201_CREATED if is_new_user else status.HTTP_200_OK,
     )
+
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+@throttle_classes([AuthRateThrottle])
+def email_send_otp(request):
+    """Send a 6-digit passwordless login OTP via configured Email/Gmail provider."""
+    from .email_service import issue_email_otp
+    from .models import EmailOTP
+
+    email = (request.data.get('email') or '').strip().lower()
+    portal = (request.data.get('portal') or 'student').strip().lower()
+    if not email or '@' not in email:
+        return Response({'detail': 'Enter a valid email address.'}, status=status.HTTP_400_BAD_REQUEST)
+    if portal not in ('student', 'admin'):
+        return Response({'detail': 'Invalid portal specified.'}, status=status.HTTP_400_BAD_REQUEST)
+
+    existing_user = User.objects.filter(email__iexact=email).first()
+    if portal == 'admin' and not existing_user:
+        return Response({'detail': 'No authorized staff account exists for this email.'}, status=status.HTTP_403_FORBIDDEN)
+    if existing_user:
+        portal_err = _validate_portal_role(existing_user, portal)
+        if portal_err is not None:
+            return portal_err
+
+    sent_ok, provider_or_reason, retry_after = issue_email_otp(
+        user=existing_user, email=email, purpose=EmailOTP.Purpose.LOGIN_2FA, enforce_cooldown=True
+    )
+    if not sent_ok:
+        if provider_or_reason == 'cooldown':
+            return Response(
+                {'detail': f'Please wait {retry_after}s before requesting another OTP.'},
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
+        return Response({'detail': 'Email delivery failed. Check email provider configuration.'}, status=status.HTTP_502_BAD_GATEWAY)
+    return Response({'detail': f'OTP sent to {email}!', 'email': email, 'provider': provider_or_reason}, status=status.HTTP_200_OK)
+
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+@throttle_classes([AuthRateThrottle])
+def email_verify_otp(request):
+    """Verify a 6-digit Email/Gmail OTP and issue JWT tokens."""
+    from .email_service import verify_email_otp
+    from .models import EmailOTP
+
+    email = (request.data.get('email') or '').strip().lower()
+    otp_code = (request.data.get('otp') or '').strip()
+    portal = (request.data.get('portal') or 'student').strip().lower()
+    full_name = (request.data.get('full_name') or '').strip()
+
+    if not email or len(otp_code) != 6 or not otp_code.isdigit():
+        return Response({'detail': 'Enter your email and 6-digit OTP.'}, status=status.HTTP_400_BAD_REQUEST)
+
+    ok, msg, _ = verify_email_otp(email=email, purpose=EmailOTP.Purpose.LOGIN_2FA, otp=otp_code, consume=True)
+    if not ok:
+        return Response({'detail': msg}, status=status.HTTP_400_BAD_REQUEST)
+
+    user = User.objects.select_related('department').filter(email__iexact=email).first()
+    is_new_user = False
+    if not user:
+        if portal == 'admin':
+            return Response({'detail': 'No staff account exists for this email.'}, status=status.HTTP_403_FORBIDDEN)
+        with transaction.atomic():
+            user = User.objects.create_user(
+                email=email,
+                full_name=full_name or email.split('@')[0],
+                role=User.Role.STUDENT,
+                is_email_verified=True,
+            )
+            is_new_user = True
+
+    portal_err = _validate_portal_role(user, portal)
+    if portal_err is not None:
+        return portal_err
+
+    if not user.is_active:
+        return Response({'detail': 'Account is deactivated.'}, status=status.HTTP_403_FORBIDDEN)
+
+    update_last_login(None, user)
+    refresh = RefreshToken.for_user(user)
+    return Response(
+        {
+            'access': str(refresh.access_token),
+            'refresh': str(refresh),
+            'user': UserSerializer(user).data,
+            'role': user.role,
+            'is_new_user': is_new_user,
+        },
+        status=status.HTTP_201_CREATED if is_new_user else status.HTTP_200_OK,
+    )
