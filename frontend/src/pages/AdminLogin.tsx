@@ -16,7 +16,6 @@ import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import GoogleSignInButton from '../components/GoogleSignInButton';
-import EmailOtpLogin from '../components/EmailOtpLogin';
 
 const passwordSchema = z.object({
   email: z.string().email('Invalid email'),
@@ -122,9 +121,8 @@ export default function AdminLogin() {
                 {loading ? 'Signing in...' : 'Sign in to Department Portal'}
               </Button>
             </form>
-            <div className="mt-4 space-y-2.5">
+            <div className="mt-4">
               <GoogleSignInButton portal="admin" />
-              <EmailOtpLogin portal="admin" />
             </div>
             <p className="mt-4 text-center text-sm text-[#44474D] dark:text-[#C4C6CE]">
               New? <Link to="/signup/admin" className="text-[#805600] dark:text-[#F7BC62] font-semibold hover:underline">Register</Link>

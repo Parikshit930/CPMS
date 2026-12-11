@@ -24,7 +24,6 @@ import { getThoughtForIstDay } from '../data/dailyThoughts';
 import { useToast } from '../components/Toast';
 import { useAppInstall } from '../lib/appInstall';
 import GoogleSignInButton from '../components/GoogleSignInButton';
-import EmailOtpLogin from '../components/EmailOtpLogin';
 import { AmbientBackdrop } from '../components/ui/motion';
 import { easeSmooth } from '../lib/motion';
 
@@ -471,11 +470,6 @@ export default function Landing() {
                         : 'Sign in to Department Portal'}
                     </span>
                   </button>
-
-                  <EmailOtpLogin
-                    portal={activeModal}
-                    onSuccess={() => setActiveModal(null)}
-                  />
 
                   <p className="text-center text-xs text-[#4A3B40] dark:text-[#E5D3CE]">
                     {activeModal === 'student' ? (
