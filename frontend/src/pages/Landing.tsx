@@ -24,7 +24,7 @@ import { getThoughtForIstDay } from '../data/dailyThoughts';
 import { useToast } from '../components/Toast';
 import { useAppInstall } from '../lib/appInstall';
 import GoogleSignInButton from '../components/GoogleSignInButton';
-import WhatsAppOtpLogin from '../components/WhatsAppOtpLogin';
+import EmailOtpLogin from '../components/EmailOtpLogin';
 import { AmbientBackdrop } from '../components/ui/motion';
 import { easeSmooth } from '../lib/motion';
 
@@ -472,7 +472,7 @@ export default function Landing() {
                     </span>
                   </button>
 
-                  <WhatsAppOtpLogin
+                  <EmailOtpLogin
                     portal={activeModal}
                     onSuccess={() => setActiveModal(null)}
                   />
